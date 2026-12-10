@@ -92,5 +92,76 @@
     }
   },
   "syncDone": "All changes saved",
-  "retry": "Retry"
+  "retry": "Retry",
+  "chooseLanguage": "Choose your language",
+  "tagline": "Rent, bills and building work in one place.",
+  "continueLabel": "Continue",
+  "signInTitle": "Sign in",
+  "sendCode": "Send code",
+  "sendCodeHelp": "A 6-digit code goes to this number by SMS.",
+  "sendCodeBlocked": "Enter your mobile number first.",
+  "codeLabel": "6-digit code",
+  "demoCodeHelp": "Demo: any 6 digits work.",
+  "verifyCode": "Verify code",
+  "verifyBlocked": "Enter all 6 digits.",
+  "whoAreYou": "Who are you?",
+  "roleOwner": "Owner or manager",
+  "roleStaff": "Caretaker",
+  "roleTenant": "Tenant",
+  "setupBuilding": "Set up a new building",
+  "tabHome": "Home",
+  "tabUnits": "Units",
+  "tabMoney": "Money",
+  "tabMore": "More",
+  "tabToday": "Today",
+  "tabIssues": "Issues",
+  "tabRecord": "Record",
+  "tabBills": "Bills",
+  "buildingStep": "Your building",
+  "buildingName": "Building name",
+  "area": "Area",
+  "floorsStep": "Floors and units",
+  "floors": "Floors",
+  "unitsPerFloor": "Units per floor",
+  "floorLabel": "Floor {floor}",
+  "@floorLabel": {
+    "placeholders": {
+      "floor": {
+        "type": "String"
+      }
+    }
+  },
+  "unitsTotal": "{count} units",
+  "@unitsTotal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rentStep": "Rent per unit",
+  "rentForAll": "Monthly rent for every unit",
+  "rentPerUnitHelp": "Change any unit that is different.",
+  "next": "Next",
+  "back": "Back",
+  "finishSetup": "Finish setup",
+  "buildingBlocked": "Enter the building name and area.",
+  "rentBlocked": "Enter the monthly rent.",
+  "decrease": "Decrease {name}",
+  "@decrease": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "increase": "Increase {name}",
+  "@increase": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "loadError": "Couldn't load this. Pull down to try again."
 }

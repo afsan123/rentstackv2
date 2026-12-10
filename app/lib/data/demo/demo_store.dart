@@ -97,7 +97,8 @@ class DemoStore
 
   @override
   Future<String> createBuilding(String name, String area, int floors,
-      int unitsPerFloor, Poisha defaultRent) async {
+      int unitsPerFloor, Poisha defaultRent,
+      {Map<String, Poisha> rents = const {}}) async {
     final id = _id('building');
     buildings.add(Building(id: id, name: name, area: area));
     for (var floor = 1; floor <= floors; floor++) {
@@ -108,7 +109,7 @@ class DemoStore
           buildingId: id,
           code: code,
           floor: floor,
-          rent: defaultRent,
+          rent: rents[code] ?? defaultRent,
           occupancy: Occupancy.vacant,
         ));
       }

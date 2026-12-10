@@ -427,6 +427,264 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Retry'**
   String get retry;
+
+  /// No description provided for @chooseLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your language'**
+  String get chooseLanguage;
+
+  /// No description provided for @tagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Rent, bills and building work in one place.'**
+  String get tagline;
+
+  /// No description provided for @continueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueLabel;
+
+  /// No description provided for @signInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signInTitle;
+
+  /// No description provided for @sendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send code'**
+  String get sendCode;
+
+  /// No description provided for @sendCodeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A 6-digit code goes to this number by SMS.'**
+  String get sendCodeHelp;
+
+  /// No description provided for @sendCodeBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your mobile number first.'**
+  String get sendCodeBlocked;
+
+  /// No description provided for @codeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'6-digit code'**
+  String get codeLabel;
+
+  /// No description provided for @demoCodeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo: any 6 digits work.'**
+  String get demoCodeHelp;
+
+  /// No description provided for @verifyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify code'**
+  String get verifyCode;
+
+  /// No description provided for @verifyBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter all 6 digits.'**
+  String get verifyBlocked;
+
+  /// No description provided for @whoAreYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Who are you?'**
+  String get whoAreYou;
+
+  /// No description provided for @roleOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner or manager'**
+  String get roleOwner;
+
+  /// No description provided for @roleStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Caretaker'**
+  String get roleStaff;
+
+  /// No description provided for @roleTenant.
+  ///
+  /// In en, this message translates to:
+  /// **'Tenant'**
+  String get roleTenant;
+
+  /// No description provided for @setupBuilding.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up a new building'**
+  String get setupBuilding;
+
+  /// No description provided for @tabHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get tabHome;
+
+  /// No description provided for @tabUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'Units'**
+  String get tabUnits;
+
+  /// No description provided for @tabMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Money'**
+  String get tabMoney;
+
+  /// No description provided for @tabMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get tabMore;
+
+  /// No description provided for @tabToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get tabToday;
+
+  /// No description provided for @tabIssues.
+  ///
+  /// In en, this message translates to:
+  /// **'Issues'**
+  String get tabIssues;
+
+  /// No description provided for @tabRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Record'**
+  String get tabRecord;
+
+  /// No description provided for @tabBills.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills'**
+  String get tabBills;
+
+  /// No description provided for @buildingStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Your building'**
+  String get buildingStep;
+
+  /// No description provided for @buildingName.
+  ///
+  /// In en, this message translates to:
+  /// **'Building name'**
+  String get buildingName;
+
+  /// No description provided for @area.
+  ///
+  /// In en, this message translates to:
+  /// **'Area'**
+  String get area;
+
+  /// No description provided for @floorsStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Floors and units'**
+  String get floorsStep;
+
+  /// No description provided for @floors.
+  ///
+  /// In en, this message translates to:
+  /// **'Floors'**
+  String get floors;
+
+  /// No description provided for @unitsPerFloor.
+  ///
+  /// In en, this message translates to:
+  /// **'Units per floor'**
+  String get unitsPerFloor;
+
+  /// No description provided for @floorLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Floor {floor}'**
+  String floorLabel(String floor);
+
+  /// No description provided for @unitsTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} units'**
+  String unitsTotal(int count);
+
+  /// No description provided for @rentStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Rent per unit'**
+  String get rentStep;
+
+  /// No description provided for @rentForAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly rent for every unit'**
+  String get rentForAll;
+
+  /// No description provided for @rentPerUnitHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Change any unit that is different.'**
+  String get rentPerUnitHelp;
+
+  /// No description provided for @next.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get next;
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// No description provided for @finishSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish setup'**
+  String get finishSetup;
+
+  /// No description provided for @buildingBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the building name and area.'**
+  String get buildingBlocked;
+
+  /// No description provided for @rentBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the monthly rent.'**
+  String get rentBlocked;
+
+  /// No description provided for @decrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrease {name}'**
+  String decrease(String name);
+
+  /// No description provided for @increase.
+  ///
+  /// In en, this message translates to:
+  /// **'Increase {name}'**
+  String increase(String name);
+
+  /// No description provided for @loadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load this. Pull down to try again.'**
+  String get loadError;
 }
 
 class _AppLocalizationsDelegate

@@ -184,4 +184,141 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get retry => 'আবার চেষ্টা করুন';
+
+  @override
+  String get chooseLanguage => 'আপনার ভাষা বেছে নিন';
+
+  @override
+  String get tagline => 'ভাড়া, বিল আর ভবনের কাজ এক জায়গায়।';
+
+  @override
+  String get continueLabel => 'এগিয়ে যান';
+
+  @override
+  String get signInTitle => 'প্রবেশ করুন';
+
+  @override
+  String get sendCode => 'কোড পাঠান';
+
+  @override
+  String get sendCodeHelp => 'এই নম্বরে SMS-এ ৬ অঙ্কের কোড যাবে।';
+
+  @override
+  String get sendCodeBlocked => 'আগে আপনার মোবাইল নম্বর লিখুন।';
+
+  @override
+  String get codeLabel => '৬ অঙ্কের কোড';
+
+  @override
+  String get demoCodeHelp => 'ডেমো: যেকোনো ৬টি অঙ্ক চলবে।';
+
+  @override
+  String get verifyCode => 'কোড যাচাই করুন';
+
+  @override
+  String get verifyBlocked => '৬টি অঙ্কই লিখুন।';
+
+  @override
+  String get whoAreYou => 'আপনি কে?';
+
+  @override
+  String get roleOwner => 'মালিক বা ম্যানেজার';
+
+  @override
+  String get roleStaff => 'কেয়ারটেকার';
+
+  @override
+  String get roleTenant => 'ভাড়াটিয়া';
+
+  @override
+  String get setupBuilding => 'নতুন ভবন যোগ করুন';
+
+  @override
+  String get tabHome => 'হোম';
+
+  @override
+  String get tabUnits => 'ইউনিট';
+
+  @override
+  String get tabMoney => 'টাকা';
+
+  @override
+  String get tabMore => 'আরও';
+
+  @override
+  String get tabToday => 'আজ';
+
+  @override
+  String get tabIssues => 'সমস্যা';
+
+  @override
+  String get tabRecord => 'রেকর্ড';
+
+  @override
+  String get tabBills => 'বিল';
+
+  @override
+  String get buildingStep => 'আপনার ভবন';
+
+  @override
+  String get buildingName => 'ভবনের নাম';
+
+  @override
+  String get area => 'এলাকা';
+
+  @override
+  String get floorsStep => 'তলা ও ইউনিট';
+
+  @override
+  String get floors => 'তলা';
+
+  @override
+  String get unitsPerFloor => 'প্রতি তলায় ইউনিট';
+
+  @override
+  String floorLabel(String floor) {
+    return '$floor তলা';
+  }
+
+  @override
+  String unitsTotal(int count) {
+    return '$countটি ইউনিট';
+  }
+
+  @override
+  String get rentStep => 'প্রতি ইউনিটের ভাড়া';
+
+  @override
+  String get rentForAll => 'সব ইউনিটের মাসিক ভাড়া';
+
+  @override
+  String get rentPerUnitHelp => 'যে ইউনিটের ভাড়া আলাদা, সেটি বদলান।';
+
+  @override
+  String get next => 'পরবর্তী';
+
+  @override
+  String get back => 'পেছনে';
+
+  @override
+  String get finishSetup => 'সেটআপ শেষ করুন';
+
+  @override
+  String get buildingBlocked => 'ভবনের নাম ও এলাকা লিখুন।';
+
+  @override
+  String get rentBlocked => 'মাসিক ভাড়া লিখুন।';
+
+  @override
+  String decrease(String name) {
+    return '$name কমান';
+  }
+
+  @override
+  String increase(String name) {
+    return '$name বাড়ান';
+  }
+
+  @override
+  String get loadError => 'লোড করা যায়নি। আবার চেষ্টা করতে নিচে টানুন।';
 }

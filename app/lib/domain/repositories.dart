@@ -8,9 +8,11 @@ abstract interface class PropertyRepository {
   Stream<List<Tenancy>> watchTenancies();
   Stream<Tenancy?> watchTenancy(String unitId);
 
-  /// Returns the new building's id.
+  /// Returns the new building's id. [rents] overrides [defaultRent] for the
+  /// unit codes it names.
   Future<String> createBuilding(
-      String name, String area, int floors, int unitsPerFloor, Poisha defaultRent);
+      String name, String area, int floors, int unitsPerFloor, Poisha defaultRent,
+      {Map<String, Poisha> rents});
   Future<void> updateUnitRent(String unitId, Poisha rent);
   Future<void> saveTenancy(Tenancy tenancy);
 }

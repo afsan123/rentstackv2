@@ -187,4 +187,141 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get retry => 'Retry';
+
+  @override
+  String get chooseLanguage => 'Choose your language';
+
+  @override
+  String get tagline => 'Rent, bills and building work in one place.';
+
+  @override
+  String get continueLabel => 'Continue';
+
+  @override
+  String get signInTitle => 'Sign in';
+
+  @override
+  String get sendCode => 'Send code';
+
+  @override
+  String get sendCodeHelp => 'A 6-digit code goes to this number by SMS.';
+
+  @override
+  String get sendCodeBlocked => 'Enter your mobile number first.';
+
+  @override
+  String get codeLabel => '6-digit code';
+
+  @override
+  String get demoCodeHelp => 'Demo: any 6 digits work.';
+
+  @override
+  String get verifyCode => 'Verify code';
+
+  @override
+  String get verifyBlocked => 'Enter all 6 digits.';
+
+  @override
+  String get whoAreYou => 'Who are you?';
+
+  @override
+  String get roleOwner => 'Owner or manager';
+
+  @override
+  String get roleStaff => 'Caretaker';
+
+  @override
+  String get roleTenant => 'Tenant';
+
+  @override
+  String get setupBuilding => 'Set up a new building';
+
+  @override
+  String get tabHome => 'Home';
+
+  @override
+  String get tabUnits => 'Units';
+
+  @override
+  String get tabMoney => 'Money';
+
+  @override
+  String get tabMore => 'More';
+
+  @override
+  String get tabToday => 'Today';
+
+  @override
+  String get tabIssues => 'Issues';
+
+  @override
+  String get tabRecord => 'Record';
+
+  @override
+  String get tabBills => 'Bills';
+
+  @override
+  String get buildingStep => 'Your building';
+
+  @override
+  String get buildingName => 'Building name';
+
+  @override
+  String get area => 'Area';
+
+  @override
+  String get floorsStep => 'Floors and units';
+
+  @override
+  String get floors => 'Floors';
+
+  @override
+  String get unitsPerFloor => 'Units per floor';
+
+  @override
+  String floorLabel(String floor) {
+    return 'Floor $floor';
+  }
+
+  @override
+  String unitsTotal(int count) {
+    return '$count units';
+  }
+
+  @override
+  String get rentStep => 'Rent per unit';
+
+  @override
+  String get rentForAll => 'Monthly rent for every unit';
+
+  @override
+  String get rentPerUnitHelp => 'Change any unit that is different.';
+
+  @override
+  String get next => 'Next';
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get finishSetup => 'Finish setup';
+
+  @override
+  String get buildingBlocked => 'Enter the building name and area.';
+
+  @override
+  String get rentBlocked => 'Enter the monthly rent.';
+
+  @override
+  String decrease(String name) {
+    return 'Decrease $name';
+  }
+
+  @override
+  String increase(String name) {
+    return 'Increase $name';
+  }
+
+  @override
+  String get loadError => 'Couldn\'t load this. Pull down to try again.';
 }
