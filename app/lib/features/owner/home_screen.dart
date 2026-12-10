@@ -57,13 +57,19 @@ class OwnerHomeScreen extends StatelessWidget {
               children: [
                 Note(l.collected),
                 AmountText(collected, size: AmountSize.hero),
-                Note(l.ofBilled(takaLabel(context, billed))),
-                if (late > 0)
-                  Text(
-                    localDigits(context, l.flatsLate('$late')),
-                    style: context.text.labelLarge!
-                        .copyWith(color: context.rs.overdue),
-                  ),
+                Wrap(
+                  spacing: RsSpacing.s3,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Note(l.ofBilled(takaLabel(context, billed))),
+                    if (late > 0)
+                      Text(
+                        localDigits(context, l.flatsLate('$late')),
+                        style: context.text.labelLarge!
+                            .copyWith(color: context.rs.overdue),
+                      ),
+                  ],
+                ),
               ],
             ),
             // The building fills in as rent arrives.

@@ -67,7 +67,12 @@ class ConfirmRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: RsSpacing.s3),
-              Flexible(flex: 2, child: AmountText(claim.amount)),
+              Expanded(
+                flex: 2,
+                child: Align(
+                    alignment: AlignmentDirectional.topEnd,
+                    child: AmountText(claim.amount)),
+              ),
             ],
           ),
           Text(

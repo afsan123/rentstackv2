@@ -78,7 +78,7 @@ ThemeData rsTheme({required Brightness brightness, required Locale locale}) {
       foregroundColor: c.ink,
       surfaceTintColor: Colors.transparent,
       titleTextStyle: text.headlineSmall,
-      titleSpacing: RsSpacing.s4 + RsSpacing.s1,
+      titleSpacing: RsSpacing.s4,
       toolbarHeight: 80,
       elevation: 0,
       scrolledUnderElevation: 0,

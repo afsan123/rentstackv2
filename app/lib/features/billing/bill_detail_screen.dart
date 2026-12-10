@@ -48,7 +48,7 @@ class BillDetailScreen extends ConsumerWidget {
             children: [
               Expanded(child: Text(label, style: style)),
               const SizedBox(width: RsSpacing.s2),
-              Flexible(child: AmountText(amount)),
+              Expanded(flex: 2, child: Align(alignment: AlignmentDirectional.centerEnd, child: AmountText(amount))),
             ],
           );
 
@@ -136,7 +136,7 @@ class BillDetailScreen extends ConsumerWidget {
                           child: Text(
                               '${r.number} · ${formatDate(context, r.paidOn)}')),
                       const SizedBox(width: RsSpacing.s3),
-                      Flexible(flex: 2, child: AmountText(r.amount)),
+                      Expanded(flex: 2, child: Align(alignment: AlignmentDirectional.centerEnd, child: AmountText(r.amount))),
                     ],
                   ),
                 ),

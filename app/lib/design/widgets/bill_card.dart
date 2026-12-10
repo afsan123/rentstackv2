@@ -57,7 +57,12 @@ class BillCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: RsSpacing.s3),
-              Flexible(flex: 2, child: AmountText(amount)),
+              Expanded(
+                flex: 2,
+                child: Align(
+                    alignment: AlignmentDirectional.topEnd,
+                    child: AmountText(amount)),
+              ),
             ],
           ),
           const SizedBox(height: RsSpacing.s1),

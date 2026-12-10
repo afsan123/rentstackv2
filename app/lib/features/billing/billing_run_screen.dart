@@ -118,7 +118,7 @@ class _BillingRunScreenState extends ConsumerState<BillingRunScreen> {
                               child: Text(
                                   '${l.unitCode(data.unit(tenancy.unitId).code)} · ${tenancy.tenantName}')),
                           const SizedBox(width: RsSpacing.s3),
-                          Flexible(flex: 2, child: AmountText(amount)),
+                          Expanded(flex: 2, child: Align(alignment: AlignmentDirectional.centerEnd, child: AmountText(amount))),
                         ],
                       ),
                     ),
