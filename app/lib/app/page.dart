@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../design/theme.dart';
+import '../design/widgets/rs_header.dart';
 
-/// Standard screen: app bar, one scrolling column, and at most one
+/// Standard screen: shrinking header, one scrolling column, and at most one
 /// sticky primary action in the thumb zone.
 class RsPage extends StatelessWidget {
   const RsPage({
@@ -24,28 +25,31 @@ class RsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Room for the floating dock. With a sticky action, that bar takes it.
+    final bottomInset =
+        action == null ? MediaQuery.paddingOf(context).bottom : 0.0;
     return Scaffold(
-      appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
-            if (context_ != null)
-              Text(context_!,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.text.bodyMedium!
-                      .copyWith(color: context.rs.inkMuted)),
-          ],
-        ),
-      ),
-      body: Column(
-        children: [
-          ?banner,
-          Expanded(
-            child: ListView.separated(
-              padding: const EdgeInsets.fromLTRB(
-                  RsSpacing.s4, RsSpacing.s2, RsSpacing.s4, RsSpacing.s6),
+      body: CustomScrollView(
+        slivers: [
+          SliverPersistentHeader(
+            pinned: true,
+            delegate: RsHeader(
+              title: title,
+              subtitle: context_,
+              topInset: MediaQuery.paddingOf(context).top,
+              textScale: MediaQuery.textScalerOf(context)
+                      .clamp(maxScaleFactor: RsHeader.maxTextScale)
+                      .scale(100) /
+                  100,
+              canGoBack:
+                  ModalRoute.of(context)?.impliesAppBarDismissal ?? false,
+            ),
+          ),
+          if (banner != null) PinnedHeaderSliver(child: banner),
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(RsSpacing.s4, RsSpacing.s2,
+                RsSpacing.s4, RsSpacing.s6 + bottomInset),
+            sliver: SliverList.separated(
               itemCount: children.length,
               separatorBuilder: (_, _) =>
                   const SizedBox(height: RsSpacing.s3),

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rentstack/app/router.dart';
 import 'package:rentstack/app/settings.dart';
 import 'package:rentstack/data/providers.dart';
+import 'package:rentstack/design/widgets/rs_nav_dock.dart';
 import 'package:rentstack/design/widgets/sync_banner.dart';
 import 'package:rentstack/domain/models.dart';
 
@@ -23,17 +24,17 @@ void main() {
       (tester) async {
     var now = DateTime(2026, 12, 9, 9);
     await staff(tester, '/staff/today', idleClock: () => now);
-    expect(find.byType(NavigationBar), findsNothing);
+    expect(find.byType(RsNavDock), findsNothing);
     await unlockStaff(tester);
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(RsNavDock), findsOneWidget);
 
     now = now.add(const Duration(minutes: 4));
     await tapOn(tester, find.text('Today').last);
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(RsNavDock), findsOneWidget);
 
     now = now.add(const Duration(minutes: 6));
     await tapOn(tester, find.text('Today').last);
-    expect(find.byType(NavigationBar), findsNothing);
+    expect(find.byType(RsNavDock), findsNothing);
     expect(find.byKey(const Key('pin-1')), findsOneWidget);
   });
 
@@ -42,7 +43,7 @@ void main() {
     for (var i = 0; i < 4; i++) {
       await tapOn(tester, find.byKey(const Key('pin-9')));
     }
-    expect(find.byType(NavigationBar), findsNothing);
+    expect(find.byType(RsNavDock), findsNothing);
     expect(find.text('Wrong PIN. Try again.'), findsOneWidget);
   });
 

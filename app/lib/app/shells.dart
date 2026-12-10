@@ -2,15 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../design/theme.dart';
+import '../design/widgets/rs_nav_dock.dart';
 import 'settings.dart';
 
 /// Each role gets its own four tabs, never a shared menu with items hidden.
-List<NavigationDestination> destinationsFor(BuildContext context, Role role) {
+List<RsDestination> destinationsFor(BuildContext context, Role role) {
   final l = context.l10n;
   // Outline when idle, filled when you're there.
-  NavigationDestination tab(IconData icon, IconData selected, String label) =>
-      NavigationDestination(
-          icon: Icon(icon), selectedIcon: Icon(selected), label: label);
+  const tab = RsDestination.new;
   return switch (role) {
     Role.owner => [
         tab(Icons.home_outlined, Icons.home_rounded, l.tabHome),
@@ -41,17 +40,14 @@ class RoleShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
+        // Content scrolls behind the floating dock.
+        extendBody: true,
         body: shell,
-        bottomNavigationBar: DecoratedBox(
-          position: DecorationPosition.foreground,
-          decoration: BoxDecoration(
-              border: Border(top: BorderSide(color: context.rs.line))),
-          child: NavigationBar(
-            selectedIndex: shell.currentIndex,
-            onDestinationSelected: (i) =>
-                shell.goBranch(i, initialLocation: i == shell.currentIndex),
-            destinations: destinationsFor(context, role),
-          ),
+        bottomNavigationBar: RsNavDock(
+          destinations: destinationsFor(context, role),
+          selectedIndex: shell.currentIndex,
+          onSelected: (i) =>
+              shell.goBranch(i, initialLocation: i == shell.currentIndex),
         ),
       );
 }

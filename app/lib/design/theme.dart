@@ -73,28 +73,6 @@ ThemeData rsTheme({required Brightness brightness, required Locale locale}) {
       outlineVariant: c.line,
       error: c.overdue,
     ),
-    appBarTheme: AppBarTheme(
-      backgroundColor: c.paper,
-      foregroundColor: c.ink,
-      surfaceTintColor: Colors.transparent,
-      titleTextStyle: text.headlineSmall,
-      titleSpacing: RsSpacing.s4,
-      toolbarHeight: 80,
-      elevation: 0,
-      scrolledUnderElevation: 0,
-    ),
-    navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: c.paper,
-      surfaceTintColor: Colors.transparent,
-      elevation: 0,
-      height: 72,
-      indicatorColor: c.evergreenSoft,
-      iconTheme: WidgetStateProperty.resolveWith((s) => IconThemeData(
-          color: s.contains(WidgetState.selected) ? c.evergreen : c.inkMuted)),
-      labelTextStyle: WidgetStateProperty.resolveWith((s) => text.labelMedium!
-          .copyWith(
-              color: s.contains(WidgetState.selected) ? c.ink : c.inkMuted)),
-    ),
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: SegmentedButton.styleFrom(
         backgroundColor: c.paper,

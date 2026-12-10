@@ -6,6 +6,7 @@ import '../data/providers.dart';
 import '../design/theme.dart';
 import '../domain/models.dart';
 import '../domain/status.dart';
+import 'page.dart';
 
 UiStatus occupancyStatus(Occupancy o) => switch (o) {
       Occupancy.occupied => UiStatus.occupied,
@@ -154,21 +155,17 @@ class _Skeleton extends StatelessWidget {
   const _Skeleton();
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(),
-        body: ListView(
-          padding: const EdgeInsets.all(RsSpacing.s4),
-          children: [
-            for (var i = 0; i < 4; i++)
-              Container(
-                height: 72,
-                margin: const EdgeInsets.only(bottom: RsSpacing.s3),
-                decoration: BoxDecoration(
-                  color: context.rs.surfaceSunken,
-                  borderRadius: BorderRadius.circular(RsRadius.md),
-                ),
+  Widget build(BuildContext context) => RsPage(
+        title: '',
+        children: [
+          for (var i = 0; i < 4; i++)
+            Container(
+              height: 72,
+              decoration: BoxDecoration(
+                color: context.rs.surfaceSunken,
+                borderRadius: BorderRadius.circular(RsRadius.md),
               ),
-          ],
-        ),
+            ),
+        ],
       );
 }
