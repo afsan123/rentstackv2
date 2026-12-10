@@ -31,7 +31,7 @@ TextTheme _textTheme(bool bn, Color ink) {
       );
   const b = FontWeight.w600;
   return TextTheme(
-    displaySmall: bn ? s(32, 44, b) : s(32, 40, b), // amount-hero
+    displaySmall: bn ? s(40, 54, b) : s(40, 48, b), // amount-hero
     headlineSmall: bn ? s(24, 36, b) : s(24, 32, b), // headline
     titleLarge: bn ? s(20, 30, b) : s(20, 28, b), // title
     titleMedium: bn ? s(16, 26, b) : s(16, 24, b),
@@ -74,27 +74,47 @@ ThemeData rsTheme({required Brightness brightness, required Locale locale}) {
       error: c.overdue,
     ),
     appBarTheme: AppBarTheme(
-      backgroundColor: c.evergreen,
-      foregroundColor: c.onEvergreen,
-      titleTextStyle: text.titleLarge!.copyWith(color: c.onEvergreen),
-      toolbarHeight: 64,
+      backgroundColor: c.paper,
+      foregroundColor: c.ink,
+      surfaceTintColor: Colors.transparent,
+      titleTextStyle: text.headlineSmall,
+      titleSpacing: RsSpacing.s4 + RsSpacing.s1,
+      toolbarHeight: 80,
       elevation: 0,
       scrolledUnderElevation: 0,
     ),
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: c.surface,
+      backgroundColor: c.paper,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      height: 72,
       indicatorColor: c.evergreenSoft,
       iconTheme: WidgetStateProperty.resolveWith((s) => IconThemeData(
           color: s.contains(WidgetState.selected) ? c.evergreen : c.inkMuted)),
       labelTextStyle: WidgetStateProperty.resolveWith((s) => text.labelMedium!
           .copyWith(
-              color:
-                  s.contains(WidgetState.selected) ? c.evergreen : c.inkMuted)),
+              color: s.contains(WidgetState.selected) ? c.ink : c.inkMuted)),
     ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: SegmentedButton.styleFrom(
+        backgroundColor: c.paper,
+        selectedBackgroundColor: c.evergreenSoft,
+        selectedForegroundColor: c.evergreen,
+        side: BorderSide(color: c.lineStrong),
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(RsRadius.md)),
+      ),
+    ),
+    // One quiet transition everywhere.
+    pageTransitionsTheme: const PageTransitionsTheme(builders: {
+      TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+      TargetPlatform.linux: FadeForwardsPageTransitionsBuilder(),
+    }),
     dividerTheme: DividerThemeData(color: c.line, thickness: 1, space: 1),
     bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: c.surface,
       modalBarrierColor: c.scrim,
+      showDragHandle: true,
       shape: const RoundedRectangleBorder(
         borderRadius:
             BorderRadius.vertical(top: Radius.circular(RsRadius.lg)),

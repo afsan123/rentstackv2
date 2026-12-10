@@ -1,4 +1,5 @@
-// GENERATED from RentStack/tokens.json. Do not edit by hand.
+// The app's colour, spacing and radius tokens. RentStack/tokens.json holds
+// the original design; this file is what ships.
 import 'package:flutter/material.dart';
 
 class RsColors extends ThemeExtension<RsColors> {
@@ -51,17 +52,17 @@ class RsColors extends ThemeExtension<RsColors> {
   final Color scrim;
 
   static const light = RsColors(
-    paper: Color(0xFFF7F5F0),
+    paper: Color(0xFFFFFFFF),
     surface: Color(0xFFFFFFFF),
-    surfaceSunken: Color(0xFFEFEBE3),
-    line: Color(0xFFE6E1D6),
+    surfaceSunken: Color(0xFFF3F5F4),
+    line: Color(0xFFE4E9E6),
     lineStrong: Color(0xFF7A847E),
-    ink: Color(0xFF14211C),
-    inkMuted: Color(0xFF5E6B64),
-    evergreen: Color(0xFF1F4D3F),
+    ink: Color(0xFF111915),
+    inkMuted: Color(0xFF56635D),
+    evergreen: Color(0xFF14573F),
     onEvergreen: Color(0xFFFFFFFF),
-    evergreenSoft: Color(0xFFE3EEE8),
-    action: Color(0xFFA84A22),
+    evergreenSoft: Color(0xFFE3F0E9),
+    action: Color(0xFF14573F),
     onAction: Color(0xFFFFFFFF),
     paid: Color(0xFF1F6B3F),
     paidSoft: Color(0xFFE5F2E8),
@@ -71,23 +72,23 @@ class RsColors extends ThemeExtension<RsColors> {
     overdueSoft: Color(0xFFFBE9E7),
     info: Color(0xFF2F5D8A),
     infoSoft: Color(0xFFE7F0F8),
-    focusRing: Color(0xFF1F4D3F),
+    focusRing: Color(0xFF14573F),
     scrim: Color.fromRGBO(11, 18, 15, 0.48),
   );
 
   static const dark = RsColors(
-    paper: Color(0xFF101814),
-    surface: Color(0xFF17221D),
-    surfaceSunken: Color(0xFF0B120F),
-    line: Color(0xFF26332D),
+    paper: Color(0xFF0E1311),
+    surface: Color(0xFF171E1B),
+    surfaceSunken: Color(0xFF1E2622),
+    line: Color(0xFF28322D),
     lineStrong: Color(0xFF6B7A72),
-    ink: Color(0xFFECEFEA),
-    inkMuted: Color(0xFFA3B0A8),
-    evergreen: Color(0xFF8FD0B2),
-    onEvergreen: Color(0xFF0B1A13),
+    ink: Color(0xFFEDF1EF),
+    inkMuted: Color(0xFF9FADA6),
+    evergreen: Color(0xFF7FD1AE),
+    onEvergreen: Color(0xFF06150E),
     evergreenSoft: Color(0xFF1B3329),
-    action: Color(0xFFF0936A),
-    onAction: Color(0xFF2A1206),
+    action: Color(0xFF7FD1AE),
+    onAction: Color(0xFF06150E),
     paid: Color(0xFF8FD6A8),
     paidSoft: Color(0xFF173324),
     due: Color(0xFFF2C46B),
@@ -96,7 +97,7 @@ class RsColors extends ThemeExtension<RsColors> {
     overdueSoft: Color(0xFF3E1714),
     info: Color(0xFF9CC3EC),
     infoSoft: Color(0xFF16283B),
-    focusRing: Color(0xFF8FD0B2),
+    focusRing: Color(0xFF7FD1AE),
     scrim: Color.fromRGBO(0, 0, 0, 0.6),
   );
 
@@ -144,8 +145,8 @@ abstract final class RsSpacing {
 }
 
 abstract final class RsRadius {
-  static const double sm = 6;
-  static const double md = 10;
-  static const double lg = 16;
+  static const double sm = 8; // flats, small blocks
+  static const double md = 14; // buttons, inputs
+  static const double lg = 20; // list groups, sheets
   static const double pill = 999;
 }

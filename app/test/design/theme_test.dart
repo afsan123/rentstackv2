@@ -10,9 +10,35 @@ void main() {
       rsTheme(brightness: b, locale: const Locale('en')).extension<RsColors>()!;
 
   test('light and dark use token colours', () {
-    expect(colors(Brightness.light).action, const Color(0xFFA84A22));
-    expect(colors(Brightness.dark).action, const Color(0xFFF0936A));
+    expect(colors(Brightness.light).action, const Color(0xFF14573F));
+    expect(colors(Brightness.dark).action, const Color(0xFF7FD1AE));
+    expect(colors(Brightness.light).paper, const Color(0xFFFFFFFF));
   });
+
+  for (final brightness in Brightness.values) {
+    test('every text colour pair is readable ($brightness)', () {
+      final c = colors(brightness);
+      final pairs = {
+        'ink on paper': (c.ink, c.paper),
+        'ink on sunken': (c.ink, c.surfaceSunken),
+        'muted on paper': (c.inkMuted, c.paper),
+        'muted on sunken': (c.inkMuted, c.surfaceSunken),
+        'button label': (c.onAction, c.action),
+        'tonal button': (c.evergreen, c.evergreenSoft),
+        'paid': (c.paid, c.paidSoft),
+        'due': (c.due, c.dueSoft),
+        'overdue': (c.overdue, c.overdueSoft),
+        'overdue on sunken': (c.overdue, c.surfaceSunken),
+        'info': (c.info, c.infoSoft),
+      };
+      for (final MapEntry(key: name, value: (fg, bg)) in pairs.entries) {
+        final a = fg.computeLuminance(), b = bg.computeLuminance();
+        final ratio =
+            (a > b ? a + 0.05 : b + 0.05) / (a > b ? b + 0.05 : a + 0.05);
+        expect(ratio, greaterThanOrEqualTo(4.5), reason: name);
+      }
+    });
+  }
 
   test('Bangla body text is larger and taller than English', () {
     final bn = rsTheme(brightness: Brightness.light, locale: const Locale('bn'))
