@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app/app_data.dart';
 import '../../design/widgets/unit_grid.dart';
 import '../../domain/models.dart';
+import '../billing/billing_text.dart';
 import 'unit_sheet.dart';
 
 /// One building drawn floor by floor; tapping a flat opens its sheet.
@@ -28,7 +29,7 @@ class BuildingView extends StatelessWidget {
     return UnitGrid(
       floors: [
         for (final f in floors)
-          GridFloor('$f', [
+          GridFloor(localDigits(context, '$f'), [
             for (final u in units)
               if (u.floor == f)
                 (

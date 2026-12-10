@@ -9,14 +9,21 @@ enum Role { owner, staff, tenant }
 class Settings {
   const Settings({
     this.locale = const Locale('bn'), // Bangla is the default.
-    this.digits = DigitStyle.latin,
+    this.digitsChoice,
     this.theme = ThemeMode.system,
     this.role = Role.owner,
     this.offline = false,
   });
 
   final Locale locale;
-  final DigitStyle digits;
+
+  /// Null until the user picks; then it wins over the language default.
+  final DigitStyle? digitsChoice;
+
+  /// Bangla text gets Bangla digits, so amounts match the dates.
+  DigitStyle get digits =>
+      digitsChoice ??
+      (locale.languageCode == 'bn' ? DigitStyle.bangla : DigitStyle.latin);
   final ThemeMode theme;
   final Role role;
 
@@ -25,14 +32,14 @@ class Settings {
 
   Settings copyWith({
     Locale? locale,
-    DigitStyle? digits,
+    DigitStyle? digitsChoice,
     ThemeMode? theme,
     Role? role,
     bool? offline,
   }) =>
       Settings(
         locale: locale ?? this.locale,
-        digits: digits ?? this.digits,
+        digitsChoice: digitsChoice ?? this.digitsChoice,
         theme: theme ?? this.theme,
         role: role ?? this.role,
         offline: offline ?? this.offline,
@@ -46,7 +53,8 @@ class SettingsNotifier extends Notifier<Settings> {
   void setLanguage(String code) =>
       state = state.copyWith(locale: Locale(code));
   void setBanglaDigits(bool on) => state =
-      state.copyWith(digits: on ? DigitStyle.bangla : DigitStyle.latin);
+      state.copyWith(
+          digitsChoice: on ? DigitStyle.bangla : DigitStyle.latin);
   void setTheme(ThemeMode mode) => state = state.copyWith(theme: mode);
   void setRole(Role role) => state = state.copyWith(role: role);
 
