@@ -321,4 +321,84 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get loadError => 'লোড করা যায়নি। আবার চেষ্টা করতে নিচে টানুন।';
+
+  @override
+  String get allBuildings => 'সব ভবন';
+
+  @override
+  String get collected => 'আদায় হয়েছে';
+
+  @override
+  String ofBilled(String amount) {
+    return 'মোট বিল $amount';
+  }
+
+  @override
+  String updatedNow(String month) {
+    return '$month · এইমাত্র হালনাগাদ';
+  }
+
+  @override
+  String get needsYou => 'আপনার অপেক্ষায়';
+
+  @override
+  String get unpaidUnits => 'বকেয়া ইউনিট';
+
+  @override
+  String everyonePaid(String month) {
+    return '$month মাসের টাকা সবাই দিয়েছেন।';
+  }
+
+  @override
+  String sendMonthBills(String month) {
+    return '$month মাসের বিল পাঠান';
+  }
+
+  @override
+  String unitCode(String code) {
+    return 'ইউনিট $code';
+  }
+
+  @override
+  String billPeriod(String month, String date) {
+    return '$month · শেষ তারিখ $date';
+  }
+
+  @override
+  String daysLate(int count) {
+    return '$count দিন';
+  }
+
+  @override
+  String confirming(String unit) {
+    return 'ইউনিট $unit নিশ্চিত করা হচ্ছে। কয়েক সেকেন্ডে রসিদ যাবে।';
+  }
+
+  @override
+  String get undo => 'বাতিল করুন';
+
+  @override
+  String get needsInternet => 'নিশ্চিত করতে ইন্টারনেট লাগবে';
+
+  @override
+  String billTitle(String unit) {
+    return 'বিল · ইউনিট $unit';
+  }
+
+  @override
+  String get stillOwed => 'বাকি আছে';
+
+  @override
+  String get billTotal => 'মোট';
+
+  @override
+  String get receipts => 'রসিদ';
+
+  @override
+  String get adjustment => 'সমন্বয়';
+
+  @override
+  String rejectedClaim(String amount, String reason) {
+    return '$amount পেমেন্ট মেলেনি: $reason';
+  }
 }

@@ -1,0 +1,105 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../app/app_data.dart';
+import '../../app/page.dart';
+import '../../app/settings.dart';
+import '../../design/format.dart';
+import '../../design/theme.dart';
+import '../../design/widgets/amount_text.dart';
+import '../../design/widgets/rs_card.dart';
+import '../../design/widgets/status_chip.dart';
+import '../../domain/models.dart';
+import '../../domain/status.dart';
+import 'billing_text.dart';
+import 'claim_review.dart';
+
+class BillDetailScreen extends ConsumerWidget {
+  const BillDetailScreen({super.key, required this.billId});
+
+  final String billId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final role = ref.watch(settingsProvider).role;
+    return DataView((context, data) {
+      final l = context.l10n;
+      final bill = data.bills.where((b) => b.id == billId).firstOrNull;
+      if (bill == null) {
+        return RsPage(title: l.bill, children: [Note(l.loadError)]);
+      }
+      final unit = data.unitOfBill(bill);
+      final status = data.status(bill);
+      final claims = data.claims.where((c) => c.billId == bill.id).toList();
+      final receipts =
+          data.receipts.where((r) => r.billId == bill.id).toList();
+      final owed = status == UiStatus.paid ? 0 : bill.owed;
+
+      Widget line(String label, Poisha amount, [TextStyle? style]) => Row(
+            children: [
+              Expanded(child: Text(label, style: style)),
+              const SizedBox(width: RsSpacing.s2),
+              Flexible(child: AmountText(amount)),
+            ],
+          );
+
+      return RsPage(
+        title: l.billTitle(unit.code),
+        context_: formatMonth(context, bill.period),
+        children: [
+          // The amount owed comes before any other text.
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AmountText(owed, size: AmountSize.hero),
+              Note(l.stillOwed),
+            ],
+          ),
+          Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: StatusChip(status)),
+          Note(billPeriodLabel(context, bill)),
+          RsCard(
+            child: Column(
+              children: [
+                for (final item in bill.items)
+                  line(itemLabel(context, item), item.amount),
+                const Divider(height: RsSpacing.s4),
+                line(l.billTotal, bill.total, context.text.titleMedium),
+              ],
+            ),
+          ),
+          for (final claim in claims)
+            if (claim.state == ClaimState.rejected)
+              RsCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const StatusChip(UiStatus.notMatched),
+                    const SizedBox(height: RsSpacing.s2),
+                    Text(l.rejectedClaim(
+                        takaLabel(context, claim.input.amount),
+                        claim.rejectReason ?? '')),
+                  ],
+                ),
+              )
+            else if (claim.state == ClaimState.submitted && role == Role.owner)
+              ClaimReview(data: data, claim: claim, primary: true),
+          if (receipts.isNotEmpty) SectionLabel(l.receipts),
+          for (final r in receipts)
+            RsCard(
+              onTap: () => context.push('/receipt/${r.number}'),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('${r.number} · ${formatDate(context, r.paidOn)}'),
+                  AmountText(r.amount),
+                ],
+              ),
+            ),
+        ],
+      );
+    });
+  }
+}

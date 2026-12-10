@@ -77,3 +77,8 @@ Future<void> unlockStaff(WidgetTester tester) async {
     await tapOn(tester, find.byKey(Key('pin-$digit')));
   }
 }
+
+Future<void> offline(WidgetTester tester, ProviderContainer c) async {
+  c.read(settingsProvider.notifier).setOffline(true);
+  await tester.pumpAndSettle();
+}

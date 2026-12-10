@@ -163,5 +163,101 @@
       }
     }
   },
-  "loadError": "Couldn't load this. Pull down to try again."
+  "loadError": "Couldn't load this. Pull down to try again.",
+  "allBuildings": "All buildings",
+  "collected": "Collected",
+  "ofBilled": "of {amount} billed",
+  "@ofBilled": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "updatedNow": "{month} · updated just now",
+  "@updatedNow": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "needsYou": "Needs you",
+  "unpaidUnits": "Unpaid units",
+  "everyonePaid": "Everyone has paid for {month}.",
+  "@everyonePaid": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "sendMonthBills": "Send {month} bills",
+  "@sendMonthBills": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "unitCode": "Unit {code}",
+  "@unitCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "billPeriod": "{month} · Due {date}",
+  "@billPeriod": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "daysLate": "{count} days",
+  "@daysLate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "confirming": "Confirming unit {unit}. The receipt goes out in a few seconds.",
+  "@confirming": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "undo": "Undo",
+  "needsInternet": "Needs internet to confirm",
+  "billTitle": "Bill · unit {unit}",
+  "@billTitle": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "stillOwed": "Still owed",
+  "billTotal": "Total",
+  "receipts": "Receipts",
+  "adjustment": "Adjustment",
+  "rejectedClaim": "Payment of {amount} did not match: {reason}",
+  "@rejectedClaim": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  }
 }

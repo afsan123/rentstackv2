@@ -324,4 +324,84 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loadError => 'Couldn\'t load this. Pull down to try again.';
+
+  @override
+  String get allBuildings => 'All buildings';
+
+  @override
+  String get collected => 'Collected';
+
+  @override
+  String ofBilled(String amount) {
+    return 'of $amount billed';
+  }
+
+  @override
+  String updatedNow(String month) {
+    return '$month · updated just now';
+  }
+
+  @override
+  String get needsYou => 'Needs you';
+
+  @override
+  String get unpaidUnits => 'Unpaid units';
+
+  @override
+  String everyonePaid(String month) {
+    return 'Everyone has paid for $month.';
+  }
+
+  @override
+  String sendMonthBills(String month) {
+    return 'Send $month bills';
+  }
+
+  @override
+  String unitCode(String code) {
+    return 'Unit $code';
+  }
+
+  @override
+  String billPeriod(String month, String date) {
+    return '$month · Due $date';
+  }
+
+  @override
+  String daysLate(int count) {
+    return '$count days';
+  }
+
+  @override
+  String confirming(String unit) {
+    return 'Confirming unit $unit. The receipt goes out in a few seconds.';
+  }
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get needsInternet => 'Needs internet to confirm';
+
+  @override
+  String billTitle(String unit) {
+    return 'Bill · unit $unit';
+  }
+
+  @override
+  String get stillOwed => 'Still owed';
+
+  @override
+  String get billTotal => 'Total';
+
+  @override
+  String get receipts => 'Receipts';
+
+  @override
+  String get adjustment => 'Adjustment';
+
+  @override
+  String rejectedClaim(String amount, String reason) {
+    return 'Payment of $amount did not match: $reason';
+  }
 }

@@ -685,6 +685,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t load this. Pull down to try again.'**
   String get loadError;
+
+  /// No description provided for @allBuildings.
+  ///
+  /// In en, this message translates to:
+  /// **'All buildings'**
+  String get allBuildings;
+
+  /// No description provided for @collected.
+  ///
+  /// In en, this message translates to:
+  /// **'Collected'**
+  String get collected;
+
+  /// No description provided for @ofBilled.
+  ///
+  /// In en, this message translates to:
+  /// **'of {amount} billed'**
+  String ofBilled(String amount);
+
+  /// No description provided for @updatedNow.
+  ///
+  /// In en, this message translates to:
+  /// **'{month} · updated just now'**
+  String updatedNow(String month);
+
+  /// No description provided for @needsYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs you'**
+  String get needsYou;
+
+  /// No description provided for @unpaidUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpaid units'**
+  String get unpaidUnits;
+
+  /// No description provided for @everyonePaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone has paid for {month}.'**
+  String everyonePaid(String month);
+
+  /// No description provided for @sendMonthBills.
+  ///
+  /// In en, this message translates to:
+  /// **'Send {month} bills'**
+  String sendMonthBills(String month);
+
+  /// No description provided for @unitCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit {code}'**
+  String unitCode(String code);
+
+  /// No description provided for @billPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'{month} · Due {date}'**
+  String billPeriod(String month, String date);
+
+  /// No description provided for @daysLate.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} days'**
+  String daysLate(int count);
+
+  /// No description provided for @confirming.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirming unit {unit}. The receipt goes out in a few seconds.'**
+  String confirming(String unit);
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// No description provided for @needsInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs internet to confirm'**
+  String get needsInternet;
+
+  /// No description provided for @billTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill · unit {unit}'**
+  String billTitle(String unit);
+
+  /// No description provided for @stillOwed.
+  ///
+  /// In en, this message translates to:
+  /// **'Still owed'**
+  String get stillOwed;
+
+  /// No description provided for @billTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get billTotal;
+
+  /// No description provided for @receipts.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipts'**
+  String get receipts;
+
+  /// No description provided for @adjustment.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjustment'**
+  String get adjustment;
+
+  /// No description provided for @rejectedClaim.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment of {amount} did not match: {reason}'**
+  String rejectedClaim(String amount, String reason);
 }
 
 class _AppLocalizationsDelegate

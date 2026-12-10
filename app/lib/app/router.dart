@@ -4,7 +4,10 @@ import 'package:go_router/go_router.dart';
 
 import '../design/theme.dart';
 import '../features/auth/auth_screens.dart';
+import '../features/billing/bill_detail_screen.dart';
+import '../features/billing/receipt_screen.dart';
 import '../features/onboarding/onboarding_screen.dart';
+import '../features/owner/home_screen.dart';
 import 'page.dart';
 import 'settings.dart';
 import 'shells.dart';
@@ -48,7 +51,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/role', builder: (_, _) => const RoleScreen()),
       GoRoute(
           path: '/onboarding', builder: (_, _) => const OnboardingScreen()),
-      _shell(Role.owner, const {}),
+      GoRoute(
+          path: '/bill/:id',
+          builder: (_, s) => BillDetailScreen(billId: s.pathParameters['id']!)),
+      GoRoute(
+          path: '/receipt/:number',
+          builder: (_, s) =>
+              ReceiptScreen(number: s.pathParameters['number']!)),
+      _shell(Role.owner, const {'home': OwnerHomeScreen()}),
       _shell(Role.staff, const {}),
       _shell(Role.tenant, const {}),
     ],
