@@ -1,0 +1,68 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RentStack</title>
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--paper); color: var(--ink); font-family: var(--font-sans); overflow: hidden; }
+  .cover { position: relative; width: 960px; height: 288px; overflow: hidden; }
+  .art { position: absolute; top: 0; left: 480px; width: 480px; height: 288px; overflow: hidden; }
+  .art svg { display: block; width: 480px; height: 288px; }
+  .slab { fill: var(--evergreen); rx: var(--radius-md); }
+  .act { fill: var(--action); rx: var(--radius-md); }
+  .deep { fill: var(--ink); rx: var(--radius-md); }
+  .paid { fill: var(--paid); rx: var(--radius-pill); }
+  .tile { fill: var(--evergreen-soft); rx: var(--radius-sm); }
+  .tile.cut { fill: var(--paper); }
+  .words { position: absolute; left: var(--space-6); bottom: var(--space-6); max-width: 440px; }
+  .name { margin: 0; font-size: 80px; line-height: .92; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); }
+  .tag { margin: var(--space-3) 0 0 4px; font-size: 14px; line-height: 20px; color: var(--ink-muted); }
+</style>
+</head>
+<body>
+<div class="cover">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 480 288" width="480" height="288">
+<!--
+  blocks      evergreen 208×280 slab bleeding off the bottom (the identity colour, largest) · action 96×200 (the one primary) bleeding off the bottom · ink 136×152 bleeding off the top and right · paid 48×16 pill once, small, because it only ever means paid
+  arrangement one tall evergreen slab as a building with two satellites, space-4 gutters
+  pattern     unit tiles, from "geometric, modular, dense UI": the UnitGrid itself, floors × units of 40×24 tiles at a space-6 + space-2 pitch inside the slab, one floor merged two-wide, two tiles cut out to the ground as vacant units
+  scales      sides in space-2 multiples; gutters space-4; tile gap space-2; corners radius-md on blocks, radius-sm on tiles, radius-pill on the paid pill
+-->
+<rect class="slab" x="16" y="24" width="208" height="280" rx="10"/>
+<rect class="act" x="240" y="96" width="96" height="200" rx="10"/>
+<rect class="deep" x="352" y="-16" width="144" height="160" rx="10"/>
+<rect class="paid" x="352" y="160" width="48" height="16" rx="8"/>
+<rect class="tile" x="32" y="48" width="40" height="24" rx="6"/>
+<rect class="tile" x="80" y="48" width="40" height="24" rx="6"/>
+<rect class="tile" x="128" y="48" width="40" height="24" rx="6"/>
+<rect class="tile" x="176" y="48" width="32" height="24" rx="6"/>
+<rect class="tile" x="32" y="88" width="40" height="24" rx="6"/>
+<rect class="tile cut" x="80" y="88" width="40" height="24" rx="6"/>
+<rect class="tile" x="128" y="88" width="40" height="24" rx="6"/>
+<rect class="tile" x="176" y="88" width="32" height="24" rx="6"/>
+<rect class="tile" x="32" y="128" width="88" height="24" rx="6"/>
+<rect class="tile" x="128" y="128" width="40" height="24" rx="6"/>
+<rect class="tile" x="176" y="128" width="32" height="24" rx="6"/>
+<rect class="tile" x="32" y="168" width="40" height="24" rx="6"/>
+<rect class="tile" x="80" y="168" width="40" height="24" rx="6"/>
+<rect class="tile" x="128" y="168" width="40" height="24" rx="6"/>
+<rect class="tile cut" x="176" y="168" width="32" height="24" rx="6"/>
+<rect class="tile" x="32" y="208" width="40" height="24" rx="6"/>
+<rect class="tile" x="80" y="208" width="40" height="24" rx="6"/>
+<rect class="tile" x="128" y="208" width="80" height="24" rx="6"/>
+<rect class="tile" x="32" y="248" width="40" height="24" rx="6"/>
+<rect class="tile" x="80" y="248" width="40" height="24" rx="6"/>
+<rect class="tile" x="128" y="248" width="40" height="24" rx="6"/>
+<rect class="tile" x="176" y="248" width="32" height="24" rx="6"/>
+</svg>
+</div>
+<div class="words">
+<h1 class="name">RentStack</h1>
+<p class="tag">Calm, exact building operations, in Bangla and English.</p>
+</div>
+</div>
+</body>
+</html>

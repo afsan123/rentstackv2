@@ -1,0 +1,12 @@
+<!-- @dsCard group="Actions" height=88 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Button — preview</title></head>
+<body>
+<div id="root" class="rs-pad rs-stack"></div>
+<script>
+  var R = window.RentStack, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'rs-row'}, h(R.Button, {variant: 'primary'}, 'Send bills'), h(R.Button, null, 'Preview'), h(R.Button, {variant: 'text'}, 'Edit charges'), h(R.Button, {disabled: true}, 'Confirm payment')));
+</script>
+</body>
+</html>

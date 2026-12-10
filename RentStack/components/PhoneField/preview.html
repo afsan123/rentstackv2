@@ -1,0 +1,12 @@
+<!-- @dsCard group="Inputs" height=220 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>PhoneField — preview</title></head>
+<body>
+<div id="root" class="rs-pad rs-stack"></div>
+<script>
+  var R = window.RentStack, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'rs-stack', style: {maxWidth: 360}}, h(R.PhoneField, {id: 'p1', value: '1712-345678'}), h(R.PhoneField, {id: 'p2', value: '171234', error: 'Mobile numbers have 10 digits after +880.'})));
+</script>
+</body>
+</html>

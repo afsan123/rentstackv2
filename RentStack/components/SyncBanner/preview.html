@@ -1,0 +1,12 @@
+<!-- @dsCard group="Status" height=150 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>SyncBanner — preview</title></head>
+<body>
+<div id="root" class="rs-pad rs-stack"></div>
+<script>
+  var R = window.RentStack, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'rs-stack', style: {maxWidth: 420}}, h(R.SyncBanner, {state: 'offline', count: 3}), h(R.SyncBanner, {state: 'failed', count: 2}), h(R.SyncBanner, {state: 'synced', last: 'Just now'})));
+</script>
+</body>
+</html>

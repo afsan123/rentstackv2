@@ -1,0 +1,12 @@
+<!-- @dsCard group="Money" height=330 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>ReceiptCard — preview</title></head>
+<body>
+<div id="root" class="rs-pad rs-stack"></div>
+<script>
+  var R = window.RentStack, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div', {style: {maxWidth: 420}}, h(R.ReceiptCard, {unit: '4B', building: 'Shanti Tower, Uttara', amount: 2850000, number: 'RS-2026-12-0042', paidOn: '3 Jan 2027', channel: 'bKash', trxId: 'BFK7Q2M9XA', remaining: 0})));
+</script>
+</body>
+</html>

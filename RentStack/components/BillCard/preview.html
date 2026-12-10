@@ -1,0 +1,12 @@
+<!-- @dsCard group="Money" height=300 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>BillCard — preview</title></head>
+<body>
+<div id="root" class="rs-pad rs-stack"></div>
+<script>
+  var R = window.RentStack, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'rs-stack', style: {maxWidth: 420}}, h(R.BillCard, {unit: 'Unit 4B', tenant: 'Rahman', period: 'December rent + service charge', amount: 2850000, status: 'overdue', statusDetail: '12 days'}), h(R.BillCard, {unit: 'Unit 2A', tenant: 'Akter', period: 'December rent', amount: 2200000, status: 'waiting'}), h(R.BillCard, {unit: 'ইউনিট ৩সি', tenant: 'হোসেন', period: 'ডিসেম্বরের ভাড়া', amount: 1800000, status: 'partial', lang: 'bn', digits: 'bangla'})));
+</script>
+</body>
+</html>

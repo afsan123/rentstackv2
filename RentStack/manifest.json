@@ -1,0 +1,92 @@
+{
+  "manifestVersion": 3,
+  "name": "RentStack",
+  "namespace": "RentStack",
+  "files": [
+    "components/AmountText/README.md",
+    "components/BillCard/README.md",
+    "components/Button/README.md",
+    "components/ClaimSheet/README.md",
+    "components/ConfirmRow/README.md",
+    "components/PhoneField/README.md",
+    "components/ReceiptCard/README.md",
+    "components/StatusChip/README.md",
+    "components/SyncBanner/README.md",
+    "components/UnitGrid/README.md",
+    "components/bundle.css",
+    "components/bundle.js",
+    "components/index.d.ts",
+    "fonts/inter-latin-400-normal.woff2",
+    "fonts/inter-latin-600-normal.woff2",
+    "fonts/noto-sans-bengali-bengali-400-normal.woff2",
+    "fonts/noto-sans-bengali-bengali-600-normal.woff2",
+    "tokens.css",
+    "ux-guidelines.md",
+    "writing-and-localisation.md"
+  ],
+  "libraries": [
+    {
+      "name": "react",
+      "version": "18",
+      "global": "React"
+    },
+    {
+      "name": "react-dom",
+      "version": "18",
+      "global": "ReactDOM"
+    }
+  ],
+  "components": [
+    {
+      "name": "Button",
+      "group": "Actions",
+      "summary": "A button starts one action; exactly one primary button per screen, for the thing the screen is for."
+    },
+    {
+      "name": "StatusChip",
+      "group": "Status",
+      "summary": "A chip states one status in a word plus an icon, coloured by tone; it is the only way statuses appear."
+    },
+    {
+      "name": "AmountText",
+      "group": "Money",
+      "summary": "Renders a BDT amount from integer poisha with ৳, lakh grouping and tabular figures, the only way money appears in the UI."
+    },
+    {
+      "name": "BillCard",
+      "group": "Money",
+      "summary": "One tenancy's bill for one period: unit, tenant, period, status and the amount still owed, tappable to open the bill."
+    },
+    {
+      "name": "ConfirmRow",
+      "group": "Money",
+      "summary": "An owner's one-tap check of a tenant's payment claim against their own bKash, Nagad, bank or cash record."
+    },
+    {
+      "name": "ReceiptCard",
+      "group": "Money",
+      "summary": "Proof of a confirmed payment, shown in the app, on the tenant's receipt link and printed in the PDF."
+    },
+    {
+      "name": "UnitGrid",
+      "group": "Building",
+      "summary": "A building at a glance: floors as rows from the top floor down, units as tiles showing payment or occupancy status."
+    },
+    {
+      "name": "PhoneField",
+      "group": "Inputs",
+      "summary": "A Bangladesh mobile number input with a fixed +880 prefix that accepts 01XXXXXXXXX or 1XXXXXXXXX and stores E.164."
+    },
+    {
+      "name": "ClaimSheet",
+      "group": "Inputs",
+      "summary": "The tenant's \"I've paid\" bottom sheet: channel, transaction ID and amount, sent to the owner to confirm."
+    },
+    {
+      "name": "SyncBanner",
+      "group": "Status",
+      "summary": "Tells staff and owners what is waiting to upload, so offline work is visible and never silently lost."
+    }
+  ],
+  "assetGroups": []
+}

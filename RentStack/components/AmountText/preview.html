@@ -1,0 +1,12 @@
+<!-- @dsCard group="Money" height=120 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>AmountText — preview</title></head>
+<body>
+<div id="root" class="rs-pad rs-stack"></div>
+<script>
+  var R = window.RentStack, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'rs-stack'}, h(R.AmountText, {value: 12500000, size: 'hero'}), h(R.AmountText, {value: 12500000, size: 'hero', digits: 'bangla'}), h('div', {className: 'rs-row'}, h(R.AmountText, {value: 2250050, size: 'title'}), h(R.AmountText, {value: -500000, size: 'body'}))));
+</script>
+</body>
+</html>

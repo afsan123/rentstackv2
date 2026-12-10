@@ -1,0 +1,12 @@
+<!-- @dsCard group="Building" height=260 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>UnitGrid — preview</title></head>
+<body>
+<div id="root" class="rs-pad rs-stack"></div>
+<script>
+  var R = window.RentStack, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(R.UnitGrid, {floors: [{label: 'Floor 5', units: [{code: '5A', status: 'paid'}, {code: '5B', status: 'paid'}, {code: '5C', status: 'vacant'}]}, {label: 'Floor 4', units: [{code: '4A', status: 'paid'}, {code: '4B', status: 'overdue'}, {code: '4C', status: 'waiting'}]}, {label: 'Floor 3', units: [{code: '3A', status: 'due'}, {code: '3B', status: 'paid'}, {code: '3C', status: 'partial'}]}]}));
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<!-- @dsCard group="Status" height=120 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>StatusChip — preview</title></head>
+<body>
+<div id="root" class="rs-pad rs-stack"></div>
+<script>
+  var R = window.RentStack, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'rs-stack'}, h('div', {className: 'rs-row'}, h(R.StatusChip, {status: 'paid'}), h(R.StatusChip, {status: 'due', detail: '5 Jan'}), h(R.StatusChip, {status: 'partial'}), h(R.StatusChip, {status: 'overdue', detail: '12 days'}), h(R.StatusChip, {status: 'waiting'}), h(R.StatusChip, {status: 'notmatched'})), h('div', {className: 'rs-row rs-bn'}, h(R.StatusChip, {status: 'paid', lang: 'bn'}), h(R.StatusChip, {status: 'overdue', lang: 'bn', detail: '১২ দিন'}), h(R.StatusChip, {status: 'waiting', lang: 'bn'}))));
+</script>
+</body>
+</html>

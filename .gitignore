@@ -1,0 +1,8 @@
+.superpowers/
+.dart_tool/
+build/
+node_modules/
+.next/
+.env*
+*.iml
+.idea/
