@@ -215,5 +215,6 @@
   "tileOccupied": "ভাড়ায়",
   "tileLeaving": "ছাড়ছেন",
   "tileRepair": "মেরামত",
-  "flatsLate": "{count}টি ফ্ল্যাটের ভাড়া বকেয়া"
+  "flatsLate": "{count}টি ফ্ল্যাটের ভাড়া বকেয়া",
+  "lastReceipt": "শেষ রসিদ"
 }

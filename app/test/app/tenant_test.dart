@@ -41,6 +41,13 @@ void main() {
     expect(find.text("I've paid"), findsNothing);
   });
 
+  testWidgets('with nothing owed, the last receipt is one tap away',
+      (tester) async {
+    await tenant(tester, '/tenant/home');
+    await tapOn(tester, find.text('Last receipt'));
+    expect(find.text('Remaining balance'), findsOneWidget);
+  });
+
   testWidgets('a claim shows as waiting and gives no receipt', (tester) async {
     final c = await tenant(tester, '/tenant/home');
     final bill = await sendDecember(tester, c);

@@ -405,5 +405,6 @@
   "tileOccupied": "Rented",
   "tileLeaving": "Leaving",
   "tileRepair": "Repairs",
-  "flatsLate": "{count} overdue"
+  "flatsLate": "{count} overdue",
+  "lastReceipt": "Last receipt"
 }

@@ -44,13 +44,13 @@ class ReceiptCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l.receiptTitle(unit), style: context.text.titleMedium),
-          Text(building, style: muted),
           const SizedBox(height: RsSpacing.s2),
           const StatusChip(UiStatus.confirmed),
-          const SizedBox(height: RsSpacing.s2),
+          const SizedBox(height: RsSpacing.s3),
           AmountText(receipt.amount, size: AmountSize.hero),
-          const Divider(height: RsSpacing.s5),
+          Text(l.receiptTitle(unit), style: context.text.titleMedium),
+          Text(building, style: muted),
+          const Divider(height: RsSpacing.s6),
           row(l.receiptNo, receipt.number),
           row(l.paidOn, formatDate(context, receipt.paidOn)),
           row(l.channel, channelLabel(context, receipt.channel)),

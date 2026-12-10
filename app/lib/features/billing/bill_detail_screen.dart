@@ -11,6 +11,7 @@ import '../../design/theme.dart';
 import '../../design/widgets/amount_text.dart';
 import '../../design/widgets/rs_button.dart';
 import '../../design/widgets/rs_card.dart';
+import '../../design/widgets/rs_group.dart';
 import '../../design/widgets/status_chip.dart';
 import '../../domain/models.dart';
 import '../../domain/status.dart';
@@ -103,7 +104,9 @@ class BillDetailScreen extends ConsumerWidget {
                 ),
               )
             else if (claim.state == ClaimState.submitted && role == Role.owner)
-              ClaimReview(data: data, claim: claim, primary: true),
+              RsGroup(children: [
+                ClaimReview(data: data, claim: claim, primary: true),
+              ]),
           if (role == Role.tenant && waiting) Note(l.waitingNote),
           if (canClaim) ...[
             SectionLabel(l.howToPay),
@@ -121,17 +124,23 @@ class BillDetailScreen extends ConsumerWidget {
               ),
             ),
           if (receipts.isNotEmpty) SectionLabel(l.receipts),
-          for (final r in receipts)
-            RsCard(
-              onTap: () => context.push('/receipt/${r.number}'),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('${r.number} · ${formatDate(context, r.paidOn)}'),
-                  AmountText(r.amount),
-                ],
-              ),
-            ),
+          if (receipts.isNotEmpty)
+            RsGroup(children: [
+              for (final r in receipts)
+                RsRow(
+                  onTap: () => context.push('/receipt/${r.number}'),
+                  child: Row(
+                    children: [
+                      Expanded(
+                          flex: 3,
+                          child: Text(
+                              '${r.number} · ${formatDate(context, r.paidOn)}')),
+                      const SizedBox(width: RsSpacing.s3),
+                      Flexible(flex: 2, child: AmountText(r.amount)),
+                    ],
+                  ),
+                ),
+            ]),
         ],
       );
     });

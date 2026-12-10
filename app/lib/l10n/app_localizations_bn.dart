@@ -713,4 +713,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String flatsLate(Object count) {
     return '$countটি ফ্ল্যাটের ভাড়া বকেয়া';
   }
+
+  @override
+  String get lastReceipt => 'শেষ রসিদ';
 }

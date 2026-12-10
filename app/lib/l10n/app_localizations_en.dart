@@ -717,4 +717,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String flatsLate(Object count) {
     return '$count overdue';
   }
+
+  @override
+  String get lastReceipt => 'Last receipt';
 }

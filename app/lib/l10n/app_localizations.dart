@@ -1393,6 +1393,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} overdue'**
   String flatsLate(Object count);
+
+  /// No description provided for @lastReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Last receipt'**
+  String get lastReceipt;
 }
 
 class _AppLocalizationsDelegate

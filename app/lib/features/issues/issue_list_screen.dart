@@ -8,6 +8,7 @@ import '../../app/settings.dart';
 import '../../data/demo/demo_seed.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/rs_button.dart';
+import '../../design/widgets/rs_group.dart';
 import 'issue_text.dart';
 
 class IssueListScreen extends ConsumerWidget {
@@ -37,7 +38,10 @@ class IssueListScreen extends ConsumerWidget {
             onPressed: () => context.push('/report-issue')),
         children: [
           if (issues.isEmpty) Note(l.noIssues),
-          for (final issue in issues) issueCard(context, data, issue),
+          if (issues.isNotEmpty)
+            RsGroup(children: [
+              for (final issue in issues) issueCard(context, data, issue),
+            ]),
         ],
       );
     });
