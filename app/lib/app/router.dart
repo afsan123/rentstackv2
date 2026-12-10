@@ -5,9 +5,17 @@ import 'package:go_router/go_router.dart';
 import '../design/theme.dart';
 import '../features/auth/auth_screens.dart';
 import '../features/billing/bill_detail_screen.dart';
+import '../features/billing/billing_run_screen.dart';
 import '../features/billing/receipt_screen.dart';
 import '../features/onboarding/onboarding_screen.dart';
 import '../features/owner/home_screen.dart';
+import '../features/owner/money_screen.dart';
+import '../features/owner/more_screen.dart';
+import '../features/owner/payment_channels_screen.dart';
+import '../features/owner/report_screen.dart';
+import '../features/owner/staff_list_screen.dart';
+import '../features/owner/tenancy_form_screen.dart';
+import '../features/owner/units_screen.dart';
 import 'page.dart';
 import 'settings.dart';
 import 'shells.dart';
@@ -58,9 +66,25 @@ final routerProvider = Provider<GoRouter>((ref) {
           path: '/receipt/:number',
           builder: (_, s) =>
               ReceiptScreen(number: s.pathParameters['number']!)),
-      _shell(Role.owner, const {'home': OwnerHomeScreen()}),
-      _shell(Role.staff, const {}),
-      _shell(Role.tenant, const {}),
+      GoRoute(
+          path: '/billing-run', builder: (_, _) => const BillingRunScreen()),
+      GoRoute(path: '/report', builder: (_, _) => const ReportScreen()),
+      GoRoute(
+          path: '/channels',
+          builder: (_, _) => const PaymentChannelsScreen()),
+      GoRoute(path: '/staff-list', builder: (_, _) => const StaffListScreen()),
+      GoRoute(
+          path: '/tenancy/:unitId',
+          builder: (_, s) =>
+              TenancyFormScreen(unitId: s.pathParameters['unitId']!)),
+      _shell(Role.owner, const {
+        'home': OwnerHomeScreen(),
+        'units': UnitsScreen(),
+        'money': MoneyScreen(),
+        'more': MoreScreen(),
+      }),
+      _shell(Role.staff, const {'more': MoreScreen()}),
+      _shell(Role.tenant, const {'more': MoreScreen()}),
     ],
   );
   ref.onDispose(router.dispose);

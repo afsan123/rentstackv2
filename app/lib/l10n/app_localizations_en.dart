@@ -404,4 +404,156 @@ class AppLocalizationsEn extends AppLocalizations {
   String rejectedClaim(String amount, String reason) {
     return 'Payment of $amount did not match: $reason';
   }
+
+  @override
+  String get viewPayment => 'Payment';
+
+  @override
+  String get viewOccupancy => 'Occupancy';
+
+  @override
+  String get building => 'Building';
+
+  @override
+  String get noUnits => 'No units yet. Add floors and units to start billing.';
+
+  @override
+  String get noTenant => 'No tenant yet.';
+
+  @override
+  String get monthlyRent => 'Monthly rent';
+
+  @override
+  String get addTenant => 'Add tenant';
+
+  @override
+  String get editTenant => 'Edit tenant';
+
+  @override
+  String get openBill => 'Open latest bill';
+
+  @override
+  String tenantTitle(String unit) {
+    return 'Tenant · unit $unit';
+  }
+
+  @override
+  String get tenantName => 'Tenant name';
+
+  @override
+  String get phoneOptional => 'Mobile number (optional)';
+
+  @override
+  String get dueDay => 'Due day of the following month';
+
+  @override
+  String get advanceHeld => 'Advance held (optional)';
+
+  @override
+  String get saveTenant => 'Save tenant';
+
+  @override
+  String get tenantInvalid =>
+      'Enter a name, a rent above zero and a due day from 1 to 28.';
+
+  @override
+  String get billingRun => 'Billing run';
+
+  @override
+  String previewSummary(int count, String total) {
+    return '$count bills · $total';
+  }
+
+  @override
+  String get previewHelp =>
+      'Check the amounts, then send. Nothing has gone out yet.';
+
+  @override
+  String get sendBills => 'Send bills';
+
+  @override
+  String sentTo(int count) {
+    return 'Sent to $count tenants.';
+  }
+
+  @override
+  String noPhoneFor(String name, String unit) {
+    return '$name (unit $unit) has no phone number.';
+  }
+
+  @override
+  String get addNow => 'Add now';
+
+  @override
+  String allSent(String month) {
+    return 'All bills for $month are already sent.';
+  }
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get monthlyReport => 'Monthly report';
+
+  @override
+  String get billed => 'Billed';
+
+  @override
+  String get noBills => 'No bills yet.';
+
+  @override
+  String get addAdjustment => 'Add adjustment';
+
+  @override
+  String get adjustmentReason => 'What is it for?';
+
+  @override
+  String get adjustmentAmount => 'Amount';
+
+  @override
+  String get isDiscount => 'This is a discount';
+
+  @override
+  String get saveAdjustment => 'Save adjustment';
+
+  @override
+  String get adjustmentInvalid =>
+      'Write what it is for and an amount above zero.';
+
+  @override
+  String get paymentDetails => 'Payment details';
+
+  @override
+  String get paymentDetailsHelp =>
+      'Tenants pay you directly on these. RentStack never holds the money.';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String get copied => 'Copied';
+
+  @override
+  String get staffTitle => 'Staff';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get banglaDigits => 'Show Bangla digits';
+
+  @override
+  String get darkTheme => 'Dark theme';
+
+  @override
+  String get simulateOffline => 'Simulate offline';
+
+  @override
+  String get switchRole => 'Switch role';
+
+  @override
+  String get resetDemo => 'Reset demo data';
+
+  @override
+  String get resetDone => 'Demo data reset';
 }

@@ -259,5 +259,92 @@
         "type": "String"
       }
     }
-  }
+  },
+  "viewPayment": "Payment",
+  "viewOccupancy": "Occupancy",
+  "building": "Building",
+  "noUnits": "No units yet. Add floors and units to start billing.",
+  "noTenant": "No tenant yet.",
+  "monthlyRent": "Monthly rent",
+  "addTenant": "Add tenant",
+  "editTenant": "Edit tenant",
+  "openBill": "Open latest bill",
+  "tenantTitle": "Tenant · unit {unit}",
+  "@tenantTitle": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "tenantName": "Tenant name",
+  "phoneOptional": "Mobile number (optional)",
+  "dueDay": "Due day of the following month",
+  "advanceHeld": "Advance held (optional)",
+  "saveTenant": "Save tenant",
+  "tenantInvalid": "Enter a name, a rent above zero and a due day from 1 to 28.",
+  "billingRun": "Billing run",
+  "previewSummary": "{count} bills · {total}",
+  "@previewSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "previewHelp": "Check the amounts, then send. Nothing has gone out yet.",
+  "sendBills": "Send bills",
+  "sentTo": "Sent to {count} tenants.",
+  "@sentTo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noPhoneFor": "{name} (unit {unit}) has no phone number.",
+  "@noPhoneFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "addNow": "Add now",
+  "allSent": "All bills for {month} are already sent.",
+  "@allSent": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "done": "Done",
+  "monthlyReport": "Monthly report",
+  "billed": "Billed",
+  "noBills": "No bills yet.",
+  "addAdjustment": "Add adjustment",
+  "adjustmentReason": "What is it for?",
+  "adjustmentAmount": "Amount",
+  "isDiscount": "This is a discount",
+  "saveAdjustment": "Save adjustment",
+  "adjustmentInvalid": "Write what it is for and an amount above zero.",
+  "paymentDetails": "Payment details",
+  "paymentDetailsHelp": "Tenants pay you directly on these. RentStack never holds the money.",
+  "copy": "Copy",
+  "copied": "Copied",
+  "staffTitle": "Staff",
+  "language": "Language",
+  "banglaDigits": "Show Bangla digits",
+  "darkTheme": "Dark theme",
+  "simulateOffline": "Simulate offline",
+  "switchRole": "Switch role",
+  "resetDemo": "Reset demo data",
+  "resetDone": "Demo data reset"
 }

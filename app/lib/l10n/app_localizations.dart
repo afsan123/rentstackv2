@@ -805,6 +805,282 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Payment of {amount} did not match: {reason}'**
   String rejectedClaim(String amount, String reason);
+
+  /// No description provided for @viewPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get viewPayment;
+
+  /// No description provided for @viewOccupancy.
+  ///
+  /// In en, this message translates to:
+  /// **'Occupancy'**
+  String get viewOccupancy;
+
+  /// No description provided for @building.
+  ///
+  /// In en, this message translates to:
+  /// **'Building'**
+  String get building;
+
+  /// No description provided for @noUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'No units yet. Add floors and units to start billing.'**
+  String get noUnits;
+
+  /// No description provided for @noTenant.
+  ///
+  /// In en, this message translates to:
+  /// **'No tenant yet.'**
+  String get noTenant;
+
+  /// No description provided for @monthlyRent.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly rent'**
+  String get monthlyRent;
+
+  /// No description provided for @addTenant.
+  ///
+  /// In en, this message translates to:
+  /// **'Add tenant'**
+  String get addTenant;
+
+  /// No description provided for @editTenant.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit tenant'**
+  String get editTenant;
+
+  /// No description provided for @openBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Open latest bill'**
+  String get openBill;
+
+  /// No description provided for @tenantTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tenant · unit {unit}'**
+  String tenantTitle(String unit);
+
+  /// No description provided for @tenantName.
+  ///
+  /// In en, this message translates to:
+  /// **'Tenant name'**
+  String get tenantName;
+
+  /// No description provided for @phoneOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile number (optional)'**
+  String get phoneOptional;
+
+  /// No description provided for @dueDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Due day of the following month'**
+  String get dueDay;
+
+  /// No description provided for @advanceHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'Advance held (optional)'**
+  String get advanceHeld;
+
+  /// No description provided for @saveTenant.
+  ///
+  /// In en, this message translates to:
+  /// **'Save tenant'**
+  String get saveTenant;
+
+  /// No description provided for @tenantInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name, a rent above zero and a due day from 1 to 28.'**
+  String get tenantInvalid;
+
+  /// No description provided for @billingRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing run'**
+  String get billingRun;
+
+  /// No description provided for @previewSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} bills · {total}'**
+  String previewSummary(int count, String total);
+
+  /// No description provided for @previewHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the amounts, then send. Nothing has gone out yet.'**
+  String get previewHelp;
+
+  /// No description provided for @sendBills.
+  ///
+  /// In en, this message translates to:
+  /// **'Send bills'**
+  String get sendBills;
+
+  /// No description provided for @sentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to {count} tenants.'**
+  String sentTo(int count);
+
+  /// No description provided for @noPhoneFor.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (unit {unit}) has no phone number.'**
+  String noPhoneFor(String name, String unit);
+
+  /// No description provided for @addNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Add now'**
+  String get addNow;
+
+  /// No description provided for @allSent.
+  ///
+  /// In en, this message translates to:
+  /// **'All bills for {month} are already sent.'**
+  String allSent(String month);
+
+  /// No description provided for @done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get done;
+
+  /// No description provided for @monthlyReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly report'**
+  String get monthlyReport;
+
+  /// No description provided for @billed.
+  ///
+  /// In en, this message translates to:
+  /// **'Billed'**
+  String get billed;
+
+  /// No description provided for @noBills.
+  ///
+  /// In en, this message translates to:
+  /// **'No bills yet.'**
+  String get noBills;
+
+  /// No description provided for @addAdjustment.
+  ///
+  /// In en, this message translates to:
+  /// **'Add adjustment'**
+  String get addAdjustment;
+
+  /// No description provided for @adjustmentReason.
+  ///
+  /// In en, this message translates to:
+  /// **'What is it for?'**
+  String get adjustmentReason;
+
+  /// No description provided for @adjustmentAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get adjustmentAmount;
+
+  /// No description provided for @isDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a discount'**
+  String get isDiscount;
+
+  /// No description provided for @saveAdjustment.
+  ///
+  /// In en, this message translates to:
+  /// **'Save adjustment'**
+  String get saveAdjustment;
+
+  /// No description provided for @adjustmentInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Write what it is for and an amount above zero.'**
+  String get adjustmentInvalid;
+
+  /// No description provided for @paymentDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment details'**
+  String get paymentDetails;
+
+  /// No description provided for @paymentDetailsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Tenants pay you directly on these. RentStack never holds the money.'**
+  String get paymentDetailsHelp;
+
+  /// No description provided for @copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copy;
+
+  /// No description provided for @copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get copied;
+
+  /// No description provided for @staffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff'**
+  String get staffTitle;
+
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// No description provided for @banglaDigits.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Bangla digits'**
+  String get banglaDigits;
+
+  /// No description provided for @darkTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark theme'**
+  String get darkTheme;
+
+  /// No description provided for @simulateOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulate offline'**
+  String get simulateOffline;
+
+  /// No description provided for @switchRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch role'**
+  String get switchRole;
+
+  /// No description provided for @resetDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset demo data'**
+  String get resetDemo;
+
+  /// No description provided for @resetDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo data reset'**
+  String get resetDone;
 }
 
 class _AppLocalizationsDelegate

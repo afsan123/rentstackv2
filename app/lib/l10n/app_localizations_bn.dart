@@ -401,4 +401,155 @@ class AppLocalizationsBn extends AppLocalizations {
   String rejectedClaim(String amount, String reason) {
     return '$amount পেমেন্ট মেলেনি: $reason';
   }
+
+  @override
+  String get viewPayment => 'পেমেন্ট';
+
+  @override
+  String get viewOccupancy => 'ভাড়ার অবস্থা';
+
+  @override
+  String get building => 'ভবন';
+
+  @override
+  String get noUnits =>
+      'এখনো কোনো ইউনিট নেই। বিল শুরু করতে তলা ও ইউনিট যোগ করুন।';
+
+  @override
+  String get noTenant => 'এখনো ভাড়াটিয়া নেই।';
+
+  @override
+  String get monthlyRent => 'মাসিক ভাড়া';
+
+  @override
+  String get addTenant => 'ভাড়াটিয়া যোগ করুন';
+
+  @override
+  String get editTenant => 'তথ্য বদলান';
+
+  @override
+  String get openBill => 'সর্বশেষ বিল দেখুন';
+
+  @override
+  String tenantTitle(String unit) {
+    return 'ভাড়াটিয়া · ইউনিট $unit';
+  }
+
+  @override
+  String get tenantName => 'ভাড়াটিয়ার নাম';
+
+  @override
+  String get phoneOptional => 'মোবাইল নম্বর (ঐচ্ছিক)';
+
+  @override
+  String get dueDay => 'পরের মাসের যে তারিখে দিতে হবে';
+
+  @override
+  String get advanceHeld => 'জমা অগ্রিম (ঐচ্ছিক)';
+
+  @override
+  String get saveTenant => 'ভাড়াটিয়া সংরক্ষণ করুন';
+
+  @override
+  String get tenantInvalid =>
+      'নাম, শূন্যের বেশি ভাড়া এবং ১ থেকে ২৮ এর মধ্যে তারিখ লিখুন।';
+
+  @override
+  String get billingRun => 'মাসিক বিল';
+
+  @override
+  String previewSummary(int count, String total) {
+    return '$countটি বিল · $total';
+  }
+
+  @override
+  String get previewHelp => 'পরিমাণ দেখে পাঠান। এখনো কিছু পাঠানো হয়নি।';
+
+  @override
+  String get sendBills => 'বিল পাঠান';
+
+  @override
+  String sentTo(int count) {
+    return '$count জন ভাড়াটিয়াকে পাঠানো হয়েছে।';
+  }
+
+  @override
+  String noPhoneFor(String name, String unit) {
+    return '$name (ইউনিট $unit)-এর মোবাইল নম্বর নেই।';
+  }
+
+  @override
+  String get addNow => 'এখন যোগ করুন';
+
+  @override
+  String allSent(String month) {
+    return '$month মাসের সব বিল পাঠানো হয়ে গেছে।';
+  }
+
+  @override
+  String get done => 'শেষ';
+
+  @override
+  String get monthlyReport => 'মাসিক রিপোর্ট';
+
+  @override
+  String get billed => 'বিল';
+
+  @override
+  String get noBills => 'এখনো কোনো বিল নেই।';
+
+  @override
+  String get addAdjustment => 'সমন্বয় যোগ করুন';
+
+  @override
+  String get adjustmentReason => 'কিসের জন্য?';
+
+  @override
+  String get adjustmentAmount => 'পরিমাণ';
+
+  @override
+  String get isDiscount => 'এটি ছাড়';
+
+  @override
+  String get saveAdjustment => 'সমন্বয় সংরক্ষণ করুন';
+
+  @override
+  String get adjustmentInvalid => 'কিসের জন্য এবং শূন্যের বেশি পরিমাণ লিখুন।';
+
+  @override
+  String get paymentDetails => 'পেমেন্টের তথ্য';
+
+  @override
+  String get paymentDetailsHelp =>
+      'ভাড়াটিয়া সরাসরি আপনাকে এখানে টাকা দেন। RentStack কখনো টাকা রাখে না।';
+
+  @override
+  String get copy => 'কপি করুন';
+
+  @override
+  String get copied => 'কপি হয়েছে';
+
+  @override
+  String get staffTitle => 'কর্মী';
+
+  @override
+  String get language => 'ভাষা';
+
+  @override
+  String get banglaDigits => 'বাংলা সংখ্যা দেখান';
+
+  @override
+  String get darkTheme => 'গাঢ় থিম';
+
+  @override
+  String get simulateOffline => 'অফলাইন পরীক্ষা';
+
+  @override
+  String get switchRole => 'ভূমিকা বদলান';
+
+  @override
+  String get resetDemo => 'ডেমো তথ্য আগের অবস্থায় নিন';
+
+  @override
+  String get resetDone => 'ডেমো তথ্য আগের অবস্থায় ফিরেছে';
 }

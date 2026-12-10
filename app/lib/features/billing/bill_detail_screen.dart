@@ -8,10 +8,12 @@ import '../../app/settings.dart';
 import '../../design/format.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/amount_text.dart';
+import '../../design/widgets/rs_button.dart';
 import '../../design/widgets/rs_card.dart';
 import '../../design/widgets/status_chip.dart';
 import '../../domain/models.dart';
 import '../../domain/status.dart';
+import 'adjustment_sheet.dart';
 import 'billing_text.dart';
 import 'claim_review.dart';
 
@@ -86,6 +88,17 @@ class BillDetailScreen extends ConsumerWidget {
               )
             else if (claim.state == ClaimState.submitted && role == Role.owner)
               ClaimReview(data: data, claim: claim, primary: true),
+          if (role == Role.owner)
+            RsButton(
+              label: l.addAdjustment,
+              block: true,
+              onPressed: () => showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                useRootNavigator: true,
+                builder: (_) => AdjustmentSheet(billId: bill.id),
+              ),
+            ),
           if (receipts.isNotEmpty) SectionLabel(l.receipts),
           for (final r in receipts)
             RsCard(
