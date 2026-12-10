@@ -77,7 +77,7 @@ class _UnitsScreenState extends State<UnitsScreen> {
             UnitGrid(
               floors: [
                 for (final f in floors)
-                  GridFloor(l.floorLabel('$f'), [
+                  GridFloor('$f', [
                     for (final u in units)
                       if (u.floor == f)
                         (

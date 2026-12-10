@@ -690,4 +690,22 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get openIssues => 'আপনার চলমান সমস্যা';
+
+  @override
+  String get tileDue => 'বাকি';
+
+  @override
+  String get tilePartial => 'আংশিক';
+
+  @override
+  String get tileWaiting => 'যাচাই বাকি';
+
+  @override
+  String get tileOccupied => 'ভাড়ায়';
+
+  @override
+  String get tileLeaving => 'ছাড়ছেন';
+
+  @override
+  String get tileRepair => 'মেরামত';
 }

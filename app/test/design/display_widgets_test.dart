@@ -86,6 +86,29 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('a three-flat floor stays on one row on a phone', (tester) async {
+    await pumpHost(
+        tester,
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: UnitGrid(floors: const [
+            GridFloor('4', [
+              ('4A', UiStatus.paid),
+              ('4B', UiStatus.waiting),
+              ('4C', UiStatus.overdue),
+            ])
+          ], onTapUnit: (_) {}),
+        ),
+        lang: 'bn');
+    final tops = {
+      for (final code in ['4A', '4B', '4C'])
+        tester.getTopLeft(find.text(code)).dy
+    };
+    expect(tops, hasLength(1));
+    // Tiles use the short word; the full one is for screen readers.
+    expect(find.text('যাচাই বাকি'), findsOneWidget);
+  });
+
   for (final brightness in Brightness.values) {
     testWidgets('bill card and grid fit Bangla at 200% ($brightness)',
         (tester) async {

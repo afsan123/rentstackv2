@@ -208,5 +208,11 @@
   "yourBills": "আপনার বিল",
   "waitingNote": "আপনার পেমেন্টের তথ্য মালিকের কাছে আছে। মালিক নিশ্চিত করার পর রসিদ পাবেন।",
   "claimSent": "মালিকের কাছে পাঠানো হয়েছে",
-  "openIssues": "আপনার চলমান সমস্যা"
+  "openIssues": "আপনার চলমান সমস্যা",
+  "tileDue": "বাকি",
+  "tilePartial": "আংশিক",
+  "tileWaiting": "যাচাই বাকি",
+  "tileOccupied": "ভাড়ায়",
+  "tileLeaving": "ছাড়ছেন",
+  "tileRepair": "মেরামত"
 }

@@ -1351,6 +1351,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your open issues'**
   String get openIssues;
+
+  /// No description provided for @tileDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due'**
+  String get tileDue;
+
+  /// No description provided for @tilePartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Part paid'**
+  String get tilePartial;
+
+  /// No description provided for @tileWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'To check'**
+  String get tileWaiting;
+
+  /// No description provided for @tileOccupied.
+  ///
+  /// In en, this message translates to:
+  /// **'Rented'**
+  String get tileOccupied;
+
+  /// No description provided for @tileLeaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaving'**
+  String get tileLeaving;
+
+  /// No description provided for @tileRepair.
+  ///
+  /// In en, this message translates to:
+  /// **'Repairs'**
+  String get tileRepair;
 }
 
 class _AppLocalizationsDelegate

@@ -12,7 +12,22 @@ class GridFloor {
   final List<(String code, UiStatus status)> units;
 }
 
-/// Floors as rows, top floor first, as the building stands.
+/// The word on a tile. Shorter than the chip's, so a floor fits one row.
+String _tileWord(BuildContext context, UiStatus status) {
+  final l = context.l10n;
+  return switch (status) {
+    UiStatus.due => l.tileDue,
+    UiStatus.partial => l.tilePartial,
+    UiStatus.waiting => l.tileWaiting,
+    UiStatus.occupied => l.tileOccupied,
+    UiStatus.noticeGiven => l.tileLeaving,
+    UiStatus.underRepair => l.tileRepair,
+    _ => statusStyle(context, status).label,
+  };
+}
+
+/// The building as it stands: top floor first, one row per floor,
+/// sitting on a ground line.
 class UnitGrid extends StatelessWidget {
   const UnitGrid({super.key, required this.floors, required this.onTapUnit});
 
@@ -22,26 +37,32 @@ class UnitGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scale = MediaQuery.textScalerOf(context).scale(1);
+    final widest = floors.fold(1, (n, f) => max(n, f.units.length));
+    const gap = RsSpacing.s1 + 2;
+    final numberWidth = 20 * scale;
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final floor in floors)
           Padding(
-            padding: const EdgeInsets.only(bottom: RsSpacing.s2),
+            padding: const EdgeInsets.only(bottom: gap),
             child: Row(
               children: [
                 SizedBox(
-                  width: 56,
+                  width: numberWidth,
                   child: Text(floor.label,
                       style: context.text.labelMedium!
                           .copyWith(color: context.rs.inkMuted)),
                 ),
-                const SizedBox(width: RsSpacing.s3),
+                const SizedBox(width: RsSpacing.s2),
                 Expanded(
                   child: LayoutBuilder(builder: (context, box) {
-                    const gap = RsSpacing.s2;
-                    final perRow = max(
-                        1, ((box.maxWidth + gap) / (88 * scale + gap)).floor());
-                    final width = (box.maxWidth - gap * (perRow - 1)) / perRow;
+                    // Every floor uses the same columns so flats line up.
+                    final fit = max(
+                        1, ((box.maxWidth + gap) / (68 * scale + gap)).floor());
+                    final columns = min(fit, widest);
+                    final width =
+                        (box.maxWidth - gap * (columns - 1)) / columns;
                     return Wrap(
                       spacing: gap,
                       runSpacing: gap,
@@ -61,6 +82,13 @@ class UnitGrid extends StatelessWidget {
               ],
             ),
           ),
+        Container(
+          height: 3,
+          margin: EdgeInsets.only(left: numberWidth),
+          decoration: BoxDecoration(
+              color: context.rs.ink,
+              borderRadius: BorderRadius.circular(RsRadius.pill)),
+        ),
       ],
     );
   }
@@ -79,25 +107,23 @@ class _Tile extends StatelessWidget {
     final vacant = status == UiStatus.vacant;
     final radius = BorderRadius.circular(RsRadius.sm);
     final content = Padding(
-      padding: const EdgeInsets.all(RsSpacing.s2),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 40),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(code, style: context.text.titleMedium),
-            Row(
-              children: [
-                Icon(s.icon, size: 14, color: s.fg),
-                const SizedBox(width: 2),
-                Expanded(
-                  child: Text(s.label,
-                      style: context.text.labelMedium!.copyWith(color: s.fg)),
-                ),
-              ],
-            ),
-          ],
-        ),
+      padding: const EdgeInsets.symmetric(
+          horizontal: RsSpacing.s2, vertical: RsSpacing.s2),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(code, style: context.text.titleMedium),
+          Row(
+            children: [
+              Icon(s.icon, size: 13, color: s.fg),
+              const SizedBox(width: 3),
+              Expanded(
+                child: Text(_tileWord(context, status),
+                    style: context.text.labelMedium!.copyWith(color: s.fg)),
+              ),
+            ],
+          ),
+        ],
       ),
     );
     return Semantics(
@@ -105,17 +131,25 @@ class _Tile extends StatelessWidget {
       button: true,
       onTap: onTap,
       excludeSemantics: true,
-      child: Material(
-        color: vacant ? context.rs.surface : s.bg,
-        borderRadius: radius,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: radius,
-          // Vacant units read as empty space: dashed outline, no fill.
-          child: vacant
-              ? CustomPaint(
-                  painter: _Dashed(context.rs.lineStrong), child: content)
-              : content,
+      // The fill changes smoothly when rent comes in.
+      child: AnimatedContainer(
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 350),
+        curve: Curves.easeOut,
+        decoration: BoxDecoration(
+            color: vacant ? Colors.transparent : s.bg, borderRadius: radius),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: radius,
+            // Vacant units read as empty space: dashed outline, no fill.
+            child: vacant
+                ? CustomPaint(
+                    painter: _Dashed(context.rs.lineStrong), child: content)
+                : content,
+          ),
         ),
       ),
     );

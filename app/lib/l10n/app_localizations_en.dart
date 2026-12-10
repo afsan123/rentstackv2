@@ -694,4 +694,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openIssues => 'Your open issues';
+
+  @override
+  String get tileDue => 'Due';
+
+  @override
+  String get tilePartial => 'Part paid';
+
+  @override
+  String get tileWaiting => 'To check';
+
+  @override
+  String get tileOccupied => 'Rented';
+
+  @override
+  String get tileLeaving => 'Leaving';
+
+  @override
+  String get tileRepair => 'Repairs';
 }

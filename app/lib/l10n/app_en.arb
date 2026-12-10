@@ -398,5 +398,11 @@
   "yourBills": "Your bills",
   "waitingNote": "Your payment details are with the owner. The receipt comes after they confirm.",
   "claimSent": "Sent to the owner",
-  "openIssues": "Your open issues"
+  "openIssues": "Your open issues",
+  "tileDue": "Due",
+  "tilePartial": "Part paid",
+  "tileWaiting": "To check",
+  "tileOccupied": "Rented",
+  "tileLeaving": "Leaving",
+  "tileRepair": "Repairs"
 }
