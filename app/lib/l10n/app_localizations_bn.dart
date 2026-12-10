@@ -708,4 +708,9 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get tileRepair => 'মেরামত';
+
+  @override
+  String flatsLate(Object count) {
+    return '$countটি ফ্ল্যাটের ভাড়া বকেয়া';
+  }
 }

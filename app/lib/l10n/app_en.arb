@@ -404,5 +404,6 @@
   "tileWaiting": "To check",
   "tileOccupied": "Rented",
   "tileLeaving": "Leaving",
-  "tileRepair": "Repairs"
+  "tileRepair": "Repairs",
+  "flatsLate": "{count} overdue"
 }

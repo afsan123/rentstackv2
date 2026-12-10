@@ -8,6 +8,7 @@ import '../../data/providers.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/amount_text.dart';
 import '../../design/widgets/rs_button.dart';
+import '../../design/widgets/rs_group.dart';
 import '../billing/claim_review.dart';
 
 /// Settings for every role; owners also get payment details and staff.
@@ -32,15 +33,15 @@ class MoreScreen extends ConsumerWidget {
     return RsPage(
       title: l.tabMore,
       children: [
-        if (s.role == Role.owner) ...[
-          link(Icons.account_balance_wallet_outlined, l.paymentDetails,
-              '/channels'),
-          link(Icons.group_outlined, l.staffTitle, '/staff-list'),
-          link(Icons.build_outlined, l.issuesTitle, '/issues'),
-          link(Icons.add_business_outlined, l.setupBuilding, '/onboarding'),
-          const Divider(),
-        ],
-        Text(l.language, style: context.text.titleMedium),
+        if (s.role == Role.owner)
+          RsGroup(children: [
+            link(Icons.account_balance_wallet_outlined, l.paymentDetails,
+                '/channels'),
+            link(Icons.group_outlined, l.staffTitle, '/staff-list'),
+            link(Icons.build_outlined, l.issuesTitle, '/issues'),
+            link(Icons.add_business_outlined, l.setupBuilding, '/onboarding'),
+          ]),
+        SectionLabel(l.language),
         SegmentedButton<String>(
           segments: const [
             ButtonSegment(value: 'bn', label: Text('বাংলা')),
@@ -49,11 +50,13 @@ class MoreScreen extends ConsumerWidget {
           selected: {s.locale.languageCode},
           onSelectionChanged: (v) => set.setLanguage(v.first),
         ),
-        toggle(l.banglaDigits, s.digits == DigitStyle.bangla,
-            set.setBanglaDigits),
-        toggle(l.darkTheme, s.theme == ThemeMode.dark,
-            (v) => set.setTheme(v ? ThemeMode.dark : ThemeMode.light)),
-        toggle(l.simulateOffline, s.offline, set.setOffline),
+        RsGroup(children: [
+          toggle(l.banglaDigits, s.digits == DigitStyle.bangla,
+              set.setBanglaDigits),
+          toggle(l.darkTheme, s.theme == ThemeMode.dark,
+              (v) => set.setTheme(v ? ThemeMode.dark : ThemeMode.light)),
+          toggle(l.simulateOffline, s.offline, set.setOffline),
+        ]),
         RsButton(
             label: l.switchRole,
             block: true,

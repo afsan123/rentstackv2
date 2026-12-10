@@ -11,6 +11,7 @@ import '../../design/theme.dart';
 import '../../design/widgets/amount_text.dart';
 import '../../design/widgets/rs_button.dart';
 import '../../design/widgets/rs_card.dart';
+import '../../design/widgets/rs_group.dart';
 import '../../domain/repositories.dart';
 
 /// Always a preview first, one tap to send, then a summary.
@@ -107,17 +108,21 @@ class _BillingRunScreenState extends ConsumerState<BillingRunScreen> {
                         takaLabel(context, preview.total)),
                     style: context.text.titleLarge),
                 Note(l.previewHelp),
-                for (final (tenancy, amount) in preview.lines)
-                  RsCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                            '${l.unitCode(data.unit(tenancy.unitId).code)} · ${tenancy.tenantName}'),
-                        AmountText(amount),
-                      ],
+                RsGroup(children: [
+                  for (final (tenancy, amount) in preview.lines)
+                    RsRow(
+                      child: Row(
+                        children: [
+                          Expanded(
+                              flex: 3,
+                              child: Text(
+                                  '${l.unitCode(data.unit(tenancy.unitId).code)} · ${tenancy.tenantName}')),
+                          const SizedBox(width: RsSpacing.s3),
+                          Flexible(flex: 2, child: AmountText(amount)),
+                        ],
+                      ),
                     ),
-                  ),
+                ]),
               ],
             );
           },

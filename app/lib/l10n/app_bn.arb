@@ -214,5 +214,6 @@
   "tileWaiting": "যাচাই বাকি",
   "tileOccupied": "ভাড়ায়",
   "tileLeaving": "ছাড়ছেন",
-  "tileRepair": "মেরামত"
+  "tileRepair": "মেরামত",
+  "flatsLate": "{count}টি ফ্ল্যাটের ভাড়া বকেয়া"
 }

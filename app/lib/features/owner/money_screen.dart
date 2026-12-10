@@ -6,6 +6,7 @@ import '../../app/page.dart';
 import '../../design/format.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/rs_button.dart';
+import '../../design/widgets/rs_group.dart';
 import '../billing/billing_text.dart';
 
 class MoneyScreen extends StatelessWidget {
@@ -29,21 +30,35 @@ class MoneyScreen extends StatelessWidget {
                 )
               : null,
           children: [
-            RsButton(
-                label: l.monthlyReport,
-                block: true,
-                onPressed: () => context.push('/report')),
+            RsGroup(children: [
+              RsRow(
+                onTap: () => context.push('/report'),
+                child: Row(
+                  children: [
+                    const Icon(Icons.bar_chart_rounded),
+                    const SizedBox(width: RsSpacing.s3),
+                    Expanded(
+                        child: Text(l.monthlyReport,
+                            style: context.text.titleMedium)),
+                    const Icon(Icons.chevron_right),
+                  ],
+                ),
+              ),
+            ]),
             if (periods.isEmpty) Note(l.noBills),
             for (final period in periods) ...[
-              SectionLabel(l.updatedNow(formatMonth(context, period))),
-              // Needs action first, paid last.
-              for (final bill in [
-                ...unpaid.where((b) => b.period == period),
-                ...data.bills.where(
-                    (b) => b.period == period && !unpaid.contains(b)),
-              ])
-                billCardFor(context, data, bill,
-                    onTap: () => context.push('/bill/${bill.id}')),
+              SectionLabel(formatMonth(context, period)),
+              RsGroup(children: [
+                // Needs action first, paid last.
+                for (final bill in [
+                  ...unpaid.where((b) => b.period == period),
+                  ...data.bills.where(
+                      (b) => b.period == period && !unpaid.contains(b)),
+                ])
+                  billCardFor(context, data, bill,
+                      showPeriod: false,
+                      onTap: () => context.push('/bill/${bill.id}')),
+              ]),
             ],
           ],
         );

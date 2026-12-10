@@ -712,4 +712,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tileRepair => 'Repairs';
+
+  @override
+  String flatsLate(Object count) {
+    return '$count overdue';
+  }
 }

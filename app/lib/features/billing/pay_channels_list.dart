@@ -4,19 +4,17 @@ import 'package:flutter/services.dart';
 import '../../data/demo/demo_profile.dart';
 import '../../design/format.dart';
 import '../../design/theme.dart';
-import '../../design/widgets/rs_card.dart';
+import '../../design/widgets/rs_group.dart';
 
 /// Where to send the money, with copy buttons.
 class PayChannelsList extends StatelessWidget {
   const PayChannelsList({super.key});
 
   @override
-  Widget build(BuildContext context) => Column(
+  Widget build(BuildContext context) => RsGroup(
         children: [
           for (final entry in demoOwnerChannels.entries)
-            Padding(
-              padding: const EdgeInsets.only(bottom: RsSpacing.s2),
-              child: RsCard(
+            RsRow(
                 child: Row(
                   children: [
                     Expanded(
@@ -43,7 +41,6 @@ class PayChannelsList extends StatelessWidget {
                     ),
                   ],
                 ),
-              ),
             ),
         ],
       );

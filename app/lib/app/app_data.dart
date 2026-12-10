@@ -7,6 +7,13 @@ import '../design/theme.dart';
 import '../domain/models.dart';
 import '../domain/status.dart';
 
+UiStatus occupancyStatus(Occupancy o) => switch (o) {
+      Occupancy.occupied => UiStatus.occupied,
+      Occupancy.vacant => UiStatus.vacant,
+      Occupancy.noticeGiven => UiStatus.noticeGiven,
+      Occupancy.underRepair => UiStatus.underRepair,
+    };
+
 /// Everything the screens read, joined in one place.
 class AppData {
   const AppData({
@@ -40,6 +47,24 @@ class AppData {
       buildings.firstWhere((b) => b.id == u.buildingId);
 
   UiStatus status(Bill b) => billStatus(b, claims, today);
+
+  /// For a flat on the building: its oldest bill that still needs attention,
+  /// else paid.
+  UiStatus paymentStatusOf(Unit unit) {
+    final tenancy = tenancyOfUnit(unit.id);
+    if (tenancy == null) return occupancyStatus(unit.occupancy);
+    final bills = billsOf(tenancy.id);
+    if (bills.isEmpty) return UiStatus.upcoming;
+    for (final wanted in [
+      UiStatus.overdue,
+      UiStatus.waiting,
+      UiStatus.partial,
+      UiStatus.due,
+    ]) {
+      if (bills.any((b) => status(b) == wanted)) return wanted;
+    }
+    return UiStatus.paid;
+  }
 
   List<Bill> billsOf(String tenancyId) =>
       [for (final b in bills) if (b.tenancyId == tenancyId) b]

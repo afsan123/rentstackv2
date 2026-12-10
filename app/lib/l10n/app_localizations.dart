@@ -1387,6 +1387,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Repairs'**
   String get tileRepair;
+
+  /// No description provided for @flatsLate.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} overdue'**
+  String flatsLate(Object count);
 }
 
 class _AppLocalizationsDelegate

@@ -32,12 +32,13 @@ Widget billCardFor(BuildContext context, AppData data, Bill bill,
     amount: status == UiStatus.paid ? bill.total : bill.owed,
     status: status,
     statusDetail: status == UiStatus.overdue
-        ? _digits(context, context.l10n.daysLate(days))
+        ? localDigits(context, context.l10n.daysLate(days))
         : null,
     onTap: onTap,
     showPeriod: showPeriod,
   );
 }
 
-String _digits(BuildContext context, String s) =>
+/// Numbers inside sentences follow the user's digit setting.
+String localDigits(BuildContext context, String s) =>
     DigitScope.of(context) == DigitStyle.bangla ? toBanglaDigits(s) : s;

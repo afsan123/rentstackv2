@@ -5,7 +5,7 @@ import '../../app/page.dart';
 import '../../design/format.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/amount_text.dart';
-import '../../design/widgets/rs_card.dart';
+import '../../design/widgets/rs_group.dart';
 
 class ReportScreen extends StatefulWidget {
   const ReportScreen({super.key});
@@ -30,21 +30,32 @@ class _ReportScreenState extends State<ReportScreen> {
           ..sort((a, b) =>
               data.unitOfBill(a).code.compareTo(data.unitOfBill(b).code));
 
+        Widget amount(String label, Poisha value, Key? key) => Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Note(label),
+                  KeyedSubtree(key: key, child: AmountText(value)),
+                ],
+              ),
+            );
+
         Widget figures(Key? key, String title, Poisha billed, Poisha paid) =>
-            RsCard(
+            RsRow(
               key: key,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(title, style: context.text.titleMedium),
-                  Note(l.billed),
-                  KeyedSubtree(
-                      key: key == null ? null : const Key('total-billed'),
-                      child: AmountText(billed)),
-                  Note(l.collected),
-                  KeyedSubtree(
-                      key: key == null ? null : const Key('total-collected'),
-                      child: AmountText(paid)),
+                  Row(
+                    children: [
+                      amount(l.billed, billed,
+                          key == null ? null : const Key('total-billed')),
+                      const SizedBox(width: RsSpacing.s3),
+                      amount(l.collected, paid,
+                          key == null ? null : const Key('total-collected')),
+                    ],
+                  ),
                 ],
               ),
             );
@@ -64,14 +75,19 @@ class _ReportScreenState extends State<ReportScreen> {
                 ],
                 onChanged: (p) => setState(() => _period = p),
               ),
-            figures(
-              const Key('totals'),
-              l.billTotal,
-              bills.fold(0, (s, b) => s + b.total),
-              bills.fold(0, (s, b) => s + b.paid),
-            ),
-            for (final b in bills)
-              figures(null, l.unitCode(data.unitOfBill(b).code), b.total, b.paid),
+            RsGroup(children: [
+              figures(
+                const Key('totals'),
+                l.billTotal,
+                bills.fold(0, (s, b) => s + b.total),
+                bills.fold(0, (s, b) => s + b.paid),
+              ),
+            ]),
+            RsGroup(children: [
+              for (final b in bills)
+                figures(
+                    null, l.unitCode(data.unitOfBill(b).code), b.total, b.paid),
+            ]),
           ],
         );
       });

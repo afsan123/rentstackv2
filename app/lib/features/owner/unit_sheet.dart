@@ -9,14 +9,6 @@ import '../../design/widgets/amount_text.dart';
 import '../../design/widgets/rs_button.dart';
 import '../../design/widgets/status_chip.dart';
 import '../../domain/models.dart';
-import '../../domain/status.dart';
-
-UiStatus occupancyStatus(Occupancy o) => switch (o) {
-      Occupancy.occupied => UiStatus.occupied,
-      Occupancy.vacant => UiStatus.vacant,
-      Occupancy.noticeGiven => UiStatus.noticeGiven,
-      Occupancy.underRepair => UiStatus.underRepair,
-    };
 
 Future<void> showUnitSheet(BuildContext context, AppData data, Unit unit) {
   final router = GoRouter.of(context);
@@ -35,7 +27,8 @@ Future<void> showUnitSheet(BuildContext context, AppData data, Unit unit) {
       }
 
       return SingleChildScrollView(
-        padding: const EdgeInsets.all(RsSpacing.s4),
+        padding: const EdgeInsets.fromLTRB(
+            RsSpacing.s5, 0, RsSpacing.s5, RsSpacing.s5),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,

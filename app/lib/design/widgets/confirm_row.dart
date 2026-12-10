@@ -5,7 +5,6 @@ import '../format.dart';
 import '../theme.dart';
 import 'amount_text.dart';
 import 'rs_button.dart';
-import 'rs_card.dart';
 
 /// Everything the owner needs to find the payment in their own statement.
 class ConfirmRow extends StatelessWidget {
@@ -40,47 +39,56 @@ class ConfirmRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = context.text.bodyMedium!.copyWith(color: context.rs.inkMuted);
+    final muted = context.text.bodySmall!.copyWith(color: context.rs.inkMuted);
     final evidence = claim.trxId != null
         ? 'TrxID ${claim.trxId}'
         : '${context.l10n.paidTo}: ${claim.paidTo ?? ''}';
     final left = (billAmount ?? claim.amount) - claim.amount;
-    return RsCard(
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+          RsSpacing.s4, RsSpacing.s3, RsSpacing.s4, RsSpacing.s3),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('$unit · $tenant', style: context.text.titleMedium),
-          AmountText(claim.amount, size: AmountSize.title),
-          Text('${channelLabel(context, claim.channel)} · $evidence',
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: 3,
+                child: Wrap(
+                  spacing: RsSpacing.s2,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(unit, style: context.text.titleMedium),
+                    Text(tenant,
+                        style: context.text.bodyMedium!
+                            .copyWith(color: context.rs.inkMuted)),
+                  ],
+                ),
+              ),
+              const SizedBox(width: RsSpacing.s3),
+              Flexible(flex: 2, child: AmountText(claim.amount)),
+            ],
+          ),
+          Text(
+              '${channelLabel(context, claim.channel)} · $evidence · ${formatTime(context, time)}',
               style: muted),
-          Text(formatTime(context, time), style: muted),
           if (left > 0)
-            Container(
-              width: double.infinity,
-              margin: const EdgeInsets.only(top: RsSpacing.s2),
-              padding: const EdgeInsets.all(RsSpacing.s2),
-              decoration: BoxDecoration(
-                  color: context.rs.dueSoft,
-                  borderRadius: BorderRadius.circular(RsRadius.sm)),
+            Padding(
+              padding: const EdgeInsets.only(top: RsSpacing.s1),
               child: Text(
                 context.l10n.partialNote(
                     takaLabel(context, billAmount!), takaLabel(context, left)),
                 style:
-                    context.text.bodyMedium!.copyWith(color: context.rs.due),
+                    context.text.labelMedium!.copyWith(color: context.rs.due),
               ),
             ),
-          const SizedBox(height: RsSpacing.s3),
+          const SizedBox(height: RsSpacing.s2),
           Wrap(
-            spacing: RsSpacing.s3,
+            alignment: WrapAlignment.end,
+            spacing: RsSpacing.s2,
             runSpacing: RsSpacing.s2,
             children: [
-              RsButton(
-                label: context.l10n.confirmPayment,
-                variant:
-                    primary ? RsButtonVariant.primary : RsButtonVariant.quiet,
-                onPressed: onConfirm,
-                disabledReason: disabledReason,
-              ),
               RsButton(
                 label: context.l10n.doesntMatch,
                 variant: RsButtonVariant.text,
@@ -93,6 +101,13 @@ class ConfirmRow extends StatelessWidget {
                   );
                   if (reason != null) onReject(reason);
                 },
+              ),
+              RsButton(
+                label: context.l10n.confirmPayment,
+                variant:
+                    primary ? RsButtonVariant.primary : RsButtonVariant.tonal,
+                onPressed: onConfirm,
+                disabledReason: disabledReason,
               ),
             ],
           ),
