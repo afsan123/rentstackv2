@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/money.dart';
 import '../theme.dart';
 
+export '../../core/digits.dart' show toBanglaDigits;
 export '../../core/money.dart';
 
 /// The user's digit setting, provided once at the top of the app.

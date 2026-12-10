@@ -70,4 +70,118 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get bill => 'বিল';
+
+  @override
+  String get channelBkash => 'bKash';
+
+  @override
+  String get channelNagad => 'Nagad';
+
+  @override
+  String get channelRocket => 'Rocket';
+
+  @override
+  String get channelBank => 'ব্যাংক';
+
+  @override
+  String get channelCash => 'নগদ টাকা';
+
+  @override
+  String get claimTitle => 'আমি পরিশোধ করেছি';
+
+  @override
+  String get claimIntro =>
+      'কীভাবে পরিশোধ করেছেন তা মালিককে জানান। মালিক নিশ্চিত করার পর রসিদ পাবেন।';
+
+  @override
+  String get paidWith => 'যেভাবে দিয়েছেন';
+
+  @override
+  String get trxLabel => 'TrxID';
+
+  @override
+  String get trxHelp => 'আপনার ব্যাংক বা ওয়ালেটের নিশ্চিতকরণ SMS-এ এটি পাবেন।';
+
+  @override
+  String get trxMissing => 'পেমেন্টের SMS থেকে TrxID লিখুন।';
+
+  @override
+  String get trxDuplicate => 'এই TrxID আগেই জমা হয়েছে। নম্বরটি মিলিয়ে দেখুন।';
+
+  @override
+  String get paidTo => 'কাকে দিয়েছেন';
+
+  @override
+  String get paidToMissing => 'যিনি টাকা নিয়েছেন তার নাম লিখুন।';
+
+  @override
+  String get amountPaid => 'পরিশোধের পরিমাণ';
+
+  @override
+  String get amountInvalid => 'শূন্যের বেশি পরিমাণ লিখুন।';
+
+  @override
+  String get submitClaim => 'তথ্য জমা দিন';
+
+  @override
+  String get phoneLabel => 'মোবাইল নম্বর';
+
+  @override
+  String get phoneInvalid => '01 দিয়ে শুরু ১১ অঙ্কের মোবাইল নম্বর লিখুন।';
+
+  @override
+  String get confirmPayment => 'পেমেন্ট নিশ্চিত করুন';
+
+  @override
+  String get doesntMatch => 'মিলছে না';
+
+  @override
+  String partialNote(String bill, String left) {
+    return 'বিল $bill। নিশ্চিত করলে $left বাকি থাকবে।';
+  }
+
+  @override
+  String get rejectTitle => 'কেন মিলছে না?';
+
+  @override
+  String get rejectHelp => 'ভাড়াটিয়া এটি দেখতে পাবেন।';
+
+  @override
+  String get rejectMissing => 'সংক্ষেপে কারণ লিখুন।';
+
+  @override
+  String get sendReason => 'কারণ পাঠান';
+
+  @override
+  String receiptTitle(String unit) {
+    return 'রসিদ · ইউনিট $unit';
+  }
+
+  @override
+  String get receiptNo => 'রসিদ নম্বর';
+
+  @override
+  String get paidOn => 'পরিশোধের তারিখ';
+
+  @override
+  String get channel => 'মাধ্যম';
+
+  @override
+  String get remainingBalance => 'অবশিষ্ট বাকি';
+
+  @override
+  String syncOffline(int count) {
+    return 'অফলাইন · $countটি কাজ পরে সিঙ্ক হবে';
+  }
+
+  @override
+  String syncFailed(int count) {
+    return '$countটি কাজ সিঙ্ক হয়নি';
+  }
+
+  @override
+  String get syncDone => 'সব পরিবর্তন সংরক্ষিত';
+
+  @override
+  String get retry => 'আবার চেষ্টা করুন';
 }

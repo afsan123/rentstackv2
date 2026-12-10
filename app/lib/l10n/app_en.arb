@@ -26,5 +26,71 @@
   "serviceCharge": "Service charge",
   "unit": "Unit",
   "receipt": "Receipt",
-  "bill": "Bill"
+  "bill": "Bill",
+  "channelBkash": "bKash",
+  "channelNagad": "Nagad",
+  "channelRocket": "Rocket",
+  "channelBank": "Bank",
+  "channelCash": "Cash",
+  "claimTitle": "I've paid",
+  "claimIntro": "Tell the owner how you paid. Your receipt comes after they confirm.",
+  "paidWith": "Paid with",
+  "trxLabel": "Transaction ID (TrxID)",
+  "trxHelp": "Find it in the confirmation SMS from your bank or wallet.",
+  "trxMissing": "Enter the TrxID from your payment SMS.",
+  "trxDuplicate": "This TrxID was already submitted. Check the number.",
+  "paidTo": "Paid to",
+  "paidToMissing": "Enter who received the cash.",
+  "amountPaid": "Amount paid",
+  "amountInvalid": "Enter an amount above zero.",
+  "submitClaim": "Submit claim",
+  "phoneLabel": "Mobile number",
+  "phoneInvalid": "Enter an 11-digit mobile number starting with 01.",
+  "confirmPayment": "Confirm payment",
+  "doesntMatch": "Doesn't match",
+  "partialNote": "Bill is {bill}. This will leave {left} due.",
+  "@partialNote": {
+    "placeholders": {
+      "bill": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "rejectTitle": "Why doesn't it match?",
+  "rejectHelp": "The tenant will see this.",
+  "rejectMissing": "Write a short reason.",
+  "sendReason": "Send reason",
+  "receiptTitle": "Receipt · unit {unit}",
+  "@receiptTitle": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptNo": "Receipt no.",
+  "paidOn": "Paid on",
+  "channel": "Channel",
+  "remainingBalance": "Remaining balance",
+  "syncOffline": "Offline · {count} actions will sync",
+  "@syncOffline": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncFailed": "{count} actions didn't sync",
+  "@syncFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncDone": "All changes saved",
+  "retry": "Retry"
 }

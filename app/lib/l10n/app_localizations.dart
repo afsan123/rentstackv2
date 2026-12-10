@@ -217,6 +217,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Bill'**
   String get bill;
+
+  /// No description provided for @channelBkash.
+  ///
+  /// In en, this message translates to:
+  /// **'bKash'**
+  String get channelBkash;
+
+  /// No description provided for @channelNagad.
+  ///
+  /// In en, this message translates to:
+  /// **'Nagad'**
+  String get channelNagad;
+
+  /// No description provided for @channelRocket.
+  ///
+  /// In en, this message translates to:
+  /// **'Rocket'**
+  String get channelRocket;
+
+  /// No description provided for @channelBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank'**
+  String get channelBank;
+
+  /// No description provided for @channelCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get channelCash;
+
+  /// No description provided for @claimTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve paid'**
+  String get claimTitle;
+
+  /// No description provided for @claimIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell the owner how you paid. Your receipt comes after they confirm.'**
+  String get claimIntro;
+
+  /// No description provided for @paidWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid with'**
+  String get paidWith;
+
+  /// No description provided for @trxLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction ID (TrxID)'**
+  String get trxLabel;
+
+  /// No description provided for @trxHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Find it in the confirmation SMS from your bank or wallet.'**
+  String get trxHelp;
+
+  /// No description provided for @trxMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the TrxID from your payment SMS.'**
+  String get trxMissing;
+
+  /// No description provided for @trxDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'This TrxID was already submitted. Check the number.'**
+  String get trxDuplicate;
+
+  /// No description provided for @paidTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid to'**
+  String get paidTo;
+
+  /// No description provided for @paidToMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter who received the cash.'**
+  String get paidToMissing;
+
+  /// No description provided for @amountPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount paid'**
+  String get amountPaid;
+
+  /// No description provided for @amountInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount above zero.'**
+  String get amountInvalid;
+
+  /// No description provided for @submitClaim.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit claim'**
+  String get submitClaim;
+
+  /// No description provided for @phoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile number'**
+  String get phoneLabel;
+
+  /// No description provided for @phoneInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an 11-digit mobile number starting with 01.'**
+  String get phoneInvalid;
+
+  /// No description provided for @confirmPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm payment'**
+  String get confirmPayment;
+
+  /// No description provided for @doesntMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Doesn\'t match'**
+  String get doesntMatch;
+
+  /// No description provided for @partialNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill is {bill}. This will leave {left} due.'**
+  String partialNote(String bill, String left);
+
+  /// No description provided for @rejectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Why doesn\'t it match?'**
+  String get rejectTitle;
+
+  /// No description provided for @rejectHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The tenant will see this.'**
+  String get rejectHelp;
+
+  /// No description provided for @rejectMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a short reason.'**
+  String get rejectMissing;
+
+  /// No description provided for @sendReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Send reason'**
+  String get sendReason;
+
+  /// No description provided for @receiptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt · unit {unit}'**
+  String receiptTitle(String unit);
+
+  /// No description provided for @receiptNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt no.'**
+  String get receiptNo;
+
+  /// No description provided for @paidOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid on'**
+  String get paidOn;
+
+  /// No description provided for @channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel'**
+  String get channel;
+
+  /// No description provided for @remainingBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining balance'**
+  String get remainingBalance;
+
+  /// No description provided for @syncOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline · {count} actions will sync'**
+  String syncOffline(int count);
+
+  /// No description provided for @syncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} actions didn\'t sync'**
+  String syncFailed(int count);
+
+  /// No description provided for @syncDone.
+  ///
+  /// In en, this message translates to:
+  /// **'All changes saved'**
+  String get syncDone;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
 }
 
 class _AppLocalizationsDelegate
