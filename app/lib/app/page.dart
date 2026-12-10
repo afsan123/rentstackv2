@@ -34,19 +34,18 @@ class RsPage extends StatelessWidget {
               Text(context_!,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: context.text.bodySmall!
-                      .copyWith(color: context.rs.onEvergreen)),
+                  style: context.text.bodyMedium!
+                      .copyWith(color: context.rs.inkMuted)),
           ],
         ),
-        // The title area is fixed height, so cap its text scaling.
-        toolbarHeight: 72,
       ),
       body: Column(
         children: [
           ?banner,
           Expanded(
             child: ListView.separated(
-              padding: const EdgeInsets.all(RsSpacing.s4),
+              padding: const EdgeInsets.fromLTRB(
+                  RsSpacing.s4, RsSpacing.s2, RsSpacing.s4, RsSpacing.s6),
               itemCount: children.length,
               separatorBuilder: (_, _) =>
                   const SizedBox(height: RsSpacing.s3),
@@ -58,11 +57,11 @@ class RsPage extends StatelessWidget {
       bottomNavigationBar: action == null
           ? null
           : Material(
-              color: context.rs.surface,
-              elevation: 8,
+              color: context.rs.paper,
               child: SafeArea(
                 child: Padding(
-                  padding: const EdgeInsets.all(RsSpacing.s3),
+                  padding: const EdgeInsets.fromLTRB(
+                      RsSpacing.s4, RsSpacing.s2, RsSpacing.s4, RsSpacing.s3),
                   child: action,
                 ),
               ),
@@ -77,7 +76,8 @@ class SectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: RsSpacing.s2),
+        padding: const EdgeInsets.fromLTRB(
+            RsSpacing.s1, RsSpacing.s4, RsSpacing.s1, 0),
         child: Text(text, style: context.text.titleMedium),
       );
 }

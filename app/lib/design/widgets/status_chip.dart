@@ -32,7 +32,8 @@ import '../theme.dart';
 }
 
 class StatusChip extends StatelessWidget {
-  const StatusChip(this.status, {super.key, this.detail, this.label});
+  const StatusChip(this.status,
+      {super.key, this.detail, this.label, this.plain = false});
 
   final UiStatus status;
   final String? detail;
@@ -40,14 +41,22 @@ class StatusChip extends StatelessWidget {
   /// Replaces the word while keeping the status's tone and icon.
   final String? label;
 
+  /// Word and icon without the filled pill, for use inside list rows.
+  final bool plain;
+
   @override
   Widget build(BuildContext context) {
     final s = statusStyle(context, status);
     return Container(
-      padding: const EdgeInsets.fromLTRB(
-          RsSpacing.s2, RsSpacing.s1, RsSpacing.s3, RsSpacing.s1),
-      decoration: BoxDecoration(
-          color: s.bg, borderRadius: BorderRadius.circular(RsRadius.pill)),
+      padding: plain
+          ? EdgeInsets.zero
+          : const EdgeInsets.fromLTRB(
+              RsSpacing.s2, RsSpacing.s1, RsSpacing.s3, RsSpacing.s1),
+      decoration: plain
+          ? null
+          : BoxDecoration(
+              color: s.bg,
+              borderRadius: BorderRadius.circular(RsRadius.pill)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -56,7 +65,8 @@ class StatusChip extends StatelessWidget {
           Flexible(
             child: Text(
               detail == null ? label ?? s.label : '${label ?? s.label} · $detail',
-              style: context.text.labelLarge!.copyWith(color: s.fg),
+              style: (plain ? context.text.labelMedium! : context.text.labelLarge!)
+                  .copyWith(color: s.fg),
             ),
           ),
         ],

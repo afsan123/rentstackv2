@@ -21,7 +21,7 @@ String itemLabel(BuildContext context, BillItem item) => switch (item.kind) {
 
 /// A bill as it appears in any list. Shows what is owed, or the total once paid.
 Widget billCardFor(BuildContext context, AppData data, Bill bill,
-    {bool showTenant = true, VoidCallback? onTap}) {
+    {bool showTenant = true, bool showPeriod = true, VoidCallback? onTap}) {
   final status = data.status(bill);
   final unit = data.unitOfBill(bill);
   final days = data.today.difference(bill.dueDate).inDays;
@@ -35,6 +35,7 @@ Widget billCardFor(BuildContext context, AppData data, Bill bill,
         ? _digits(context, context.l10n.daysLate(days))
         : null,
     onTap: onTap,
+    showPeriod: showPeriod,
   );
 }
 

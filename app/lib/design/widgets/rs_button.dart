@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme.dart';
 
-enum RsButtonVariant { primary, quiet, text, danger }
+enum RsButtonVariant { primary, tonal, quiet, text, danger }
 
 /// One primary button per screen. A disabled button always says why.
 class RsButton extends StatelessWidget {
@@ -26,9 +26,10 @@ class RsButton extends StatelessWidget {
     final c = context.rs;
     final (Color fg, Color bg, Color border) = switch (variant) {
       RsButtonVariant.primary => (c.onAction, c.action, c.action),
-      RsButtonVariant.quiet => (c.ink, c.surface, c.lineStrong),
+      RsButtonVariant.tonal => (c.evergreen, c.evergreenSoft, c.evergreenSoft),
+      RsButtonVariant.quiet => (c.ink, Colors.transparent, c.lineStrong),
       RsButtonVariant.text => (c.evergreen, Colors.transparent, Colors.transparent),
-      RsButtonVariant.danger => (c.overdue, c.surface, c.overdue),
+      RsButtonVariant.danger => (c.overdue, Colors.transparent, c.overdue),
     };
     final disabled = onPressed == null;
     Widget button = TextButton(
@@ -40,7 +41,9 @@ class RsButton extends StatelessWidget {
         disabledForegroundColor: c.inkMuted,
         disabledBackgroundColor:
             variant == RsButtonVariant.text ? bg : c.surfaceSunken,
-        minimumSize: const Size(RsSpacing.s7, RsSpacing.s7),
+        // The main action is a little taller than the rest.
+        minimumSize: Size(RsSpacing.s7,
+            variant == RsButtonVariant.primary ? 52 : RsSpacing.s7),
         padding: const EdgeInsets.symmetric(
             horizontal: RsSpacing.s4, vertical: RsSpacing.s2),
         side: BorderSide(

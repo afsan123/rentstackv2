@@ -5,7 +5,7 @@ import '../../app/app_data.dart';
 import '../../app/page.dart';
 import '../../design/format.dart';
 import '../../design/theme.dart';
-import '../../design/widgets/rs_card.dart';
+import '../../design/widgets/rs_group.dart';
 import '../../design/widgets/status_chip.dart';
 import '../../domain/models.dart';
 import '../../domain/status.dart';
@@ -35,30 +35,39 @@ Widget issueChip(BuildContext context, IssueState state) {
     IssueState.done => (UiStatus.confirmed, l.issueDone),
     IssueState.closed => (UiStatus.vacant, l.issueClosed),
   };
-  return StatusChip(status, label: label);
+  return StatusChip(status, label: label, plain: true);
 }
 
-Widget issueCard(BuildContext context, AppData data, Issue issue) => RsCard(
+Widget issueCard(BuildContext context, AppData data, Issue issue) => RsRow(
       onTap: () => context.push('/issue/${issue.id}'),
-      child: Column(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Icon(categoryIcon(issue.category)),
-              const SizedBox(width: RsSpacing.s2),
-              Expanded(
-                child: Text(
+          Icon(categoryIcon(issue.category), color: context.rs.inkMuted),
+          const SizedBox(width: RsSpacing.s3),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
                   '${categoryLabel(context, issue.category)} · ${context.l10n.unitCode(data.unit(issue.unitId).code)}',
                   style: context.text.titleMedium,
                 ),
-              ),
-            ],
+                if (issue.note != null) Note(issue.note!),
+                const SizedBox(height: RsSpacing.s1),
+                Wrap(
+                  spacing: RsSpacing.s3,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    issueChip(context, issue.state),
+                    Text(formatDate(context, issue.reportedAt),
+                        style: context.text.bodySmall!
+                            .copyWith(color: context.rs.inkMuted)),
+                  ],
+                ),
+              ],
+            ),
           ),
-          if (issue.note != null) Note(issue.note!),
-          Note(formatDate(context, issue.reportedAt)),
-          const SizedBox(height: RsSpacing.s2),
-          issueChip(context, issue.state),
         ],
       ),
     );

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../theme.dart';
+import 'rs_group.dart';
 
-/// Flat surface with a hairline border; tappable when [onTap] is given.
+/// A single block on its own. For lists, use [RsGroup] with [RsRow]s.
 class RsCard extends StatelessWidget {
   const RsCard({super.key, required this.child, this.onTap});
 
@@ -10,21 +10,6 @@ class RsCard extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: context.rs.surface,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        side: BorderSide(color: context.rs.line),
-        borderRadius: BorderRadius.circular(RsRadius.md),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(RsSpacing.s4),
-          child: SizedBox(width: double.infinity, child: child),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      RsGroup(children: [RsRow(onTap: onTap, child: child)]);
 }
