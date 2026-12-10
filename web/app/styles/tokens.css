@@ -1,16 +1,16 @@
-/* RentStack — generated from tokens.json */
+/* Mirrors app/lib/design/tokens.dart */
 :root, [data-theme="light"] {
-  --paper: #f7f5f0; /* App and page background. Holds `ink` (15:1 light, 16:1 dark) and `ink-muted`. */
+  --paper: #ffffff; /* App and page background. Holds `ink` (15:1 light, 16:1 dark) and `ink-muted`. */
   --surface: #ffffff; /* Cards, sheets, list rows, inputs. Holds `ink`, `ink-muted` and every status text colour. */
-  --surface-sunken: #efebe3; /* Grouped backgrounds behind cards, skeleton loaders, read-only fields. Holds `ink` and `ink-muted` (4.7:1 light). */
-  --line: #e6e1d6; /* Decorative dividers between rows and sections only. Never the only edge of a control. */
+  --surface-sunken: #f3f5f4; /* Grouped backgrounds behind cards, skeleton loaders, read-only fields. Holds `ink` and `ink-muted` (4.7:1 light). */
+  --line: #e4e9e6; /* Decorative dividers between rows and sections only. Never the only edge of a control. */
   --line-strong: #7a847e; /* Input and checkbox borders, control outlines: 3:1 or more on `paper`, `surface` and `surface-sunken` in both themes. */
-  --ink: #14211c; /* Primary text, amounts and icons on `paper`, `surface`, `surface-sunken` and every `*-soft` fill. */
-  --ink-muted: #5e6b64; /* Labels, helper text, timestamps on `paper`, `surface` and `surface-sunken`. Never for amounts or statuses. */
-  --evergreen: #1f4d3f; /* Brand structure: top app bar, selected bottom-nav item, links, selected chips. As text it reads on `surface`, `paper` and `evergreen-soft`. */
+  --ink: #111915; /* Primary text, amounts and icons on `paper`, `surface`, `surface-sunken` and every `*-soft` fill. */
+  --ink-muted: #56635d; /* Labels, helper text, timestamps on `paper`, `surface` and `surface-sunken`. Never for amounts or statuses. */
+  --evergreen: #14573f; /* Brand structure: top app bar, selected bottom-nav item, links, selected chips. As text it reads on `surface`, `paper` and `evergreen-soft`. */
   --on-evergreen: #ffffff; /* Text and icons on an `evergreen` fill (9.6:1 light, 10:1 dark). */
-  --evergreen-soft: #e3eee8; /* Selected row, selected nav pill, the owner's unit tile when nothing is due. Holds `ink` and `evergreen`. */
-  --action: #a84a22; /* The one primary action per screen: Send bills, Confirm payment, Submit claim. Never decorative. */
+  --evergreen-soft: #e3f0e9; /* Selected row, selected nav pill, the owner's unit tile when nothing is due. Holds `ink` and `evergreen`. */
+  --action: #14573f; /* The one primary action per screen: Send bills, Confirm payment, Submit claim. Never decorative. */
   --on-action: #ffffff; /* Label on an `action` fill (5.7:1 light, 7.7:1 dark). */
   --paid: #1f6b3f; /* Paid, Confirmed, Done. Text and icon on `paid-soft` or `surface`. Always beside a word or check icon. */
   --paid-soft: #e5f2e8; /* Fill for paid chips and paid unit tiles. */
@@ -20,23 +20,23 @@
   --overdue-soft: #fbe9e7; /* Fill for overdue chips, error banners and overdue tiles. */
   --info: #2f5d8a; /* Notices, sync status, neutral system messages. Text on `info-soft` or `surface`. */
   --info-soft: #e7f0f8; /* Fill for notice banners and the sync banner. */
-  --focus-ring: #1f4d3f; /* 2px solid keyboard and switch-access focus ring, offset 2px. 8.8:1 or more on every surface in both themes. */
+  --focus-ring: #14573f; /* 2px solid keyboard and switch-access focus ring, offset 2px. 8.8:1 or more on every surface in both themes. */
   --scrim: rgba(11, 18, 15, 0.48); /* Backdrop behind bottom sheets and dialogs. */
   --shadow-sheet: 0 -4px 16px rgba(20, 33, 28, 0.12); /* Bottom sheets and the sticky action bar only. Cards use `line`, not shadow. */
 }
 [data-theme="dark"] {
-  --paper: #101814;
-  --surface: #17221d;
-  --surface-sunken: #0b120f;
-  --line: #26332d;
+  --paper: #0e1311;
+  --surface: #171e1b;
+  --surface-sunken: #1e2622;
+  --line: #28322d;
   --line-strong: #6b7a72;
-  --ink: #ecefea;
-  --ink-muted: #a3b0a8;
-  --evergreen: #8fd0b2;
-  --on-evergreen: #0b1a13;
+  --ink: #edf1ef;
+  --ink-muted: #9fada6;
+  --evergreen: #7fd1ae;
+  --on-evergreen: #06150e;
   --evergreen-soft: #1b3329;
-  --action: #f0936a;
-  --on-action: #2a1206;
+  --action: #7fd1ae;
+  --on-action: #06150e;
   --paid: #8fd6a8;
   --paid-soft: #173324;
   --due: #f2c46b;
@@ -45,7 +45,7 @@
   --overdue-soft: #3e1714;
   --info: #9cc3ec;
   --info-soft: #16283b;
-  --focus-ring: #8fd0b2;
+  --focus-ring: #7fd1ae;
   --scrim: rgba(0, 0, 0, 0.6);
   --shadow-sheet: 0 -4px 16px rgba(0, 0, 0, 0.5);
 }
@@ -57,9 +57,9 @@
   --space-5: 24px; /* Gap between cards and between form groups. */
   --space-6: 32px; /* Gap between page sections. */
   --space-7: 48px; /* Minimum touch target height; empty-state padding. */
-  --radius-sm: 6px; /* Chips, unit tiles, small inputs. */
-  --radius-md: 10px; /* Buttons, inputs, list cards. */
-  --radius-lg: 16px; /* Bottom sheets (top corners) and hero cards. */
+  --radius-sm: 8px; /* Chips, unit tiles, small inputs. */
+  --radius-md: 14px; /* Buttons, inputs, list cards. */
+  --radius-lg: 20px; /* Bottom sheets (top corners) and hero cards. */
   --radius-pill: 999px; /* Status chips and the bottom-nav selected pill. */
   --font-sans: "Noto Sans Bengali", "Inter", system-ui, sans-serif;
   --text-amount-hero: 600 32px/40px var(--font-sans); /* The one headline amount on a screen: collected this month, balance due. Tabular figures. */

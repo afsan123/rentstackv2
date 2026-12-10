@@ -3,6 +3,7 @@
 import type { DemoReceipt } from '@/lib/demo-data';
 import { formatTaka } from '@/lib/money';
 import { formatDate } from '@/lib/strings';
+import { Icon } from './Icon';
 import { Page } from './Page';
 
 export function ReceiptView({ receipt }: { receipt: DemoReceipt }) {
@@ -15,9 +16,9 @@ export function ReceiptView({ receipt }: { receipt: DemoReceipt }) {
               <div className="rs-bill-unit">{t.receipt} · {t.unit} {receipt.unit}</div>
               <div className="rs-muted">{receipt.building}</div>
             </div>
-            <span className="rs-chip rs-tone-paid"><span aria-hidden="true">✓</span>{t.confirmed}</span>
+            <span className="rs-chip rs-tone-paid"><Icon name="check" />{t.confirmed}</span>
           </div>
-          <div className="rs-amount rs-amount-hero">{formatTaka(receipt.amount).text}</div>
+          <div className="rs-amount rs-amount-hero">{formatTaka(receipt.amount, lang === 'bn' ? 'bangla' : 'latin').text}</div>
           <dl className="rs-receipt-rows">
             {[
               [t.receiptNo, receipt.number],
@@ -33,7 +34,7 @@ export function ReceiptView({ receipt }: { receipt: DemoReceipt }) {
           </dl>
           <div className="rs-receipt-foot">
             <span className="rs-muted">{t.remaining}</span>
-            <span className="rs-amount">{formatTaka(receipt.remaining).text}</span>
+            <span className="rs-amount">{formatTaka(receipt.remaining, lang === 'bn' ? 'bangla' : 'latin').text}</span>
           </div>
         </article>
       )}

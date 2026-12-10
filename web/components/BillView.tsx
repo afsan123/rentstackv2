@@ -5,6 +5,7 @@ import { validateClaim, type Channel, type ClaimField } from '@/lib/claim';
 import type { DemoBill } from '@/lib/demo-data';
 import { formatTaka } from '@/lib/money';
 import { formatDate, type Lang, type strings } from '@/lib/strings';
+import { Icon } from './Icon';
 import { Page } from './Page';
 
 type T = (typeof strings)['en'];
@@ -26,6 +27,7 @@ export function BillView({ bill }: { bill: DemoBill }) {
 
 function Bill({ bill, lang, t, waiting, onPaid }: { bill: DemoBill; lang: Lang; t: T; waiting: boolean; onPaid: () => void }) {
   const [copied, setCopied] = useState('');
+  const taka = (poisha: number) => formatTaka(poisha, lang === 'bn' ? 'bangla' : 'latin').text;
   const copy = async (account: string) => {
     try {
       await navigator.clipboard.writeText(account);
@@ -38,26 +40,26 @@ function Bill({ bill, lang, t, waiting, onPaid }: { bill: DemoBill; lang: Lang; 
     <>
       {/* Amount and due date come first. */}
       <section>
-        <h1 className="rs-amount rs-amount-hero">{formatTaka(bill.total).text}</h1>
+        <h1 className="rs-amount rs-amount-hero">{taka(bill.total)}</h1>
         <p>{t.youOwe}</p>
         <p className="rs-muted">
           {t.unit} {bill.unit} · {bill.building} · {t.dueBy} {formatDate(bill.dueDate, lang)}
         </p>
       </section>
-      <span className="rs-chip rs-tone-due" style={{ alignSelf: 'flex-start' }}>
-        <span aria-hidden="true">{waiting ? '⌛' : '◷'}</span>
+      <span className="rs-chip rs-tone-due chip-start">
+        <Icon name={waiting ? 'hourglass' : 'clock'} />
         {waiting ? t.waiting : t.due}
       </span>
       <section className="rs-card rs-stack">
         {bill.items.map((item) => (
           <div key={item.kind} className="line">
             <span>{t[item.kind]}</span>
-            <span className="rs-amount">{formatTaka(item.amount).text}</span>
+            <span className="rs-amount">{taka(item.amount)}</span>
           </div>
         ))}
         <div className="line line-total">
           <span>{t.total}</span>
-          <span className="rs-amount">{formatTaka(bill.total).text}</span>
+          <span className="rs-amount">{taka(bill.total)}</span>
         </div>
       </section>
       {waiting ? (
@@ -65,17 +67,19 @@ function Bill({ bill, lang, t, waiting, onPaid }: { bill: DemoBill; lang: Lang; 
       ) : (
         <>
           <h2>{t.howToPay}</h2>
-          {bill.channels.map((c) => (
-            <div key={c.channel} className="rs-card account">
-              <div>
-                <strong>{t[c.channel]}</strong>
-                <span>{c.account}</span>
+          <div className="accounts">
+            {bill.channels.map((c) => (
+              <div key={c.channel} className="account">
+                <div>
+                  <strong>{t[c.channel]}</strong>
+                  <span>{c.account}</span>
+                </div>
+                <button type="button" className="rs-btn" onClick={() => copy(c.account)} aria-label={`${t.copy} ${t[c.channel]}`}>
+                  {copied === c.account ? t.copied : t.copy}
+                </button>
               </div>
-              <button type="button" className="rs-btn" onClick={() => copy(c.account)} aria-label={`${t.copy} ${t[c.channel]}`}>
-                {copied === c.account ? t.copied : t.copy}
-              </button>
-            </div>
-          ))}
+            ))}
+          </div>
           <button type="button" className="rs-btn rs-btn-primary rs-btn-block" onClick={onPaid}>
             {t.iHavePaid}
           </button>

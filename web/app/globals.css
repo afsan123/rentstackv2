@@ -3,10 +3,21 @@
 .page h1, .page h2, .page p { margin: 0; }
 .page h2 { font: var(--text-title); }
 .topbar { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); }
-.brand { color: var(--evergreen); font: var(--text-title); }
+.brand { color: var(--ink); font: var(--text-title); }
+/* Flat blocks instead of bordered cards. */
+.page .rs-card { background: var(--surface-sunken); border: 0; border-radius: var(--radius-lg); }
+.page .rs-amount-hero { font-size: 40px; line-height: 54px; }
+.page .rs-btn { background: transparent; }
+.page .rs-btn-primary { background: var(--action); min-height: 52px; }
+.page .rs-seg-on { background: var(--evergreen-soft); }
+.accounts { background: var(--surface-sunken); border-radius: var(--radius-lg); padding: 0 var(--space-4); }
+.account + .account { border-top: 1px solid var(--line); }
+.page .account .rs-btn { background: var(--evergreen-soft); border-color: transparent; color: var(--evergreen); }
+.chip-start { align-self: flex-start; }
 .line { display: flex; justify-content: space-between; gap: var(--space-3); }
 .line-total { border-top: 1px solid var(--line); padding-top: var(--space-2); font-weight: 600; }
-.account { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); }
+.account { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; }
 .account span { display: block; overflow-wrap: anywhere; }
 .sheet-wrap .rs-sheet, .sheet-wrap form { max-width: none; }
-form.rs-sheet { border: 1px solid var(--line); }
+form.rs-sheet { padding-inline: 0; box-shadow: none; }
+.page .rs-btn:active { filter: brightness(0.95); }
