@@ -25,27 +25,27 @@
   --shadow-sheet: 0 -4px 16px rgba(20, 33, 28, 0.12); /* Bottom sheets and the sticky action bar only. Cards use `line`, not shadow. */
 }
 [data-theme="dark"] {
-  --paper: #0e1311;
-  --surface: #171e1b;
-  --surface-sunken: #1e2622;
-  --line: #28322d;
-  --line-strong: #6b7a72;
-  --ink: #edf1ef;
-  --ink-muted: #9fada6;
-  --evergreen: #7fd1ae;
-  --on-evergreen: #06150e;
-  --evergreen-soft: #1b3329;
-  --action: #7fd1ae;
-  --on-action: #06150e;
-  --paid: #8fd6a8;
-  --paid-soft: #173324;
-  --due: #f2c46b;
-  --due-soft: #3a2b0e;
-  --overdue: #ff9c8f;
-  --overdue-soft: #3e1714;
-  --info: #9cc3ec;
-  --info-soft: #16283b;
-  --focus-ring: #7fd1ae;
+  --paper: #0a0a0b;
+  --surface: #1f1f22;
+  --surface-sunken: #161618;
+  --line: #27272a;
+  --line-strong: #71717a;
+  --ink: #f4f4f5;
+  --ink-muted: #a1a1aa;
+  --evergreen: #5fd39a;
+  --on-evergreen: #04140c;
+  --evergreen-soft: #12291f;
+  --action: #1e7f5c;
+  --on-action: #ffffff;
+  --paid: #5fd39a;
+  --paid-soft: #10261c;
+  --due: #e8b75a;
+  --due-soft: #282010;
+  --overdue: #ff8a80;
+  --overdue-soft: #2c1615;
+  --info: #8ab8f0;
+  --info-soft: #101d2e;
+  --focus-ring: #5fd39a;
   --scrim: rgba(0, 0, 0, 0.6);
   --shadow-sheet: 0 -4px 16px rgba(0, 0, 0, 0.5);
 }

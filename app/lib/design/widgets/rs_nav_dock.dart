@@ -46,7 +46,7 @@ class RsNavDock extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: RsSpacing.s4),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: dark ? c.surfaceSunken : c.surface,
+            color: c.surface,
             borderRadius: BorderRadius.circular(_radius),
             border: Border.all(color: c.line),
             boxShadow: [

@@ -11,7 +11,8 @@ void main() {
 
   test('light and dark use token colours', () {
     expect(colors(Brightness.light).action, const Color(0xFF14573F));
-    expect(colors(Brightness.dark).action, const Color(0xFF7FD1AE));
+    expect(colors(Brightness.dark).action, const Color(0xFF1E7F5C));
+    expect(colors(Brightness.dark).paper, const Color(0xFF0A0A0B));
     expect(colors(Brightness.light).paper, const Color(0xFFFFFFFF));
   });
 
@@ -30,6 +31,9 @@ void main() {
         'overdue': (c.overdue, c.overdueSoft),
         'overdue on sunken': (c.overdue, c.surfaceSunken),
         'info': (c.info, c.infoSoft),
+        'green text on paper': (c.evergreen, c.paper),
+        'ink on surface': (c.ink, c.surface),
+        'muted on surface': (c.inkMuted, c.surface),
       };
       for (final MapEntry(key: name, value: (fg, bg)) in pairs.entries) {
         final a = fg.computeLuminance(), b = bg.computeLuminance();
