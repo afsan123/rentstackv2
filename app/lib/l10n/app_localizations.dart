@@ -683,7 +683,7 @@ abstract class AppLocalizations {
   /// No description provided for @loadError.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t load this. Pull down to try again.'**
+  /// **'Couldn\'t load this. Go back and try again.'**
   String get loadError;
 
   /// No description provided for @allBuildings.

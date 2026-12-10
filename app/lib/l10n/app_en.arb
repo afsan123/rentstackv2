@@ -163,7 +163,7 @@
       }
     }
   },
-  "loadError": "Couldn't load this. Pull down to try again.",
+  "loadError": "Couldn't load this. Go back and try again.",
   "allBuildings": "All buildings",
   "collected": "Collected",
   "ofBilled": "of {amount} billed",

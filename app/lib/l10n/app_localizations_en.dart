@@ -323,7 +323,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get loadError => 'Couldn\'t load this. Pull down to try again.';
+  String get loadError => 'Couldn\'t load this. Go back and try again.';
 
   @override
   String get allBuildings => 'All buildings';

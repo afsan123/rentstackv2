@@ -320,7 +320,7 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get loadError => 'লোড করা যায়নি। আবার চেষ্টা করতে নিচে টানুন।';
+  String get loadError => 'লোড করা যায়নি। পেছনে গিয়ে আবার চেষ্টা করুন।';
 
   @override
   String get allBuildings => 'সব ভবন';

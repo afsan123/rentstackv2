@@ -97,7 +97,7 @@
   "rentBlocked": "মাসিক ভাড়া লিখুন।",
   "decrease": "{name} কমান",
   "increase": "{name} বাড়ান",
-  "loadError": "লোড করা যায়নি। আবার চেষ্টা করতে নিচে টানুন।",
+  "loadError": "লোড করা যায়নি। পেছনে গিয়ে আবার চেষ্টা করুন।",
   "allBuildings": "সব ভবন",
   "collected": "আদায় হয়েছে",
   "ofBilled": "মোট বিল {amount}",
