@@ -1,0 +1,30 @@
+{
+  "@@locale": "en",
+  "appName": "RentStack",
+  "statusUpcoming": "Upcoming",
+  "statusPaid": "Paid",
+  "statusConfirmed": "Confirmed",
+  "statusDue": "Due",
+  "statusPartial": "Partly paid",
+  "statusWaiting": "Waiting for owner",
+  "statusOverdue": "Overdue",
+  "statusNotMatched": "Not matched",
+  "statusVacant": "Vacant",
+  "statusOccupied": "Occupied",
+  "statusNoticeGiven": "Notice given",
+  "statusUnderRepair": "Under repair",
+  "statusInfo": "Notice",
+  "advanceAmount": "Advance {amount}",
+  "@advanceAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "rent": "Rent",
+  "serviceCharge": "Service charge",
+  "unit": "Unit",
+  "receipt": "Receipt",
+  "bill": "Bill"
+}

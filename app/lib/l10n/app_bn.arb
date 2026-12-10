@@ -1,0 +1,23 @@
+{
+  "@@locale": "bn",
+  "appName": "RentStack",
+  "statusUpcoming": "আসন্ন",
+  "statusPaid": "পরিশোধিত",
+  "statusConfirmed": "নিশ্চিত",
+  "statusDue": "পরিশোধযোগ্য",
+  "statusPartial": "আংশিক পরিশোধিত",
+  "statusWaiting": "মালিকের নিশ্চিতকরণের অপেক্ষায়",
+  "statusOverdue": "বকেয়া",
+  "statusNotMatched": "মেলেনি",
+  "statusVacant": "খালি",
+  "statusOccupied": "ভাড়া দেওয়া",
+  "statusNoticeGiven": "ছাড়ার নোটিশ",
+  "statusUnderRepair": "মেরামত চলছে",
+  "statusInfo": "নোটিশ",
+  "advanceAmount": "অগ্রিম {amount}",
+  "rent": "ভাড়া",
+  "serviceCharge": "সার্ভিস চার্জ",
+  "unit": "ইউনিট",
+  "receipt": "রসিদ",
+  "bill": "বিল"
+}
