@@ -346,5 +346,49 @@
   "simulateOffline": "Simulate offline",
   "switchRole": "Switch role",
   "resetDemo": "Reset demo data",
-  "resetDone": "Demo data reset"
+  "resetDone": "Demo data reset",
+  "pinTitle": "Enter your PIN",
+  "pinHint": "Demo PIN: 1234",
+  "pinWrong": "Wrong PIN. Try again.",
+  "pinDelete": "Delete digit",
+  "recordCash": "Record cash",
+  "reportIssue": "Report issue",
+  "tasks": "To do",
+  "collectFrom": "Collect from unit {unit}",
+  "@collectFrom": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "nothingToDo": "Nothing waiting. All clear.",
+  "chooseBill": "Who paid?",
+  "cashReceived": "Cash received",
+  "cashSent": "Sent to the owner to confirm",
+  "nothingToCollect": "No unpaid bills right now.",
+  "addPhoto": "Add photo",
+  "photoAdded": "Photo added",
+  "whatIsWrong": "What is wrong?",
+  "catWater": "Water",
+  "catElectricity": "Electricity",
+  "catGas": "Gas",
+  "catLift": "Lift",
+  "catOther": "Other",
+  "noteOptional": "Note (optional)",
+  "sendReport": "Send report",
+  "chooseCategory": "Choose what is wrong first.",
+  "issueSent": "Issue reported",
+  "noIssues": "No issues reported.",
+  "issueNew": "New",
+  "issueAssigned": "Assigned",
+  "issueInProgress": "In progress",
+  "issueDone": "Done",
+  "issueClosed": "Closed",
+  "actAssign": "Assign",
+  "actStart": "Start work",
+  "actDone": "Mark done",
+  "actClose": "Close issue",
+  "issueTitle": "Issue",
+  "issuesTitle": "Issues"
 }

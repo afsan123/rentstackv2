@@ -7,6 +7,9 @@ import '../features/auth/auth_screens.dart';
 import '../features/billing/bill_detail_screen.dart';
 import '../features/billing/billing_run_screen.dart';
 import '../features/billing/receipt_screen.dart';
+import '../features/issues/issue_detail_screen.dart';
+import '../features/issues/issue_list_screen.dart';
+import '../features/issues/report_issue_screen.dart';
 import '../features/onboarding/onboarding_screen.dart';
 import '../features/owner/home_screen.dart';
 import '../features/owner/money_screen.dart';
@@ -16,6 +19,8 @@ import '../features/owner/report_screen.dart';
 import '../features/owner/staff_list_screen.dart';
 import '../features/owner/tenancy_form_screen.dart';
 import '../features/owner/units_screen.dart';
+import '../features/staff/record_cash_screen.dart';
+import '../features/staff/today_screen.dart';
 import 'page.dart';
 import 'settings.dart';
 import 'shells.dart';
@@ -83,8 +88,22 @@ final routerProvider = Provider<GoRouter>((ref) {
         'money': MoneyScreen(),
         'more': MoreScreen(),
       }),
-      _shell(Role.staff, const {'more': MoreScreen()}),
-      _shell(Role.tenant, const {'more': MoreScreen()}),
+      GoRoute(path: '/issues', builder: (_, _) => const IssueListScreen()),
+      GoRoute(
+          path: '/report-issue',
+          builder: (_, _) => const ReportIssueScreen()),
+      GoRoute(
+          path: '/issue/:id',
+          builder: (_, s) =>
+              IssueDetailScreen(issueId: s.pathParameters['id']!)),
+      _shell(Role.staff, const {
+        'today': TodayScreen(),
+        'issues': IssueListScreen(),
+        'record': RecordCashScreen(),
+        'more': MoreScreen(),
+      }),
+      _shell(Role.tenant,
+          const {'issues': IssueListScreen(), 'more': MoreScreen()}),
     ],
   );
   ref.onDispose(router.dispose);

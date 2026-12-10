@@ -556,4 +556,117 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resetDone => 'Demo data reset';
+
+  @override
+  String get pinTitle => 'Enter your PIN';
+
+  @override
+  String get pinHint => 'Demo PIN: 1234';
+
+  @override
+  String get pinWrong => 'Wrong PIN. Try again.';
+
+  @override
+  String get pinDelete => 'Delete digit';
+
+  @override
+  String get recordCash => 'Record cash';
+
+  @override
+  String get reportIssue => 'Report issue';
+
+  @override
+  String get tasks => 'To do';
+
+  @override
+  String collectFrom(String unit) {
+    return 'Collect from unit $unit';
+  }
+
+  @override
+  String get nothingToDo => 'Nothing waiting. All clear.';
+
+  @override
+  String get chooseBill => 'Who paid?';
+
+  @override
+  String get cashReceived => 'Cash received';
+
+  @override
+  String get cashSent => 'Sent to the owner to confirm';
+
+  @override
+  String get nothingToCollect => 'No unpaid bills right now.';
+
+  @override
+  String get addPhoto => 'Add photo';
+
+  @override
+  String get photoAdded => 'Photo added';
+
+  @override
+  String get whatIsWrong => 'What is wrong?';
+
+  @override
+  String get catWater => 'Water';
+
+  @override
+  String get catElectricity => 'Electricity';
+
+  @override
+  String get catGas => 'Gas';
+
+  @override
+  String get catLift => 'Lift';
+
+  @override
+  String get catOther => 'Other';
+
+  @override
+  String get noteOptional => 'Note (optional)';
+
+  @override
+  String get sendReport => 'Send report';
+
+  @override
+  String get chooseCategory => 'Choose what is wrong first.';
+
+  @override
+  String get issueSent => 'Issue reported';
+
+  @override
+  String get noIssues => 'No issues reported.';
+
+  @override
+  String get issueNew => 'New';
+
+  @override
+  String get issueAssigned => 'Assigned';
+
+  @override
+  String get issueInProgress => 'In progress';
+
+  @override
+  String get issueDone => 'Done';
+
+  @override
+  String get issueClosed => 'Closed';
+
+  @override
+  String get actAssign => 'Assign';
+
+  @override
+  String get actStart => 'Start work';
+
+  @override
+  String get actDone => 'Mark done';
+
+  @override
+  String get actClose => 'Close issue';
+
+  @override
+  String get issueTitle => 'Issue';
+
+  @override
+  String get issuesTitle => 'Issues';
 }

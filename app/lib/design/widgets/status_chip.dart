@@ -32,10 +32,13 @@ import '../theme.dart';
 }
 
 class StatusChip extends StatelessWidget {
-  const StatusChip(this.status, {super.key, this.detail});
+  const StatusChip(this.status, {super.key, this.detail, this.label});
 
   final UiStatus status;
   final String? detail;
+
+  /// Replaces the word while keeping the status's tone and icon.
+  final String? label;
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +55,7 @@ class StatusChip extends StatelessWidget {
           const SizedBox(width: RsSpacing.s1),
           Flexible(
             child: Text(
-              detail == null ? s.label : '${s.label} · $detail',
+              detail == null ? label ?? s.label : '${label ?? s.label} · $detail',
               style: context.text.labelLarge!.copyWith(color: s.fg),
             ),
           ),

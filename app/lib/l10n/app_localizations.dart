@@ -1081,6 +1081,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Demo data reset'**
   String get resetDone;
+
+  /// No description provided for @pinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your PIN'**
+  String get pinTitle;
+
+  /// No description provided for @pinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo PIN: 1234'**
+  String get pinHint;
+
+  /// No description provided for @pinWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong PIN. Try again.'**
+  String get pinWrong;
+
+  /// No description provided for @pinDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete digit'**
+  String get pinDelete;
+
+  /// No description provided for @recordCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Record cash'**
+  String get recordCash;
+
+  /// No description provided for @reportIssue.
+  ///
+  /// In en, this message translates to:
+  /// **'Report issue'**
+  String get reportIssue;
+
+  /// No description provided for @tasks.
+  ///
+  /// In en, this message translates to:
+  /// **'To do'**
+  String get tasks;
+
+  /// No description provided for @collectFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect from unit {unit}'**
+  String collectFrom(String unit);
+
+  /// No description provided for @nothingToDo.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing waiting. All clear.'**
+  String get nothingToDo;
+
+  /// No description provided for @chooseBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Who paid?'**
+  String get chooseBill;
+
+  /// No description provided for @cashReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash received'**
+  String get cashReceived;
+
+  /// No description provided for @cashSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to the owner to confirm'**
+  String get cashSent;
+
+  /// No description provided for @nothingToCollect.
+  ///
+  /// In en, this message translates to:
+  /// **'No unpaid bills right now.'**
+  String get nothingToCollect;
+
+  /// No description provided for @addPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photo'**
+  String get addPhoto;
+
+  /// No description provided for @photoAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo added'**
+  String get photoAdded;
+
+  /// No description provided for @whatIsWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'What is wrong?'**
+  String get whatIsWrong;
+
+  /// No description provided for @catWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Water'**
+  String get catWater;
+
+  /// No description provided for @catElectricity.
+  ///
+  /// In en, this message translates to:
+  /// **'Electricity'**
+  String get catElectricity;
+
+  /// No description provided for @catGas.
+  ///
+  /// In en, this message translates to:
+  /// **'Gas'**
+  String get catGas;
+
+  /// No description provided for @catLift.
+  ///
+  /// In en, this message translates to:
+  /// **'Lift'**
+  String get catLift;
+
+  /// No description provided for @catOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get catOther;
+
+  /// No description provided for @noteOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get noteOptional;
+
+  /// No description provided for @sendReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Send report'**
+  String get sendReport;
+
+  /// No description provided for @chooseCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what is wrong first.'**
+  String get chooseCategory;
+
+  /// No description provided for @issueSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue reported'**
+  String get issueSent;
+
+  /// No description provided for @noIssues.
+  ///
+  /// In en, this message translates to:
+  /// **'No issues reported.'**
+  String get noIssues;
+
+  /// No description provided for @issueNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get issueNew;
+
+  /// No description provided for @issueAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned'**
+  String get issueAssigned;
+
+  /// No description provided for @issueInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get issueInProgress;
+
+  /// No description provided for @issueDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get issueDone;
+
+  /// No description provided for @issueClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get issueClosed;
+
+  /// No description provided for @actAssign.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign'**
+  String get actAssign;
+
+  /// No description provided for @actStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start work'**
+  String get actStart;
+
+  /// No description provided for @actDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark done'**
+  String get actDone;
+
+  /// No description provided for @actClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close issue'**
+  String get actClose;
+
+  /// No description provided for @issueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue'**
+  String get issueTitle;
+
+  /// No description provided for @issuesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Issues'**
+  String get issuesTitle;
 }
 
 class _AppLocalizationsDelegate

@@ -36,6 +36,7 @@ class MoreScreen extends ConsumerWidget {
           link(Icons.account_balance_wallet_outlined, l.paymentDetails,
               '/channels'),
           link(Icons.group_outlined, l.staffTitle, '/staff-list'),
+          link(Icons.build_outlined, l.issuesTitle, '/issues'),
           link(Icons.add_business_outlined, l.setupBuilding, '/onboarding'),
           const Divider(),
         ],

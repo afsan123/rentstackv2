@@ -552,4 +552,117 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get resetDone => 'ডেমো তথ্য আগের অবস্থায় ফিরেছে';
+
+  @override
+  String get pinTitle => 'আপনার PIN দিন';
+
+  @override
+  String get pinHint => 'ডেমো PIN: 1234';
+
+  @override
+  String get pinWrong => 'PIN ভুল। আবার দিন।';
+
+  @override
+  String get pinDelete => 'একটি অঙ্ক মুছুন';
+
+  @override
+  String get recordCash => 'নগদ টাকা লিখুন';
+
+  @override
+  String get reportIssue => 'সমস্যা জানান';
+
+  @override
+  String get tasks => 'করণীয়';
+
+  @override
+  String collectFrom(String unit) {
+    return 'ইউনিট $unit থেকে টাকা নিন';
+  }
+
+  @override
+  String get nothingToDo => 'কোনো কাজ বাকি নেই।';
+
+  @override
+  String get chooseBill => 'কে টাকা দিলেন?';
+
+  @override
+  String get cashReceived => 'পাওয়া টাকা';
+
+  @override
+  String get cashSent => 'নিশ্চিত করতে মালিকের কাছে পাঠানো হয়েছে';
+
+  @override
+  String get nothingToCollect => 'এখন কোনো বকেয়া বিল নেই।';
+
+  @override
+  String get addPhoto => 'ছবি যোগ করুন';
+
+  @override
+  String get photoAdded => 'ছবি যোগ হয়েছে';
+
+  @override
+  String get whatIsWrong => 'কী সমস্যা?';
+
+  @override
+  String get catWater => 'পানি';
+
+  @override
+  String get catElectricity => 'বিদ্যুৎ';
+
+  @override
+  String get catGas => 'গ্যাস';
+
+  @override
+  String get catLift => 'লিফট';
+
+  @override
+  String get catOther => 'অন্যান্য';
+
+  @override
+  String get noteOptional => 'বিবরণ (ঐচ্ছিক)';
+
+  @override
+  String get sendReport => 'রিপোর্ট পাঠান';
+
+  @override
+  String get chooseCategory => 'আগে সমস্যার ধরন বেছে নিন।';
+
+  @override
+  String get issueSent => 'সমস্যা জানানো হয়েছে';
+
+  @override
+  String get noIssues => 'কোনো সমস্যা জানানো হয়নি।';
+
+  @override
+  String get issueNew => 'নতুন';
+
+  @override
+  String get issueAssigned => 'দায়িত্ব দেওয়া';
+
+  @override
+  String get issueInProgress => 'কাজ চলছে';
+
+  @override
+  String get issueDone => 'সম্পন্ন';
+
+  @override
+  String get issueClosed => 'বন্ধ';
+
+  @override
+  String get actAssign => 'দায়িত্ব দিন';
+
+  @override
+  String get actStart => 'কাজ শুরু করুন';
+
+  @override
+  String get actDone => 'সম্পন্ন করুন';
+
+  @override
+  String get actClose => 'বন্ধ করুন';
+
+  @override
+  String get issueTitle => 'সমস্যা';
+
+  @override
+  String get issuesTitle => 'সমস্যা';
 }

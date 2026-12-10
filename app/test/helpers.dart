@@ -42,6 +42,7 @@ Future<ProviderContainer> pumpApp(
   double textScale = 1,
   ThemeMode theme = ThemeMode.light,
   DateTime Function()? idleClock,
+  Role? role,
 }) async {
   tester.view.physicalSize = const Size(360, 640);
   tester.view.devicePixelRatio = 1;
@@ -56,6 +57,12 @@ Future<ProviderContainer> pumpApp(
   final settings = container.read(settingsProvider.notifier);
   settings.setLanguage(lang);
   settings.setTheme(theme);
+  settings.setRole(role ??
+      (location.startsWith('/staff')
+          ? Role.staff
+          : location.startsWith('/tenant')
+              ? Role.tenant
+              : Role.owner));
   await tester.pumpWidget(UncontrolledProviderScope(
       container: container, child: const RentStackApp()));
   await tester.pumpAndSettle();
