@@ -665,4 +665,29 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get issuesTitle => 'সমস্যা';
+
+  @override
+  String get youOwe => 'আপনার বাকি';
+
+  @override
+  String get youOweNothing => 'এখন আপনার কোনো বাকি নেই।';
+
+  @override
+  String get iHavePaid => 'আমি পরিশোধ করেছি';
+
+  @override
+  String get howToPay => 'যেভাবে টাকা দেবেন';
+
+  @override
+  String get yourBills => 'আপনার বিল';
+
+  @override
+  String get waitingNote =>
+      'আপনার পেমেন্টের তথ্য মালিকের কাছে আছে। মালিক নিশ্চিত করার পর রসিদ পাবেন।';
+
+  @override
+  String get claimSent => 'মালিকের কাছে পাঠানো হয়েছে';
+
+  @override
+  String get openIssues => 'আপনার চলমান সমস্যা';
 }

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../design/theme.dart';
 import '../features/auth/auth_screens.dart';
 import '../features/billing/bill_detail_screen.dart';
 import '../features/billing/billing_run_screen.dart';
@@ -21,7 +20,8 @@ import '../features/owner/tenancy_form_screen.dart';
 import '../features/owner/units_screen.dart';
 import '../features/staff/record_cash_screen.dart';
 import '../features/staff/today_screen.dart';
-import 'page.dart';
+import '../features/tenant/bills_screen.dart';
+import '../features/tenant/home_screen.dart';
 import 'settings.dart';
 import 'shells.dart';
 
@@ -35,12 +35,6 @@ const tabPaths = {
 
 String homeOf(Role role) => '/${role.name}/${tabPaths[role]!.first}';
 
-Widget _tab(Role role, String name) => Builder(
-    builder: (context) => RsPage(
-        title: destinationsFor(context, role)[tabPaths[role]!.indexOf(name)]
-            .label,
-        children: [Note(context.l10n.tagline)]));
-
 StatefulShellRoute _shell(Role role, Map<String, Widget> screens) =>
     StatefulShellRoute.indexedStack(
       builder: (context, state, shell) => RoleShell(role: role, shell: shell),
@@ -49,7 +43,7 @@ StatefulShellRoute _shell(Role role, Map<String, Widget> screens) =>
           StatefulShellBranch(routes: [
             GoRoute(
               path: '/${role.name}/$path',
-              builder: (_, _) => screens[path] ?? _tab(role, path),
+              builder: (_, _) => screens[path]!,
             ),
           ]),
       ],
@@ -102,8 +96,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         'record': RecordCashScreen(),
         'more': MoreScreen(),
       }),
-      _shell(Role.tenant,
-          const {'issues': IssueListScreen(), 'more': MoreScreen()}),
+      _shell(Role.tenant, const {
+        'home': TenantHomeScreen(),
+        'bills': TenantBillsScreen(),
+        'issues': IssueListScreen(),
+        'more': MoreScreen(),
+      }),
     ],
   );
   ref.onDispose(router.dispose);

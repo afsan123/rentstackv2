@@ -390,5 +390,13 @@
   "actDone": "Mark done",
   "actClose": "Close issue",
   "issueTitle": "Issue",
-  "issuesTitle": "Issues"
+  "issuesTitle": "Issues",
+  "youOwe": "You owe",
+  "youOweNothing": "You owe nothing right now.",
+  "iHavePaid": "I've paid",
+  "howToPay": "How to pay",
+  "yourBills": "Your bills",
+  "waitingNote": "Your payment details are with the owner. The receipt comes after they confirm.",
+  "claimSent": "Sent to the owner",
+  "openIssues": "Your open issues"
 }

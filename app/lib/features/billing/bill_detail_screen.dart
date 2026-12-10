@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/app_data.dart';
 import '../../app/page.dart';
 import '../../app/settings.dart';
+import '../../data/demo/demo_seed.dart';
 import '../../design/format.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/amount_text.dart';
@@ -15,7 +16,9 @@ import '../../domain/models.dart';
 import '../../domain/status.dart';
 import 'adjustment_sheet.dart';
 import 'billing_text.dart';
+import 'claim_flow.dart';
 import 'claim_review.dart';
+import 'pay_channels_list.dart';
 
 class BillDetailScreen extends ConsumerWidget {
   const BillDetailScreen({super.key, required this.billId});
@@ -28,7 +31,9 @@ class BillDetailScreen extends ConsumerWidget {
     return DataView((context, data) {
       final l = context.l10n;
       final bill = data.bills.where((b) => b.id == billId).firstOrNull;
-      if (bill == null) {
+      // A tenant can only open their own bills.
+      if (bill == null ||
+          (role == Role.tenant && bill.tenancyId != demoTenancyId)) {
         return RsPage(title: l.bill, children: [Note(l.loadError)]);
       }
       final unit = data.unitOfBill(bill);
@@ -46,9 +51,20 @@ class BillDetailScreen extends ConsumerWidget {
             ],
           );
 
+      final waiting = status == UiStatus.waiting;
+      final canClaim = role == Role.tenant && owed > 0 && !waiting;
+
       return RsPage(
         title: l.billTitle(unit.code),
         context_: formatMonth(context, bill.period),
+        action: canClaim
+            ? RsButton(
+                label: l.iHavePaid,
+                variant: RsButtonVariant.primary,
+                block: true,
+                onPressed: () => showClaimSheet(context, bill),
+              )
+            : null,
         children: [
           // The amount owed comes before any other text.
           Column(
@@ -88,6 +104,11 @@ class BillDetailScreen extends ConsumerWidget {
               )
             else if (claim.state == ClaimState.submitted && role == Role.owner)
               ClaimReview(data: data, claim: claim, primary: true),
+          if (role == Role.tenant && waiting) Note(l.waitingNote),
+          if (canClaim) ...[
+            SectionLabel(l.howToPay),
+            const PayChannelsList(),
+          ],
           if (role == Role.owner)
             RsButton(
               label: l.addAdjustment,

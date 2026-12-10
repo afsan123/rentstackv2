@@ -669,4 +669,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get issuesTitle => 'Issues';
+
+  @override
+  String get youOwe => 'You owe';
+
+  @override
+  String get youOweNothing => 'You owe nothing right now.';
+
+  @override
+  String get iHavePaid => 'I\'ve paid';
+
+  @override
+  String get howToPay => 'How to pay';
+
+  @override
+  String get yourBills => 'Your bills';
+
+  @override
+  String get waitingNote =>
+      'Your payment details are with the owner. The receipt comes after they confirm.';
+
+  @override
+  String get claimSent => 'Sent to the owner';
+
+  @override
+  String get openIssues => 'Your open issues';
 }

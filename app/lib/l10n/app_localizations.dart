@@ -1303,6 +1303,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Issues'**
   String get issuesTitle;
+
+  /// No description provided for @youOwe.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe'**
+  String get youOwe;
+
+  /// No description provided for @youOweNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe nothing right now.'**
+  String get youOweNothing;
+
+  /// No description provided for @iHavePaid.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve paid'**
+  String get iHavePaid;
+
+  /// No description provided for @howToPay.
+  ///
+  /// In en, this message translates to:
+  /// **'How to pay'**
+  String get howToPay;
+
+  /// No description provided for @yourBills.
+  ///
+  /// In en, this message translates to:
+  /// **'Your bills'**
+  String get yourBills;
+
+  /// No description provided for @waitingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your payment details are with the owner. The receipt comes after they confirm.'**
+  String get waitingNote;
+
+  /// No description provided for @claimSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to the owner'**
+  String get claimSent;
+
+  /// No description provided for @openIssues.
+  ///
+  /// In en, this message translates to:
+  /// **'Your open issues'**
+  String get openIssues;
 }
 
 class _AppLocalizationsDelegate
