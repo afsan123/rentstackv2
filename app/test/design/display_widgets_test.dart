@@ -1,0 +1,93 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rentstack/design/widgets/amount_text.dart';
+import 'package:rentstack/design/widgets/bill_card.dart';
+import 'package:rentstack/design/widgets/rs_button.dart';
+import 'package:rentstack/design/widgets/status_chip.dart';
+import 'package:rentstack/design/widgets/unit_grid.dart';
+import 'package:rentstack/domain/status.dart';
+
+import '../helpers.dart';
+
+void main() {
+  for (final lang in ['en', 'bn']) {
+    testWidgets('every status shows a word and an icon ($lang)', (tester) async {
+      for (final status in UiStatus.values) {
+        await pumpHost(tester, StatusChip(status), lang: lang);
+        final text = tester.widget<Text>(find.descendant(
+            of: find.byType(StatusChip), matching: find.byType(Text)));
+        expect(text.data, isNotEmpty, reason: '$status');
+        expect(
+            find.descendant(
+                of: find.byType(StatusChip), matching: find.byType(Icon)),
+            findsOneWidget);
+      }
+    });
+  }
+
+  testWidgets('negative amount reads as an advance', (tester) async {
+    await pumpHost(tester, const AmountText(-500000), lang: 'bn');
+    expect(find.text('অগ্রিম ৳ 5,000'), findsOneWidget);
+  });
+
+  testWidgets('digit scope switches to Bangla digits', (tester) async {
+    await pumpHost(tester,
+        const DigitScope(style: DigitStyle.bangla, child: AmountText(12500000)));
+    expect(find.text('৳ ১,২৫,০০০'), findsOneWidget);
+  });
+
+  testWidgets('disabled button shows its reason', (tester) async {
+    await pumpHost(
+        tester,
+        const RsButton(
+            label: 'Send bills',
+            variant: RsButtonVariant.primary,
+            disabledReason: 'Add a phone number first'));
+    expect(find.text('Add a phone number first'), findsOneWidget);
+  });
+
+  testWidgets('unit tile is announced as code and status and is tappable',
+      (tester) async {
+    final handle = tester.ensureSemantics();
+    String? tapped;
+    await pumpHost(
+        tester,
+        UnitGrid(
+            floors: const [
+              GridFloor('4', [('4B', UiStatus.paid)])
+            ],
+            onTapUnit: (code) => tapped = code));
+    expect(find.bySemanticsLabel('4B, Paid'), findsOneWidget);
+    await tester.tap(find.text('4B'));
+    expect(tapped, '4B');
+    handle.dispose();
+  });
+
+  for (final brightness in Brightness.values) {
+    testWidgets('bill card and grid fit Bangla at 200% ($brightness)',
+        (tester) async {
+      await pumpHost(
+        tester,
+        Column(children: [
+          const BillCard(
+              unit: 'ইউনিট ৪বি',
+              tenant: 'মোহাম্মদ আব্দুর রহমান চৌধুরী',
+              period: 'ডিসেম্বরের ভাড়া · শেষ তারিখ ৫ জানুয়ারি',
+              amount: 1250000000,
+              status: UiStatus.waiting),
+          UnitGrid(floors: const [
+            GridFloor('৪ তলা', [
+              ('4A', UiStatus.waiting),
+              ('4B', UiStatus.partial),
+              ('4C', UiStatus.vacant),
+            ])
+          ], onTapUnit: (_) {}),
+        ]),
+        lang: 'bn',
+        textScale: 2,
+        brightness: brightness,
+      );
+      expect(tester.takeException(), isNull);
+    });
+  }
+}
