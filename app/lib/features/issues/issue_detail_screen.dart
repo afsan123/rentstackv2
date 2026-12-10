@@ -55,8 +55,10 @@ class IssueDetailScreen extends ConsumerWidget {
           Note(formatDate(context, issue.reportedAt)),
           if (issue.photoPath != null)
             Container(
-              height: 160,
-              color: context.rs.surfaceSunken,
+              height: 180,
+              decoration: BoxDecoration(
+                  color: context.rs.surfaceSunken,
+                  borderRadius: BorderRadius.circular(RsRadius.lg)),
               child: Icon(Icons.image_outlined,
                   size: 48, color: context.rs.inkMuted),
             ),

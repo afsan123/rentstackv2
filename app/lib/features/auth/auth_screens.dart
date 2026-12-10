@@ -8,6 +8,7 @@ import '../../core/digits.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/phone_field.dart';
 import '../../design/widgets/rs_button.dart';
+import '../../design/widgets/rs_group.dart';
 
 class _AuthPage extends StatelessWidget {
   const _AuthPage({required this.children});
@@ -19,15 +20,52 @@ class _AuthPage extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.all(RsSpacing.s5),
             children: [
-              Text(context.l10n.appName,
-                  style: context.text.headlineSmall!
-                      .copyWith(color: context.rs.evergreen)),
+              const SizedBox(height: RsSpacing.s5),
+              const Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: _Mark()),
+              const SizedBox(height: RsSpacing.s3),
+              Text(context.l10n.appName, style: context.text.headlineSmall),
               const SizedBox(height: RsSpacing.s5),
               ...children,
             ],
           ),
         ),
       );
+}
+
+/// A tiny building, three floors, mostly paid: the app in one picture.
+class _Mark extends StatelessWidget {
+  const _Mark();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.rs;
+    Widget flat(Color color) => Container(
+          width: 14,
+          height: 11,
+          margin: const EdgeInsets.all(1.5),
+          decoration: BoxDecoration(
+              color: color, borderRadius: BorderRadius.circular(3)),
+        );
+    return ExcludeSemantics(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final floor in [
+            [c.evergreen, c.line],
+            [c.evergreen, c.evergreen],
+            [c.evergreen, c.evergreen],
+          ])
+            Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [for (final color in floor) flat(color)]),
+          Container(width: 34, height: 3, color: c.ink),
+        ],
+      ),
+    );
+  }
 }
 
 class WelcomeScreen extends ConsumerWidget {
@@ -135,14 +173,26 @@ class RoleScreen extends ConsumerWidget {
     return _AuthPage(children: [
       Text(l.whoAreYou, style: context.text.titleLarge),
       const SizedBox(height: RsSpacing.s4),
-      for (final (role, label) in [
-        (Role.owner, l.roleOwner),
-        (Role.staff, l.roleStaff),
-        (Role.tenant, l.roleTenant),
-      ]) ...[
-        RsButton(label: label, block: true, onPressed: () => open(role)),
-        const SizedBox(height: RsSpacing.s3),
-      ],
+      RsGroup(children: [
+        for (final (role, icon, label) in [
+          (Role.owner, Icons.apartment_rounded, l.roleOwner),
+          (Role.staff, Icons.badge_outlined, l.roleStaff),
+          (Role.tenant, Icons.person_outline, l.roleTenant),
+        ])
+          RsRow(
+            onTap: () => open(role),
+            child: Row(
+              children: [
+                Icon(icon, color: context.rs.evergreen),
+                const SizedBox(width: RsSpacing.s3),
+                Expanded(
+                    child: Text(label, style: context.text.titleMedium)),
+                const Icon(Icons.chevron_right),
+              ],
+            ),
+          ),
+      ]),
+      const SizedBox(height: RsSpacing.s3),
       RsButton(
           label: l.setupBuilding,
           variant: RsButtonVariant.text,

@@ -138,14 +138,18 @@ class _PinScreenState extends ConsumerState<PinScreen> {
     final l = context.l10n;
     Widget key(String d) => Expanded(
           child: Padding(
-            padding: const EdgeInsets.all(RsSpacing.s1),
-            child: OutlinedButton(
+            padding: const EdgeInsets.all(RsSpacing.s1 + 2),
+            child: TextButton(
               key: Key('pin-$d'),
-              style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(64, 56),
-                  foregroundColor: context.rs.ink),
+              style: TextButton.styleFrom(
+                minimumSize: const Size(64, 64),
+                foregroundColor: context.rs.ink,
+                backgroundColor: context.rs.surfaceSunken,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(RsRadius.lg)),
+              ),
               onPressed: () => _press(d),
-              child: Text(d, style: context.text.titleLarge),
+              child: Text(d, style: context.text.headlineSmall),
             ),
           ),
         );
@@ -161,8 +165,23 @@ class _PinScreenState extends ConsumerState<PinScreen> {
                     textAlign: TextAlign.center),
                 Text(l.pinHint, style: context.text.bodySmall),
                 const SizedBox(height: RsSpacing.s3),
-                Text('●' * _pin.length + '○' * (demoPin.length - _pin.length),
-                    style: context.text.headlineSmall),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    for (var i = 0; i < demoPin.length; i++)
+                      Container(
+                        width: RsSpacing.s4,
+                        height: RsSpacing.s4,
+                        margin: const EdgeInsets.all(RsSpacing.s2),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: i < _pin.length
+                              ? context.rs.evergreen
+                              : context.rs.line,
+                        ),
+                      ),
+                  ],
+                ),
                 if (_wrong)
                   Text(l.pinWrong,
                       style: context.text.labelLarge!

@@ -9,6 +9,7 @@ import '../../data/providers.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/amount_text.dart';
 import '../../design/widgets/rs_button.dart';
+import '../../design/widgets/rs_group.dart';
 import '../../design/widgets/sync_banner.dart';
 import '../billing/billing_text.dart';
 
@@ -76,16 +77,21 @@ class _RecordCashScreenState extends ConsumerState<RecordCashScreen> {
           if (selected == null) ...[
             SectionLabel(l.chooseBill),
             if (unpaid.isEmpty) Note(l.nothingToCollect),
-            for (final bill in unpaid)
-              billCardFor(context, data, bill, onTap: () {
-                _amount.text = formatTaka(bill.owed).text.substring(2);
-                setState(() => _billId = bill.id);
-              }),
+            if (unpaid.isNotEmpty)
+              RsGroup(children: [
+                for (final bill in unpaid)
+                  billCardFor(context, data, bill, showPeriod: false,
+                      onTap: () {
+                    _amount.text = formatTaka(bill.owed).text.substring(2);
+                    setState(() => _billId = bill.id);
+                  }),
+              ]),
           ] else ...[
-            billCardFor(context, data, selected),
+            RsGroup(children: [billCardFor(context, data, selected)]),
             TextField(
               key: const Key('cash'),
               controller: _amount,
+              style: context.text.headlineSmall,
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
               decoration: InputDecoration(
