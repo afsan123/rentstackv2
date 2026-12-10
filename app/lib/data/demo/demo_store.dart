@@ -199,10 +199,19 @@ class DemoStore
   @override
   Future<void> addAdjustment(String billId, String label, Poisha amount) async {
     final i = bills.indexWhere((b) => b.id == billId);
-    bills[i] = bills[i].copyWith(items: [
+    final bill = bills[i].copyWith(items: [
       ...bills[i].items,
       BillItem(BillItemKind.adjustment, amount, note: label),
     ]);
+    final excess = bill.paid - bill.total;
+    if (excess > 0) {
+      // A discount after payment: the tenant's extra is held, not lost.
+      final t = tenancies.firstWhere((t) => t.id == bill.tenancyId);
+      _setAdvance(t.id, t.advance + excess);
+      bills[i] = bill.copyWith(paid: bill.total);
+    } else {
+      bills[i] = bill;
+    }
     _notify();
   }
 

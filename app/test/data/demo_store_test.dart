@@ -141,6 +141,19 @@ void main() {
     expect(after.total, b.total + 50000);
   });
 
+  test('a discount on a paid bill is kept as an advance', () async {
+    final b = await december4B();
+    final claim = await store.submitClaim(b.id, bkash(2850000));
+    await store.confirmClaim(claim.id);
+    await store.addAdjustment(b.id, 'Repair you paid for', -50000);
+    final after = await bill(b.id);
+    expect(after.total, 2800000);
+    expect(after.paid, 2800000);
+    final tenancy = (await store.watchTenancies().first)
+        .firstWhere((t) => t.id == 't-4B');
+    expect(tenancy.advance, 50000);
+  });
+
   test('creating a building adds floors times units', () async {
     final id = await store.createBuilding('Test', 'Uttara', 4, 3, 1500000);
     final units = await store.watchUnits(buildingId: id).first;

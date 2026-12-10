@@ -36,13 +36,17 @@ class RsButton extends StatelessWidget {
       style: TextButton.styleFrom(
         foregroundColor: fg,
         backgroundColor: bg,
-        disabledForegroundColor: fg.withValues(alpha: 0.4),
-        disabledBackgroundColor: bg.withValues(alpha: bg.a * 0.4),
+        // Faded labels were unreadable, so disabled is muted, not transparent.
+        disabledForegroundColor: c.inkMuted,
+        disabledBackgroundColor:
+            variant == RsButtonVariant.text ? bg : c.surfaceSunken,
         minimumSize: const Size(RsSpacing.s7, RsSpacing.s7),
         padding: const EdgeInsets.symmetric(
             horizontal: RsSpacing.s4, vertical: RsSpacing.s2),
         side: BorderSide(
-            color: disabled ? border.withValues(alpha: border.a * 0.4) : border),
+            color: disabled && variant != RsButtonVariant.text
+                ? c.line
+                : border),
         shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(RsRadius.md)),
         textStyle: context.text.titleMedium,

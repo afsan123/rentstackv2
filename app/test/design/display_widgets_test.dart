@@ -46,6 +46,29 @@ void main() {
     expect(find.text('Add a phone number first'), findsOneWidget);
   });
 
+  for (final brightness in Brightness.values) {
+    testWidgets('a disabled primary button stays readable ($brightness)',
+        (tester) async {
+      await pumpHost(
+          tester,
+          const RsButton(
+              label: 'Send code', variant: RsButtonVariant.primary),
+          brightness: brightness);
+      final style =
+          tester.widget<TextButton>(find.byType(TextButton)).style!;
+      const disabled = {WidgetState.disabled};
+      final page = Theme.of(tester.element(find.byType(TextButton)))
+          .scaffoldBackgroundColor;
+      final bg = Color.alphaBlend(
+          style.backgroundColor!.resolve(disabled)!, page);
+      final fg =
+          Color.alphaBlend(style.foregroundColor!.resolve(disabled)!, bg);
+      final a = fg.computeLuminance(), b = bg.computeLuminance();
+      final ratio = (a > b ? a + 0.05 : b + 0.05) / (a > b ? b + 0.05 : a + 0.05);
+      expect(ratio, greaterThanOrEqualTo(3));
+    });
+  }
+
   testWidgets('unit tile is announced as code and status and is tappable',
       (tester) async {
     final handle = tester.ensureSemantics();
