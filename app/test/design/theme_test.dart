@@ -12,7 +12,9 @@ void main() {
   test('light and dark use token colours', () {
     expect(colors(Brightness.light).action, const Color(0xFF14573F));
     expect(colors(Brightness.dark).action, const Color(0xFF1E7F5C));
-    expect(colors(Brightness.dark).paper, const Color(0xFF0A0A0B));
+    expect(colors(Brightness.dark).paper, const Color(0xFF0B1220));
+    expect(colors(Brightness.dark).surfaceSunken, const Color(0xFF131B2C));
+    expect(colors(Brightness.dark).surface, const Color(0xFF1A2438));
     expect(colors(Brightness.light).paper, const Color(0xFFFFFFFF));
   });
 
@@ -34,12 +36,37 @@ void main() {
         'green text on paper': (c.evergreen, c.paper),
         'ink on surface': (c.ink, c.surface),
         'muted on surface': (c.inkMuted, c.surface),
+        'paid on paper': (c.paid, c.paper),
+        'due on paper': (c.due, c.paper),
+        'overdue on paper': (c.overdue, c.paper),
+        'info on paper': (c.info, c.paper),
+        'paid on sunken': (c.paid, c.surfaceSunken),
+        'due on sunken': (c.due, c.surfaceSunken),
+        'info on sunken': (c.info, c.surfaceSunken),
+        'green text on sunken': (c.evergreen, c.surfaceSunken),
       };
       for (final MapEntry(key: name, value: (fg, bg)) in pairs.entries) {
         final a = fg.computeLuminance(), b = bg.computeLuminance();
         final ratio =
             (a > b ? a + 0.05 : b + 0.05) / (a > b ? b + 0.05 : a + 0.05);
         expect(ratio, greaterThanOrEqualTo(4.5), reason: name);
+      }
+    });
+  }
+
+  for (final brightness in Brightness.values) {
+    test('outlines and info blocks stand out from the page ($brightness)', () {
+      final c = colors(brightness);
+      double ratio(Color x, Color y) {
+        final a = x.computeLuminance(), b = y.computeLuminance();
+        return (a > b ? a + 0.05 : b + 0.05) / (a > b ? b + 0.05 : a + 0.05);
+      }
+
+      expect(ratio(c.lineStrong, c.paper), greaterThanOrEqualTo(3));
+      expect(ratio(c.infoSoft, c.paper), greaterThanOrEqualTo(1.1));
+      // Light uses white for both; only dark separates them.
+      if (brightness == Brightness.dark) {
+        expect(ratio(c.surface, c.paper), greaterThanOrEqualTo(1.1));
       }
     });
   }

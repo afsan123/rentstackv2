@@ -27,13 +27,13 @@
   --shadow-sheet: 0 -4px 16px rgba(20, 33, 28, 0.12); /* Bottom sheets and the sticky action bar only. Cards use `line`, not shadow. */
 }
 [data-theme="dark"] {
-  --paper: #0a0a0b;
-  --surface: #1f1f22;
-  --surface-sunken: #161618;
-  --line: #27272a;
-  --line-strong: #71717a;
-  --ink: #f4f4f5;
-  --ink-muted: #a1a1aa;
+  --paper: #0b1220;
+  --surface: #1a2438;
+  --surface-sunken: #131b2c;
+  --line: #26324a;
+  --line-strong: #6c7a99;
+  --ink: #e8eef9;
+  --ink-muted: #9aa8c2;
   --evergreen: #5fd39a;
   --on-evergreen: #04140c;
   --evergreen-soft: #12291f;
@@ -48,7 +48,7 @@
   --overdue: #ff8a80;
   --overdue-soft: #2c1615;
   --info: #8ab8f0;
-  --info-soft: #101d2e;
+  --info-soft: #14294a;
   --focus-ring: #5fd39a;
   --scrim: rgba(0, 0, 0, 0.6);
   --shadow-sheet: 0 -4px 16px rgba(0, 0, 0, 0.5);

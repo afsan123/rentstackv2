@@ -85,13 +85,13 @@ class RsColors extends ThemeExtension<RsColors> {
   );
 
   static const dark = RsColors(
-    paper: Color(0xFF0A0A0B),
-    surface: Color(0xFF1F1F22),
-    surfaceSunken: Color(0xFF161618),
-    line: Color(0xFF27272A),
-    lineStrong: Color(0xFF71717A),
-    ink: Color(0xFFF4F4F5),
-    inkMuted: Color(0xFFA1A1AA),
+    paper: Color(0xFF0B1220),
+    surface: Color(0xFF1A2438),
+    surfaceSunken: Color(0xFF131B2C),
+    line: Color(0xFF26324A),
+    lineStrong: Color(0xFF6C7A99),
+    ink: Color(0xFFE8EEF9),
+    inkMuted: Color(0xFF9AA8C2),
     evergreen: Color(0xFF5FD39A),
     onEvergreen: Color(0xFF04140C),
     evergreenSoft: Color(0xFF12291F),
@@ -106,7 +106,7 @@ class RsColors extends ThemeExtension<RsColors> {
     overdue: Color(0xFFFF8A80),
     overdueSoft: Color(0xFF2C1615),
     info: Color(0xFF8AB8F0),
-    infoSoft: Color(0xFF101D2E),
+    infoSoft: Color(0xFF14294A),
     focusRing: Color(0xFF5FD39A),
     scrim: Color.fromRGBO(0, 0, 0, 0.6),
   );
