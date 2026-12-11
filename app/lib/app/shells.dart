@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../design/theme.dart';
+import '../design/widgets/back_guards.dart';
 import '../design/widgets/rs_nav_dock.dart';
 import 'settings.dart';
 
@@ -12,23 +13,23 @@ List<RsDestination> destinationsFor(BuildContext context, Role role) {
   const tab = RsDestination.new;
   return switch (role) {
     Role.owner => [
-        tab(Icons.home_outlined, Icons.home_rounded, l.tabHome),
-        tab(Icons.apartment_outlined, Icons.apartment_rounded, l.tabUnits),
-        tab(Icons.payments_outlined, Icons.payments_rounded, l.tabMoney),
-        tab(Icons.menu, Icons.menu, l.tabMore),
-      ],
+      tab(Icons.home_outlined, Icons.home_rounded, l.tabHome),
+      tab(Icons.apartment_outlined, Icons.apartment_rounded, l.tabUnits),
+      tab(Icons.payments_outlined, Icons.payments_rounded, l.tabMoney),
+      tab(Icons.menu, Icons.menu, l.tabMore),
+    ],
     Role.staff => [
-        tab(Icons.today_outlined, Icons.today_rounded, l.tabToday),
-        tab(Icons.build_outlined, Icons.build_rounded, l.tabIssues),
-        tab(Icons.edit_note, Icons.edit_note, l.tabRecord),
-        tab(Icons.menu, Icons.menu, l.tabMore),
-      ],
+      tab(Icons.today_outlined, Icons.today_rounded, l.tabToday),
+      tab(Icons.build_outlined, Icons.build_rounded, l.tabIssues),
+      tab(Icons.edit_note, Icons.edit_note, l.tabRecord),
+      tab(Icons.menu, Icons.menu, l.tabMore),
+    ],
     Role.tenant => [
-        tab(Icons.home_outlined, Icons.home_rounded, l.tabHome),
-        tab(Icons.receipt_long_outlined, Icons.receipt_long_rounded, l.tabBills),
-        tab(Icons.build_outlined, Icons.build_rounded, l.tabIssues),
-        tab(Icons.menu, Icons.menu, l.tabMore),
-      ],
+      tab(Icons.home_outlined, Icons.home_rounded, l.tabHome),
+      tab(Icons.receipt_long_outlined, Icons.receipt_long_rounded, l.tabBills),
+      tab(Icons.build_outlined, Icons.build_rounded, l.tabIssues),
+      tab(Icons.menu, Icons.menu, l.tabMore),
+    ],
   };
 }
 
@@ -39,15 +40,29 @@ class RoleShell extends StatelessWidget {
   final StatefulNavigationShell shell;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        // Content scrolls behind the floating dock.
-        extendBody: true,
-        body: shell,
-        bottomNavigationBar: RsNavDock(
-          destinations: destinationsFor(context, role),
-          selectedIndex: shell.currentIndex,
-          onSelected: (i) =>
-              shell.goBranch(i, initialLocation: i == shell.currentIndex),
+  Widget build(BuildContext context) {
+    final onFirstTab = shell.currentIndex == 0;
+    // Back from any other tab goes to the first one; from the first tab it
+    // takes two backs to leave the app.
+    return ExitOnDoubleBack(
+      enabled: onFirstTab,
+      child: PopScope(
+        canPop: onFirstTab,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop && !onFirstTab) shell.goBranch(0);
+        },
+        child: Scaffold(
+          // Content scrolls behind the floating dock.
+          extendBody: true,
+          body: shell,
+          bottomNavigationBar: RsNavDock(
+            destinations: destinationsFor(context, role),
+            selectedIndex: shell.currentIndex,
+            onSelected: (i) =>
+                shell.goBranch(i, initialLocation: i == shell.currentIndex),
+          ),
         ),
-      );
+      ),
+    );
+  }
 }

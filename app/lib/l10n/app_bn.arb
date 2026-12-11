@@ -219,5 +219,10 @@
   "tileLeaving": "ছাড়ছেন",
   "tileRepair": "মেরামত",
   "flatsLate": "{count}টি ফ্ল্যাটের ভাড়া বকেয়া",
-  "lastReceipt": "শেষ রসিদ"
+  "lastReceipt": "শেষ রসিদ",
+  "exitHint": "বের হতে আবার ব্যাক চাপুন",
+  "discardTitle": "পরিবর্তন বাতিল করবেন?",
+  "discardBody": "আপনি যা লিখেছেন তা মুছে যাবে।",
+  "keepEditing": "লেখা চালিয়ে যান",
+  "discard": "বাতিল করুন"
 }

@@ -735,4 +735,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lastReceipt => 'Last receipt';
+
+  @override
+  String get exitHint => 'Press back again to exit';
+
+  @override
+  String get discardTitle => 'Discard changes?';
+
+  @override
+  String get discardBody => 'What you typed will be lost.';
+
+  @override
+  String get keepEditing => 'Keep editing';
+
+  @override
+  String get discard => 'Discard';
 }

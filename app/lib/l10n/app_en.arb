@@ -433,5 +433,10 @@
   "tileLeaving": "Leaving",
   "tileRepair": "Repairs",
   "flatsLate": "{count} overdue",
-  "lastReceipt": "Last receipt"
+  "lastReceipt": "Last receipt",
+  "exitHint": "Press back again to exit",
+  "discardTitle": "Discard changes?",
+  "discardBody": "What you typed will be lost.",
+  "keepEditing": "Keep editing",
+  "discard": "Discard"
 }

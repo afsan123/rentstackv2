@@ -1417,6 +1417,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Last receipt'**
   String get lastReceipt;
+
+  /// No description provided for @exitHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Press back again to exit'**
+  String get exitHint;
+
+  /// No description provided for @discardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes?'**
+  String get discardTitle;
+
+  /// No description provided for @discardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What you typed will be lost.'**
+  String get discardBody;
+
+  /// No description provided for @keepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get keepEditing;
+
+  /// No description provided for @discard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discard;
 }
 
 class _AppLocalizationsDelegate

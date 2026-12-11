@@ -60,7 +60,7 @@ class MoreScreen extends ConsumerWidget {
         RsButton(
             label: l.switchRole,
             block: true,
-            onPressed: () => context.go('/role')),
+            onPressed: () => context.push('/role')),
         RsButton(
           label: l.resetDemo,
           variant: RsButtonVariant.text,

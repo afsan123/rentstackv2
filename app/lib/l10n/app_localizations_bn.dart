@@ -731,4 +731,19 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get lastReceipt => 'শেষ রসিদ';
+
+  @override
+  String get exitHint => 'বের হতে আবার ব্যাক চাপুন';
+
+  @override
+  String get discardTitle => 'পরিবর্তন বাতিল করবেন?';
+
+  @override
+  String get discardBody => 'আপনি যা লিখেছেন তা মুছে যাবে।';
+
+  @override
+  String get keepEditing => 'লেখা চালিয়ে যান';
+
+  @override
+  String get discard => 'বাতিল করুন';
 }
