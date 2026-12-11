@@ -145,8 +145,7 @@ class _PinScreenState extends ConsumerState<PinScreen> {
                 minimumSize: const Size(64, 64),
                 foregroundColor: context.rs.ink,
                 backgroundColor: context.rs.surfaceSunken,
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(RsRadius.lg)),
+                shape: const CircleBorder(),
               ),
               onPressed: () => _press(d),
               child: Text(d, style: context.text.headlineSmall),

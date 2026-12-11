@@ -7,12 +7,14 @@
 /* Flat blocks instead of bordered cards. */
 .page .rs-card { background: var(--surface-sunken); border: 0; border-radius: var(--radius-lg); }
 .page .rs-amount-hero { font-size: 40px; line-height: 54px; }
-.page .rs-btn { background: transparent; }
-.page .rs-btn-primary { background: var(--action); min-height: 52px; }
+/* Pill buttons, matching RsButton in the app. */
+body .rs-btn { border: 0; border-radius: var(--radius-button); background: var(--line); text-decoration: none; transition: transform .1s ease-out; }
+body .rs-btn-primary { background: var(--action); min-height: 56px; }
+body .rs-btn-text { background: transparent; min-height: 48px; padding: 0 var(--space-4); }
 .page .rs-seg-on { background: var(--evergreen-soft); }
 .accounts { background: var(--surface-sunken); border-radius: var(--radius-lg); padding: 0 var(--space-4); }
 .account + .account { border-top: 1px solid var(--line); }
-.page .account .rs-btn { background: var(--evergreen-soft); border-color: transparent; color: var(--evergreen); }
+.page .account .rs-btn { background: var(--evergreen-soft); color: var(--evergreen); }
 .chip-start { align-self: flex-start; }
 .line { display: flex; justify-content: space-between; gap: var(--space-3); }
 .line-total { border-top: 1px solid var(--line); padding-top: var(--space-2); font-weight: 600; }
@@ -20,4 +22,5 @@
 .account span { display: block; overflow-wrap: anywhere; }
 .sheet-wrap .rs-sheet, .sheet-wrap form { max-width: none; }
 form.rs-sheet { padding-inline: 0; box-shadow: none; }
-.page .rs-btn:active { filter: brightness(0.95); }
+body .rs-btn:active { transform: scale(0.97); }
+@media (prefers-reduced-motion: reduce) { body .rs-btn:active { transform: none; filter: brightness(0.95); } }

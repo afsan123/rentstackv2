@@ -80,7 +80,7 @@ ThemeData rsTheme({required Brightness brightness, required Locale locale}) {
         selectedForegroundColor: c.evergreen,
         side: BorderSide(color: c.lineStrong),
         shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(RsRadius.md)),
+            borderRadius: BorderRadius.circular(RsRadius.button)),
       ),
     ),
     // One quiet transition everywhere.

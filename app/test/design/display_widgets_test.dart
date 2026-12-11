@@ -69,6 +69,60 @@ void main() {
     });
   }
 
+  for (final variant in RsButtonVariant.values) {
+    testWidgets('a $variant button is a pill with no outline', (tester) async {
+      await pumpHost(
+          tester, RsButton(label: 'Go', variant: variant, onPressed: () {}));
+      final style = tester.widget<TextButton>(find.byType(TextButton)).style!;
+      final shape = style.shape!.resolve({})! as RoundedRectangleBorder;
+      expect(shape.borderRadius, BorderRadius.circular(28));
+      expect(style.side?.resolve({}) ?? BorderSide.none, BorderSide.none);
+      expect(tester.getSize(find.byType(TextButton)).height,
+          variant == RsButtonVariant.primary ? 56 : 48);
+    });
+  }
+
+  double scale(WidgetTester tester) => tester
+      .widget<AnimatedScale>(find.descendant(
+          of: find.byType(RsButton), matching: find.byType(AnimatedScale)))
+      .scale;
+
+  testWidgets('a button shrinks while pressed and springs back',
+      (tester) async {
+    var taps = 0;
+    await pumpHost(tester, RsButton(label: 'Go', onPressed: () => taps++));
+    final press = await tester.press(find.text('Go'));
+    await tester.pumpAndSettle();
+    expect(scale(tester), 0.97);
+    await press.up();
+    await tester.pumpAndSettle();
+    expect(scale(tester), 1);
+    expect(taps, 1);
+  });
+
+  testWidgets('a disabled button does not move when pressed', (tester) async {
+    await pumpHost(tester, const RsButton(label: 'Go'));
+    final press = await tester.press(find.text('Go'));
+    await tester.pumpAndSettle();
+    expect(scale(tester), 1);
+    await press.up();
+  });
+
+  testWidgets('no press motion when animations are turned off', (tester) async {
+    await pumpHost(
+        tester,
+        Builder(
+            builder: (context) => MediaQuery(
+                  data: MediaQuery.of(context)
+                      .copyWith(disableAnimations: true),
+                  child: RsButton(label: 'Go', onPressed: () {}),
+                )));
+    final press = await tester.press(find.text('Go'));
+    await tester.pumpAndSettle();
+    expect(scale(tester), 1);
+    await press.up();
+  });
+
   testWidgets('unit tile is announced as code and status and is tappable',
       (tester) async {
     final handle = tester.ensureSemantics();

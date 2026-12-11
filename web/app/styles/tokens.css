@@ -58,7 +58,8 @@
   --space-6: 32px; /* Gap between page sections. */
   --space-7: 48px; /* Minimum touch target height; empty-state padding. */
   --radius-sm: 8px; /* Chips, unit tiles, small inputs. */
-  --radius-md: 14px; /* Buttons, inputs, list cards. */
+  --radius-md: 14px; /* Inputs, list cards. */
+  --radius-button: 28px; /* Pill buttons; still tidy when a label wraps. */
   --radius-lg: 20px; /* Bottom sheets (top corners) and hero cards. */
   --radius-pill: 999px; /* Status chips and the bottom-nav selected pill. */
   --font-sans: "Noto Sans Bengali", "Inter", system-ui, sans-serif;

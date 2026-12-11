@@ -146,7 +146,8 @@ abstract final class RsSpacing {
 
 abstract final class RsRadius {
   static const double sm = 8; // flats, small blocks
-  static const double md = 14; // buttons, inputs
+  static const double md = 14; // inputs
+  static const double button = 28; // a pill, still tidy when a label wraps
   static const double lg = 20; // list groups, sheets
   static const double pill = 999;
 }
