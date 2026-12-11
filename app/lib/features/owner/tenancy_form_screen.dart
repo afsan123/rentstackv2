@@ -105,6 +105,7 @@ class _FormState extends ConsumerState<_Form> {
       title: l.tenantTitle(widget.unit.code),
       action: RsButton(
           label: l.saveTenant,
+          icon: Icons.check_rounded,
           variant: RsButtonVariant.primary,
           block: true,
           onPressed: _save),

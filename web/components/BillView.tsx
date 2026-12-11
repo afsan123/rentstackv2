@@ -81,6 +81,7 @@ function Bill({ bill, lang, t, waiting, onPaid }: { bill: DemoBill; lang: Lang; 
             ))}
           </div>
           <button type="button" className="rs-btn rs-btn-primary rs-btn-block" onClick={onPaid}>
+            <Icon name="check" />
             {t.iHavePaid}
           </button>
         </>
@@ -144,7 +145,10 @@ function ClaimForm({ bill, t, onBack, onSent }: { bill: DemoBill; t: T; onBack: 
         ? field('paidTo', t.paidTo, paidTo, setPaidTo, t.errPaidTo)
         : field('trx', t.trx, trx, setTrx, t.errTrx)}
       {field('amount', t.amount, amount, setAmount, t.errAmount, true)}
-      <button type="submit" className="rs-btn rs-btn-primary rs-btn-block">{t.submit}</button>
+      <button type="submit" className="rs-btn rs-btn-primary rs-btn-block">
+        <Icon name="check" />
+        {t.submit}
+      </button>
       <button type="button" className="rs-btn rs-btn-text" onClick={onBack}>{t.back}</button>
     </form>
   );

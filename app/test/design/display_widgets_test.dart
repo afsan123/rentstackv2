@@ -77,10 +77,45 @@ void main() {
       final shape = style.shape!.resolve({})! as RoundedRectangleBorder;
       expect(shape.borderRadius, BorderRadius.circular(28));
       expect(style.side?.resolve({}) ?? BorderSide.none, BorderSide.none);
+      final primary = variant == RsButtonVariant.primary;
+      final visible = tester.getSize(find.descendant(
+          of: find.byType(TextButton), matching: find.byType(Material)));
+      expect(visible.height, primary ? 50 : 40);
+      // A short button is still as easy to tap.
       expect(tester.getSize(find.byType(TextButton)).height,
-          variant == RsButtonVariant.primary ? 56 : 48);
+          greaterThanOrEqualTo(48));
+      expect(style.elevation!.resolve({}), primary ? greaterThan(0) : 0);
+      expect(style.textStyle!.resolve({})!.fontSize, primary ? 15 : 14);
     });
   }
+
+  testWidgets('a disabled main button is flat', (tester) async {
+    await pumpHost(tester,
+        const RsButton(label: 'Go', variant: RsButtonVariant.primary));
+    final style = tester.widget<TextButton>(find.byType(TextButton)).style!;
+    expect(style.elevation!.resolve({WidgetState.disabled}), 0);
+  });
+
+  testWidgets('an icon sits before the label', (tester) async {
+    await pumpHost(tester,
+        RsButton(label: 'Send bills', icon: Icons.send, onPressed: () {}));
+    expect(tester.getCenter(find.byIcon(Icons.send)).dx,
+        lessThan(tester.getTopLeft(find.text('Send bills')).dx));
+  });
+
+  testWidgets('a long Bangla label with an icon fits at 200%', (tester) async {
+    await pumpHost(
+        tester,
+        RsButton(
+            label: 'ডিসেম্বর ২০২৬ মাসের বিল সব ভাড়াটিয়াকে পাঠান',
+            icon: Icons.send,
+            variant: RsButtonVariant.primary,
+            block: true,
+            onPressed: () {}),
+        lang: 'bn',
+        textScale: 2);
+    expect(tester.takeException(), isNull);
+  });
 
   double scale(WidgetTester tester) => tester
       .widget<AnimatedScale>(find.descendant(

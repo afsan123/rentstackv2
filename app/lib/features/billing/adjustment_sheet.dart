@@ -80,6 +80,7 @@ class _AdjustmentSheetState extends ConsumerState<AdjustmentSheet> {
           ),
           RsButton(
               label: l.saveAdjustment,
+              icon: Icons.check_rounded,
               variant: RsButtonVariant.primary,
               block: true,
               onPressed: _save),

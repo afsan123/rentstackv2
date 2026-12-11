@@ -61,6 +61,7 @@ class BillDetailScreen extends ConsumerWidget {
         action: canClaim
             ? RsButton(
                 label: l.iHavePaid,
+                icon: Icons.check_rounded,
                 variant: RsButtonVariant.primary,
                 block: true,
                 onPressed: () => showClaimSheet(context, bill),

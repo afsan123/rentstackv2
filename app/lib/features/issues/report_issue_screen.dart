@@ -60,6 +60,7 @@ class _ReportIssueScreenState extends ConsumerState<ReportIssueScreen> {
         title: l.reportIssue,
         action: RsButton(
           label: l.sendReport,
+          icon: Icons.send_rounded,
           variant: RsButtonVariant.primary,
           block: true,
           onPressed:

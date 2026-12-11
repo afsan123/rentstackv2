@@ -99,6 +99,7 @@ class _BillingRunScreenState extends ConsumerState<BillingRunScreen> {
               context_: month,
               action: RsButton(
                   label: l.sendBills,
+                  icon: Icons.send_rounded,
                   variant: RsButtonVariant.primary,
                   block: true,
                   onPressed: _sending ? null : _send),

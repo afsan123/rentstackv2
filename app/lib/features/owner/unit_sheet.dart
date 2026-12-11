@@ -49,6 +49,9 @@ Future<void> showUnitSheet(BuildContext context, AppData data, Unit unit) {
             const SizedBox(height: RsSpacing.s4),
             RsButton(
               label: tenancy == null ? l.addTenant : l.editTenant,
+              icon: tenancy == null
+                  ? Icons.person_add_alt_1_outlined
+                  : Icons.edit_outlined,
               variant: RsButtonVariant.primary,
               block: true,
               onPressed: () => open('/tenancy/${unit.id}'),

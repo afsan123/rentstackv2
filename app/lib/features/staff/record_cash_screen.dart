@@ -69,6 +69,7 @@ class _RecordCashScreenState extends ConsumerState<RecordCashScreen> {
             ? null
             : RsButton(
                 label: l.recordCash,
+                icon: Icons.payments_outlined,
                 variant: RsButtonVariant.primary,
                 block: true,
                 onPressed: _saving ? null : _record,
