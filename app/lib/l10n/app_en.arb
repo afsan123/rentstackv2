@@ -192,11 +192,38 @@
       }
     }
   },
-  "sendMonthBills": "Send {month} bills",
-  "@sendMonthBills": {
+  "monthBillsTitle": "{month} bills",
+  "@monthBillsTitle": {
     "placeholders": {
       "month": {
         "type": "String"
+      }
+    }
+  },
+  "billsNotSent": "Not sent yet · {count} ready",
+  "@billsNotSent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "billsSent": "Sent to {count} tenants",
+  "@billsSent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "billsSentNoPhone": "Sent to {sent} · {missing} without a phone number",
+  "@billsSentNoPhone": {
+    "placeholders": {
+      "sent": {
+        "type": "int"
+      },
+      "missing": {
+        "type": "int"
       }
     }
   },

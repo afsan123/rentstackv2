@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rentstack/data/providers.dart';
 import 'package:rentstack/design/widgets/bill_card.dart';
 import 'package:rentstack/design/widgets/confirm_row.dart';
+import 'package:rentstack/design/widgets/rs_button.dart';
 import 'package:rentstack/domain/status.dart';
 
 import '../helpers.dart';
@@ -26,6 +27,41 @@ void main() {
     final cards = tester.widgetList<BillCard>(find.byType(BillCard)).toList();
     expect(cards, isNotEmpty);
     expect(cards.first.status, UiStatus.overdue);
+  });
+
+  testWidgets('a month row says the bills are not sent, with no fixed bar',
+      (tester) async {
+    await home(tester);
+    expect(find.text('December 2026 bills'), findsOneWidget);
+    expect(find.text('Not sent yet · 10 ready'), findsOneWidget);
+    expect(find.text('Send December 2026 bills'), findsNothing);
+    // With no bar, the first payment to confirm is the one main button.
+    final first = tester.widget<RsButton>(
+        find.widgetWithText(RsButton, 'Confirm payment').first);
+    expect(first.variant, RsButtonVariant.primary);
+  });
+
+  testWidgets('tapping the month row opens the billing run', (tester) async {
+    await home(tester);
+    await tapOn(tester, find.text('December 2026 bills'));
+    expect(find.text('Send bills'), findsOneWidget);
+  });
+
+  testWidgets('after sending, the row reports who got it and who has no phone',
+      (tester) async {
+    final c = await home(tester);
+    await c.read(billingRepoProvider).send(DateTime(2026, 12));
+    await tester.pumpAndSettle();
+    expect(find.text('Sent to 9 · 1 without a phone number'), findsOneWidget);
+    expect(find.text('Not sent yet · 10 ready'), findsNothing);
+  });
+
+  testWidgets('the Money tab shows the same row, with no fixed bar',
+      (tester) async {
+    await pumpApp(tester, location: '/owner/money');
+    expect(find.text('December 2026 bills'), findsOneWidget);
+    expect(find.text('Not sent yet · 10 ready'), findsOneWidget);
+    expect(find.text('Send December 2026 bills'), findsNothing);
   });
 
   testWidgets('undo within 10 seconds leaves no receipt', (tester) async {

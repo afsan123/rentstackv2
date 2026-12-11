@@ -6,12 +6,12 @@ import '../../app/page.dart';
 import '../../design/format.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/amount_text.dart';
-import '../../design/widgets/rs_button.dart';
 import '../../design/widgets/rs_group.dart';
 import '../../domain/models.dart';
 import '../../domain/status.dart';
 import '../billing/billing_text.dart';
 import '../billing/claim_review.dart';
+import '../billing/month_bills_row.dart';
 import 'building_view.dart';
 
 /// "Who hasn't paid this month, and what needs my confirmation?"
@@ -36,21 +36,12 @@ class OwnerHomeScreen extends StatelessWidget {
             .map((b) => data.unitOfBill(b).id)
             .toSet()
             .length;
-        final canSend = data.tenancies.isNotEmpty && !data.thisMonthBilled;
 
         return RsPage(
           title: data.buildings.length == 1
               ? data.buildings.first.name
               : l.allBuildings,
           context_: l.updatedNow(month),
-          action: canSend
-              ? RsButton(
-                  label: l.sendMonthBills(formatMonth(context, data.thisMonth)),
-                  variant: RsButtonVariant.primary,
-                  block: true,
-                  onPressed: () => context.push('/billing-run'),
-                )
-              : null,
           children: [
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -72,6 +63,7 @@ class OwnerHomeScreen extends StatelessWidget {
                 ),
               ],
             ),
+            MonthBillsRow(data: data),
             // The building fills in as rent arrives.
             for (final building in data.buildings) ...[
               if (data.buildings.length > 1) SectionLabel(building.name),
@@ -85,8 +77,7 @@ class OwnerHomeScreen extends StatelessWidget {
                     key: ValueKey(claim.id),
                     data: data,
                     claim: claim,
-                    // The sticky action, when shown, is the one primary.
-                    primary: !canSend && i == 0,
+                    primary: i == 0,
                   ),
               ]),
             ],

@@ -350,8 +350,23 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String sendMonthBills(String month) {
-    return '$month মাসের বিল পাঠান';
+  String monthBillsTitle(String month) {
+    return '$month মাসের বিল';
+  }
+
+  @override
+  String billsNotSent(int count) {
+    return 'এখনও পাঠানো হয়নি · $countটি তৈরি';
+  }
+
+  @override
+  String billsSent(int count) {
+    return '$count জন ভাড়াটিয়াকে পাঠানো হয়েছে';
+  }
+
+  @override
+  String billsSentNoPhone(int sent, int missing) {
+    return '$sent জনকে পাঠানো হয়েছে · $missing জনের মোবাইল নম্বর নেই';
   }
 
   @override

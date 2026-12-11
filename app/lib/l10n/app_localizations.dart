@@ -728,11 +728,29 @@ abstract class AppLocalizations {
   /// **'Everyone has paid for {month}.'**
   String everyonePaid(String month);
 
-  /// No description provided for @sendMonthBills.
+  /// No description provided for @monthBillsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Send {month} bills'**
-  String sendMonthBills(String month);
+  /// **'{month} bills'**
+  String monthBillsTitle(String month);
+
+  /// No description provided for @billsNotSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent yet · {count} ready'**
+  String billsNotSent(int count);
+
+  /// No description provided for @billsSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to {count} tenants'**
+  String billsSent(int count);
+
+  /// No description provided for @billsSentNoPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to {sent} · {missing} without a phone number'**
+  String billsSentNoPhone(int sent, int missing);
 
   /// No description provided for @unitCode.
   ///

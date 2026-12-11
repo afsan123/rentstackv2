@@ -5,9 +5,9 @@ import '../../app/app_data.dart';
 import '../../app/page.dart';
 import '../../design/format.dart';
 import '../../design/theme.dart';
-import '../../design/widgets/rs_button.dart';
 import '../../design/widgets/rs_group.dart';
 import '../billing/billing_text.dart';
+import '../billing/month_bills_row.dart';
 
 class MoneyScreen extends StatelessWidget {
   const MoneyScreen({super.key});
@@ -18,18 +18,10 @@ class MoneyScreen extends StatelessWidget {
         final periods = data.bills.map((b) => b.period).toSet().toList()
           ..sort((a, b) => b.compareTo(a));
         final unpaid = data.unpaid();
-        final canSend = data.tenancies.isNotEmpty && !data.thisMonthBilled;
         return RsPage(
           title: l.tabMoney,
-          action: canSend
-              ? RsButton(
-                  label: l.sendMonthBills(formatMonth(context, data.thisMonth)),
-                  variant: RsButtonVariant.primary,
-                  block: true,
-                  onPressed: () => context.push('/billing-run'),
-                )
-              : null,
           children: [
+            MonthBillsRow(data: data),
             RsGroup(children: [
               RsRow(
                 onTap: () => context.push('/report'),

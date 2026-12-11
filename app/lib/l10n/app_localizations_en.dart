@@ -353,8 +353,23 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String sendMonthBills(String month) {
-    return 'Send $month bills';
+  String monthBillsTitle(String month) {
+    return '$month bills';
+  }
+
+  @override
+  String billsNotSent(int count) {
+    return 'Not sent yet · $count ready';
+  }
+
+  @override
+  String billsSent(int count) {
+    return 'Sent to $count tenants';
+  }
+
+  @override
+  String billsSentNoPhone(int sent, int missing) {
+    return 'Sent to $sent · $missing without a phone number';
   }
 
   @override
