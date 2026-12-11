@@ -10,12 +10,12 @@ void main() {
       rsTheme(brightness: b, locale: const Locale('en')).extension<RsColors>()!;
 
   test('light and dark use token colours', () {
-    expect(colors(Brightness.light).action, const Color(0xFF14573F));
-    expect(colors(Brightness.dark).action, const Color(0xFF1E7F5C));
-    expect(colors(Brightness.dark).paper, const Color(0xFF0B1220));
-    expect(colors(Brightness.dark).surfaceSunken, const Color(0xFF131B2C));
-    expect(colors(Brightness.dark).surface, const Color(0xFF1A2438));
-    expect(colors(Brightness.light).paper, const Color(0xFFFFFFFF));
+    expect(colors(Brightness.light).action, const Color(0xFF2E5E3E));
+    expect(colors(Brightness.dark).action, const Color(0xFF3F7D55));
+    expect(colors(Brightness.dark).paper, const Color(0xFF141412));
+    expect(colors(Brightness.dark).surfaceSunken, const Color(0xFF1B1B18));
+    expect(colors(Brightness.dark).surface, const Color(0xFF242420));
+    expect(colors(Brightness.light).paper, const Color(0xFFFAFAF7));
   });
 
   for (final brightness in Brightness.values) {

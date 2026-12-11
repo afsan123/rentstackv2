@@ -1,55 +1,55 @@
 /* Mirrors app/lib/design/tokens.dart */
 :root, [data-theme="light"] {
-  --paper: #ffffff; /* App and page background. Holds `ink` (15:1 light, 16:1 dark) and `ink-muted`. */
+  --paper: #fafaf7; /* App and page background. Holds `ink` (15:1 light, 16:1 dark) and `ink-muted`. */
   --surface: #ffffff; /* Cards, sheets, list rows, inputs. Holds `ink`, `ink-muted` and every status text colour. */
-  --surface-sunken: #f3f5f4; /* Grouped backgrounds behind cards, skeleton loaders, read-only fields. Holds `ink` and `ink-muted` (4.7:1 light). */
-  --line: #e4e9e6; /* Decorative dividers between rows and sections only. Never the only edge of a control. */
-  --line-strong: #7a847e; /* Input and checkbox borders, control outlines: 3:1 or more on `paper`, `surface` and `surface-sunken` in both themes. */
-  --ink: #111915; /* Primary text, amounts and icons on `paper`, `surface`, `surface-sunken` and every `*-soft` fill. */
-  --ink-muted: #56635d; /* Labels, helper text, timestamps on `paper`, `surface` and `surface-sunken`. Never for amounts or statuses. */
-  --evergreen: #14573f; /* Brand structure: top app bar, selected bottom-nav item, links, selected chips. As text it reads on `surface`, `paper` and `evergreen-soft`. */
+  --surface-sunken: #f1f1ec; /* Grouped backgrounds behind cards, skeleton loaders, read-only fields. Holds `ink` and `ink-muted` (4.7:1 light). */
+  --line: #e3e2db; /* Decorative dividers between rows and sections only. Never the only edge of a control. */
+  --line-strong: #85837a; /* Input and checkbox borders, control outlines: 3:1 or more on `paper`, `surface` and `surface-sunken` in both themes. */
+  --ink: #1c1c19; /* Primary text, amounts and icons on `paper`, `surface`, `surface-sunken` and every `*-soft` fill. */
+  --ink-muted: #5c5a53; /* Labels, helper text, timestamps on `paper`, `surface` and `surface-sunken`. Never for amounts or statuses. */
+  --evergreen: #2e5e3e; /* Brand structure: top app bar, selected bottom-nav item, links, selected chips. As text it reads on `surface`, `paper` and `evergreen-soft`. */
   --on-evergreen: #ffffff; /* Text and icons on an `evergreen` fill (9.6:1 light, 10:1 dark). */
-  --evergreen-soft: #e3f0e9; /* Selected row, selected nav pill, the owner's unit tile when nothing is due. Holds `ink` and `evergreen`. */
-  --action: #14573f; /* The one primary action per screen: Send bills, Confirm payment, Submit claim. Never decorative. */
+  --evergreen-soft: #e6ebe2; /* Selected row, selected nav pill, the owner's unit tile when nothing is due. Holds `ink` and `evergreen`. */
+  --action: #2e5e3e; /* The one primary action per screen: Send bills, Confirm payment, Submit claim. Never decorative. */
   --on-action: #ffffff; /* Label on an `action` fill (5.7:1 light, 7.7:1 dark). */
-  --action-ledge: #0b3a29; /* Darker edge under a main button. */
-  --tonal-ledge: #c3dacd; /* Edge under a soft button. */
-  --paid: #1f6b3f; /* Paid, Confirmed, Done. Text and icon on `paid-soft` or `surface`. Always beside a word or check icon. */
-  --paid-soft: #e5f2e8; /* Fill for paid chips and paid unit tiles. */
-  --due: #8a5a00; /* Due, Partly paid, Waiting for owner, Notice given. Text and icon on `due-soft` or `surface`. */
-  --due-soft: #fbf1dc; /* Fill for due and waiting chips and tiles. */
-  --overdue: #9b1c17; /* Overdue, Not matched, Urgent, destructive actions. Text and icon on `overdue-soft` or `surface`. Paired with a word or alert icon, never colour alone. */
-  --overdue-soft: #fbe9e7; /* Fill for overdue chips, error banners and overdue tiles. */
-  --info: #2f5d8a; /* Notices, sync status, neutral system messages. Text on `info-soft` or `surface`. */
-  --info-soft: #e7f0f8; /* Fill for notice banners and the sync banner. */
-  --focus-ring: #14573f; /* 2px solid keyboard and switch-access focus ring, offset 2px. 8.8:1 or more on every surface in both themes. */
-  --scrim: rgba(11, 18, 15, 0.48); /* Backdrop behind bottom sheets and dialogs. */
-  --shadow-sheet: 0 -4px 16px rgba(20, 33, 28, 0.12); /* Bottom sheets and the sticky action bar only. Cards use `line`, not shadow. */
+  --action-ledge: #1b3d29; /* Darker edge under a main button. */
+  --tonal-ledge: #c9d2c2; /* Edge under a soft button. */
+  --paid: #2f6b3c; /* Paid, Confirmed, Done. Text and icon on `paid-soft` or `surface`. Always beside a word or check icon. */
+  --paid-soft: #e4ecdf; /* Fill for paid chips and paid unit tiles. */
+  --due: #7d5710; /* Due, Partly paid, Waiting for owner, Notice given. Text and icon on `due-soft` or `surface`. */
+  --due-soft: #f3ead3; /* Fill for due and waiting chips and tiles. */
+  --overdue: #a63a2b; /* Overdue, Not matched, Urgent, destructive actions. Text and icon on `overdue-soft` or `surface`. Paired with a word or alert icon, never colour alone. */
+  --overdue-soft: #f4e1db; /* Fill for overdue chips, error banners and overdue tiles. */
+  --info: #3f5f7f; /* Notices, sync status, neutral system messages. Text on `info-soft` or `surface`. */
+  --info-soft: #e3eaf0; /* Fill for notice banners and the sync banner. */
+  --focus-ring: #2e5e3e; /* 2px solid keyboard and switch-access focus ring, offset 2px. 8.8:1 or more on every surface in both themes. */
+  --scrim: rgba(20, 20, 17, 0.48); /* Backdrop behind bottom sheets and dialogs. */
+  --shadow-sheet: 0 -4px 16px rgba(28, 28, 25, 0.12); /* Bottom sheets and the sticky action bar only. Cards use `line`, not shadow. */
 }
 [data-theme="dark"] {
-  --paper: #0b1220;
-  --surface: #1a2438;
-  --surface-sunken: #131b2c;
-  --line: #26324a;
-  --line-strong: #6c7a99;
-  --ink: #e8eef9;
-  --ink-muted: #9aa8c2;
-  --evergreen: #5fd39a;
-  --on-evergreen: #04140c;
-  --evergreen-soft: #12291f;
-  --action: #1e7f5c;
+  --paper: #141412;
+  --surface: #242420;
+  --surface-sunken: #1b1b18;
+  --line: #33322d;
+  --line-strong: #7c7a70;
+  --ink: #edece6;
+  --ink-muted: #a8a69b;
+  --evergreen: #8fc49f;
+  --on-evergreen: #0f1a13;
+  --evergreen-soft: #1e2a22;
+  --action: #3f7d55;
   --on-action: #ffffff;
-  --action-ledge: #125239;
-  --tonal-ledge: #1d4636;
-  --paid: #5fd39a;
-  --paid-soft: #10261c;
-  --due: #e8b75a;
-  --due-soft: #282010;
-  --overdue: #ff8a80;
-  --overdue-soft: #2c1615;
-  --info: #8ab8f0;
-  --info-soft: #14294a;
-  --focus-ring: #5fd39a;
+  --action-ledge: #2b5a3b;
+  --tonal-ledge: #2c3a30;
+  --paid: #9cc9a0;
+  --paid-soft: #1c2a1e;
+  --due: #d9b15e;
+  --due-soft: #2b2414;
+  --overdue: #e58b7b;
+  --overdue-soft: #301b17;
+  --info: #8fb0d0;
+  --info-soft: #1a2430;
+  --focus-ring: #8fc49f;
   --scrim: rgba(0, 0, 0, 0.6);
   --shadow-sheet: 0 -4px 16px rgba(0, 0, 0, 0.5);
 }
