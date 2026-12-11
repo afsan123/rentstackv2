@@ -12,8 +12,6 @@
   --evergreen-soft: #e6ebe2; /* Selected row, selected nav pill, the owner's unit tile when nothing is due. Holds `ink` and `evergreen`. */
   --action: #2e5e3e; /* The one primary action per screen: Send bills, Confirm payment, Submit claim. Never decorative. */
   --on-action: #ffffff; /* Label on an `action` fill (5.7:1 light, 7.7:1 dark). */
-  --action-ledge: #1b3d29; /* Darker edge under a main button. */
-  --tonal-ledge: #c9d2c2; /* Edge under a soft button. */
   --paid: #2f6b3c; /* Paid, Confirmed, Done. Text and icon on `paid-soft` or `surface`. Always beside a word or check icon. */
   --paid-soft: #e4ecdf; /* Fill for paid chips and paid unit tiles. */
   --due: #7d5710; /* Due, Partly paid, Waiting for owner, Notice given. Text and icon on `due-soft` or `surface`. */
@@ -39,8 +37,6 @@
   --evergreen-soft: #1e2a22;
   --action: #3f7d55;
   --on-action: #ffffff;
-  --action-ledge: #2b5a3b;
-  --tonal-ledge: #2c3a30;
   --paid: #9cc9a0;
   --paid-soft: #1c2a1e;
   --due: #d9b15e;
@@ -62,8 +58,7 @@
   --space-6: 32px; /* Gap between page sections. */
   --space-7: 48px; /* Minimum touch target height; empty-state padding. */
   --radius-sm: 8px; /* Chips, unit tiles, small inputs. */
-  --radius-md: 14px; /* Inputs, list cards. */
-  --radius-button: 28px; /* Pill buttons; still tidy when a label wraps. */
+  --radius-md: 14px; /* Buttons, inputs, list cards. */
   --radius-lg: 20px; /* Bottom sheets (top corners) and hero cards. */
   --radius-pill: 999px; /* Status chips and the bottom-nav selected pill. */
   --font-sans: "Noto Sans Bengali", "Inter", system-ui, sans-serif;

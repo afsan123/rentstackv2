@@ -86,16 +86,6 @@ void main() {
     expect(en.height, 20 / 14);
   });
 
-  test('each button ledge is darker than the face it sits under', () {
-    for (final c in [RsColors.light, RsColors.dark]) {
-      expect(
-        c.actionLedge.computeLuminance(),
-        lessThan(c.action.computeLuminance()),
-      );
-      expect(c.tonalLedge, isNot(c.evergreenSoft));
-    }
-  });
-
   test('both languages define exactly the same strings', () {
     Set<String> keys(String lang) =>
         (jsonDecode(File('lib/l10n/app_$lang.arb').readAsStringSync()) as Map)

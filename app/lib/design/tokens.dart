@@ -16,8 +16,6 @@ class RsColors extends ThemeExtension<RsColors> {
     required this.evergreenSoft,
     required this.action,
     required this.onAction,
-    required this.actionLedge,
-    required this.tonalLedge,
     required this.paid,
     required this.paidSoft,
     required this.due,
@@ -43,9 +41,6 @@ class RsColors extends ThemeExtension<RsColors> {
   final Color action;
   final Color onAction;
 
-  /// The darker edge under a main button, and under a soft one.
-  final Color actionLedge;
-  final Color tonalLedge;
   final Color paid;
   final Color paidSoft;
   final Color due;
@@ -70,8 +65,6 @@ class RsColors extends ThemeExtension<RsColors> {
     evergreenSoft: Color(0xFFE6EBE2),
     action: Color(0xFF2E5E3E),
     onAction: Color(0xFFFFFFFF),
-    actionLedge: Color(0xFF1B3D29),
-    tonalLedge: Color(0xFFC9D2C2),
     paid: Color(0xFF2F6B3C),
     paidSoft: Color(0xFFE4ECDF),
     due: Color(0xFF7D5710),
@@ -97,8 +90,6 @@ class RsColors extends ThemeExtension<RsColors> {
     evergreenSoft: Color(0xFF1E2A22),
     action: Color(0xFF3F7D55),
     onAction: Color(0xFFFFFFFF),
-    actionLedge: Color(0xFF2B5A3B),
-    tonalLedge: Color(0xFF2C3A30),
     paid: Color(0xFF9CC9A0),
     paidSoft: Color(0xFF1C2A1E),
     due: Color(0xFFD9B15E),
@@ -130,8 +121,6 @@ class RsColors extends ThemeExtension<RsColors> {
       evergreenSoft: Color.lerp(evergreenSoft, other.evergreenSoft, t)!,
       action: Color.lerp(action, other.action, t)!,
       onAction: Color.lerp(onAction, other.onAction, t)!,
-      actionLedge: Color.lerp(actionLedge, other.actionLedge, t)!,
-      tonalLedge: Color.lerp(tonalLedge, other.tonalLedge, t)!,
       paid: Color.lerp(paid, other.paid, t)!,
       paidSoft: Color.lerp(paidSoft, other.paidSoft, t)!,
       due: Color.lerp(due, other.due, t)!,
@@ -158,8 +147,7 @@ abstract final class RsSpacing {
 
 abstract final class RsRadius {
   static const double sm = 8; // flats, small blocks
-  static const double md = 14; // inputs
-  static const double button = 28; // a pill, still tidy when a label wraps
+  static const double md = 14; // buttons, inputs
   static const double lg = 20; // list groups, sheets
   static const double pill = 999;
 }

@@ -137,7 +137,6 @@ class _ClaimSheetState extends State<ClaimSheet> {
           ],
           RsButton(
               label: l.submitClaim,
-              icon: Icons.check_rounded,
               variant: RsButtonVariant.primary,
               block: true,
               onPressed: _submit),

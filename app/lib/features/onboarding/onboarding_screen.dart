@@ -141,7 +141,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           title: l.rentStep,
           action: RsButton(
             label: l.finishSetup,
-            icon: Icons.check_rounded,
             variant: RsButtonVariant.primary,
             block: true,
             onPressed: rent == null || rent <= 0 || _saving

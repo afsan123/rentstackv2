@@ -109,7 +109,6 @@ class ConfirmRow extends StatelessWidget {
               ),
               RsButton(
                 label: context.l10n.confirmPayment,
-                icon: Icons.check_rounded,
                 variant:
                     primary ? RsButtonVariant.primary : RsButtonVariant.tonal,
                 onPressed: onConfirm,

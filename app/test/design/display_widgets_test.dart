@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rentstack/design/theme.dart';
 import 'package:rentstack/design/widgets/amount_text.dart';
 import 'package:rentstack/design/widgets/bill_card.dart';
 import 'package:rentstack/design/widgets/rs_button.dart';
@@ -87,25 +88,30 @@ void main() {
     });
   }
 
-  // Face height, ledge height, per variant. Text buttons have no ledge.
-  const faces = {
-    RsButtonVariant.primary: (46.0, 3.0),
-    RsButtonVariant.tonal: (36.0, 2.0),
-    RsButtonVariant.quiet: (36.0, 2.0),
-    RsButtonVariant.danger: (36.0, 2.0),
-    RsButtonVariant.text: (36.0, 0.0),
+  // Flat buttons: height, and whether the button carries an outline.
+  const looks = {
+    RsButtonVariant.primary: (46.0, false),
+    RsButtonVariant.tonal: (38.0, false),
+    RsButtonVariant.quiet: (38.0, true),
+    RsButtonVariant.danger: (38.0, true),
+    RsButtonVariant.text: (38.0, false),
   };
   for (final variant in RsButtonVariant.values) {
-    testWidgets('a $variant button is a pill with a ledge', (tester) async {
+    testWidgets('a $variant button is flat with the shared corner radius', (
+      tester,
+    ) async {
       await pumpHost(
         tester,
         RsButton(label: 'Go', variant: variant, onPressed: () {}),
       );
-      final (face, ledge) = faces[variant]!;
+      final (height, outlined) = looks[variant]!;
       final style = tester.widget<TextButton>(find.byType(TextButton)).style!;
       final shape = style.shape!.resolve({})! as RoundedRectangleBorder;
-      expect(shape.borderRadius, BorderRadius.circular(28));
-      expect(style.side?.resolve({}) ?? BorderSide.none, BorderSide.none);
+      expect(shape.borderRadius, BorderRadius.circular(RsRadius.md));
+      final side = style.side?.resolve({}) ?? BorderSide.none;
+      expect(side.width, outlined ? 1 : 0);
+      // No shadow and no raised edge.
+      expect(style.elevation?.resolve({}) ?? 0, 0);
       expect(
         tester
             .getSize(
@@ -115,13 +121,9 @@ void main() {
               ),
             )
             .height,
-        face,
+        height,
       );
-      expect(
-        find.byKey(const Key('rs-ledge')),
-        ledge > 0 ? findsOneWidget : findsNothing,
-      );
-      // The whole button, ledge included, is at least 48 tall to tap.
+      // Short buttons still have a 48 tall touch area.
       expect(
         tester.getSize(find.byType(RsButton)).height,
         greaterThanOrEqualTo(48),
@@ -133,43 +135,24 @@ void main() {
     });
   }
 
-  testWidgets('a full-width button fills its face and ledge', (tester) async {
+  testWidgets('a full-width button fills the width', (tester) async {
     await pumpHost(
-        tester,
-        RsButton(
-            label: 'Go',
-            variant: RsButtonVariant.primary,
-            block: true,
-            onPressed: () {}));
+      tester,
+      RsButton(
+        label: 'Go',
+        variant: RsButtonVariant.primary,
+        block: true,
+        onPressed: () {},
+      ),
+    );
     expect(tester.getSize(find.byType(TextButton)).width, 360);
-    expect(tester.getSize(find.byKey(const Key('rs-ledge'))).width, 360);
   });
 
-  testWidgets('a disabled button has no ledge', (tester) async {
-    await pumpHost(
-      tester,
-      const RsButton(label: 'Go', variant: RsButtonVariant.primary),
-    );
-    expect(find.byKey(const Key('rs-ledge')), findsNothing);
-  });
-
-  testWidgets('an icon sits before the label', (tester) async {
-    await pumpHost(
-      tester,
-      RsButton(label: 'Send bills', icon: Icons.send, onPressed: () {}),
-    );
-    expect(
-      tester.getCenter(find.byIcon(Icons.send)).dx,
-      lessThan(tester.getTopLeft(find.text('Send bills')).dx),
-    );
-  });
-
-  testWidgets('a long Bangla label with an icon fits at 200%', (tester) async {
+  testWidgets('a long Bangla label fits at 200%', (tester) async {
     await pumpHost(
       tester,
       RsButton(
         label: 'ডিসেম্বর ২০২৬ মাসের বিল সব ভাড়াটিয়াকে পাঠান',
-        icon: Icons.send,
         variant: RsButtonVariant.primary,
         block: true,
         onPressed: () {},
@@ -180,10 +163,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  double faceTop(WidgetTester tester) =>
-      tester.getTopLeft(find.byType(TextButton)).dy;
-
-  testWidgets('pressing sinks the face onto its ledge', (tester) async {
+  testWidgets('a button taps once and never moves', (tester) async {
     var taps = 0;
     await pumpHost(
       tester,
@@ -193,49 +173,13 @@ void main() {
         onPressed: () => taps++,
       ),
     );
-    final rest = faceTop(tester);
+    final rest = tester.getTopLeft(find.byType(TextButton));
     final press = await tester.press(find.text('Go'));
     await tester.pumpAndSettle();
-    expect(faceTop(tester) - rest, 3);
+    expect(tester.getTopLeft(find.byType(TextButton)), rest);
     await press.up();
     await tester.pumpAndSettle();
-    expect(faceTop(tester), rest);
     expect(taps, 1);
-  });
-
-  testWidgets('a disabled button does not move when pressed', (tester) async {
-    await pumpHost(
-      tester,
-      const RsButton(label: 'Go', variant: RsButtonVariant.primary),
-    );
-    final rest = faceTop(tester);
-    final press = await tester.press(find.text('Go'));
-    await tester.pumpAndSettle();
-    expect(faceTop(tester), rest);
-    await press.up();
-  });
-
-  testWidgets('the sink is instant when animations are turned off', (
-    tester,
-  ) async {
-    await pumpHost(
-      tester,
-      Builder(
-        builder: (context) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(disableAnimations: true),
-          child: RsButton(
-            label: 'Go',
-            variant: RsButtonVariant.primary,
-            onPressed: () {},
-          ),
-        ),
-      ),
-    );
-    final rest = faceTop(tester);
-    final press = await tester.press(find.text('Go'));
-    await tester.pumpAndSettle();
-    expect(faceTop(tester) - rest, 3);
-    await press.up();
   });
 
   testWidgets('unit tile is announced as code and status and is tappable', (

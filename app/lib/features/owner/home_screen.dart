@@ -46,7 +46,6 @@ class OwnerHomeScreen extends StatelessWidget {
           action: canSend
               ? RsButton(
                   label: l.sendMonthBills(formatMonth(context, data.thisMonth)),
-                  icon: Icons.send_rounded,
                   variant: RsButtonVariant.primary,
                   block: true,
                   onPressed: () => context.push('/billing-run'),

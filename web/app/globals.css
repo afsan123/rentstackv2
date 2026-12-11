@@ -7,16 +7,15 @@
 /* Flat blocks instead of bordered cards. */
 .page .rs-card { background: var(--surface-sunken); border: 0; border-radius: var(--radius-lg); }
 .page .rs-amount-hero { font-size: 40px; line-height: 54px; }
-/* Pill buttons on a ledge, matching RsButton in the app: the face sinks onto
-   the ledge while pressed. The ::before widens the touch area to 48 tall. */
-body .rs-btn { --ledge: color-mix(in srgb, var(--line) 86%, var(--ink)); position: relative; border: 0; border-radius: var(--radius-button); background: var(--line); font-size: 14px; line-height: 22px; min-height: 36px; margin-bottom: 2px; padding: 0 var(--space-4); text-decoration: none; box-shadow: 0 2px 0 var(--ledge); transition: transform .07s ease-out, box-shadow .07s ease-out; }
-body .rs-btn::before { content: ""; position: absolute; inset: -6px 0; }
-body .rs-btn:active { transform: translateY(2px); box-shadow: 0 0 0 var(--ledge); }
-body .rs-btn-primary { --ledge: var(--action-ledge); background: var(--action); font-size: 15px; min-height: 46px; margin-bottom: 3px; padding: 0 var(--space-5); box-shadow: 0 3px 0 var(--ledge); }
-body .rs-btn-primary:active { transform: translateY(3px); }
-body .rs-btn-text { background: transparent; box-shadow: none; margin-bottom: 0; }
-body .rs-btn-text:active { transform: none; }
-.page .account .rs-btn { --ledge: var(--tonal-ledge); background: var(--evergreen-soft); color: var(--evergreen); }
+/* Flat buttons, matching RsButton in the app: a solid fill for the main
+   action, a soft fill or a thin outline for the rest. The ::before widens the
+   touch area to 48 tall. */
+body .rs-btn { position: relative; border: 1px solid var(--line-strong); border-radius: var(--radius-md); background: transparent; color: var(--ink); font-size: 14px; line-height: 22px; min-height: 38px; padding: 0 var(--space-4); text-decoration: none; box-shadow: none; transition: filter .1s ease-out; }
+body .rs-btn::before { content: ""; position: absolute; inset: -5px 0; }
+body .rs-btn:active { filter: brightness(0.92); }
+body .rs-btn-primary { border-color: var(--action); background: var(--action); color: var(--on-action); font-size: 15px; min-height: 46px; padding: 0 var(--space-5); }
+body .rs-btn-text { border-color: transparent; color: var(--evergreen); }
+.page .account .rs-btn { border-color: transparent; background: var(--evergreen-soft); color: var(--evergreen); }
 @media (prefers-reduced-motion: reduce) { body .rs-btn { transition: none; } }
 .page .rs-seg-on { background: var(--evergreen-soft); }
 .accounts { background: var(--surface-sunken); border-radius: var(--radius-lg); padding: 0 var(--space-4); }

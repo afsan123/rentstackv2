@@ -33,7 +33,6 @@ class IssueListScreen extends ConsumerWidget {
         title: l.issuesTitle,
         action: RsButton(
             label: l.reportIssue,
-            icon: Icons.build_outlined,
             variant: RsButtonVariant.primary,
             block: true,
             onPressed: () => context.push('/report-issue')),
