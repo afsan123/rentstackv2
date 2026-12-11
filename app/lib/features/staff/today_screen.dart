@@ -32,15 +32,15 @@ class TodayScreen extends ConsumerWidget {
               onTap: onTap,
               borderRadius: BorderRadius.circular(RsRadius.lg),
               child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 112),
+                constraints: const BoxConstraints(minHeight: 88),
                 child: Padding(
-                  padding: const EdgeInsets.all(RsSpacing.s4),
+                  padding: const EdgeInsets.all(RsSpacing.s3),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Icon(icon, size: 32, color: context.rs.evergreen),
-                      const SizedBox(height: RsSpacing.s3),
+                      Icon(icon, size: 28, color: context.rs.evergreen),
+                      const SizedBox(height: RsSpacing.s2),
                       Text(label, style: context.text.titleMedium),
                     ],
                   ),
@@ -48,15 +48,22 @@ class TodayScreen extends ConsumerWidget {
               ),
             ),
           );
-      final cash = action(Icons.payments_outlined, l.recordCash,
-          () => context.go('/staff/record'));
-      final report = action(Icons.add_a_photo_outlined, l.reportIssue,
-          () => context.push('/report-issue'));
+      final cash = action(
+        Icons.payments_outlined,
+        l.recordCash,
+        () => context.go('/staff/record'),
+      );
+      final report = action(
+        Icons.add_a_photo_outlined,
+        l.reportIssue,
+        () => context.push('/report-issue'),
+      );
       // Large text needs the full width, so the two stack.
       final stacked = MediaQuery.textScalerOf(context).scale(1) > 1.3;
       final issues = data.issues
-          .where((i) =>
-              i.state != IssueState.done && i.state != IssueState.closed)
+          .where(
+            (i) => i.state != IssueState.done && i.state != IssueState.closed,
+          )
           .toList();
       final overdue = data
           .unpaid()
@@ -86,26 +93,31 @@ class TodayScreen extends ConsumerWidget {
           SectionLabel(l.tasks),
           if (issues.isEmpty && overdue.isEmpty) Note(l.nothingToDo),
           if (issues.isNotEmpty || overdue.isNotEmpty)
-            RsGroup(children: [
-              for (final bill in overdue)
-                RsRow(
-                  onTap: () => context.go('/staff/record'),
-                  child: Row(
-                    children: [
-                      Icon(Icons.payments_outlined,
-                          color: context.rs.overdue),
-                      const SizedBox(width: RsSpacing.s3),
-                      Expanded(
-                        child: Text(
+            RsGroup(
+              children: [
+                for (final bill in overdue)
+                  RsRow(
+                    onTap: () => context.go('/staff/record'),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.payments_outlined,
+                          color: context.rs.overdue,
+                        ),
+                        const SizedBox(width: RsSpacing.s3),
+                        Expanded(
+                          child: Text(
                             l.collectFrom(data.unitOfBill(bill).code),
-                            style: context.text.titleMedium),
-                      ),
-                      const Icon(Icons.chevron_right),
-                    ],
+                            style: context.text.titleMedium,
+                          ),
+                        ),
+                        const Icon(Icons.chevron_right),
+                      ],
+                    ),
                   ),
-                ),
-              for (final issue in issues) issueCard(context, data, issue),
-            ]),
+                for (final issue in issues) issueCard(context, data, issue),
+              ],
+            ),
         ],
       );
     });

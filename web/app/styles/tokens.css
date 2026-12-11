@@ -12,6 +12,8 @@
   --evergreen-soft: #e3f0e9; /* Selected row, selected nav pill, the owner's unit tile when nothing is due. Holds `ink` and `evergreen`. */
   --action: #14573f; /* The one primary action per screen: Send bills, Confirm payment, Submit claim. Never decorative. */
   --on-action: #ffffff; /* Label on an `action` fill (5.7:1 light, 7.7:1 dark). */
+  --action-ledge: #0b3a29; /* Darker edge under a main button. */
+  --tonal-ledge: #c3dacd; /* Edge under a soft button. */
   --paid: #1f6b3f; /* Paid, Confirmed, Done. Text and icon on `paid-soft` or `surface`. Always beside a word or check icon. */
   --paid-soft: #e5f2e8; /* Fill for paid chips and paid unit tiles. */
   --due: #8a5a00; /* Due, Partly paid, Waiting for owner, Notice given. Text and icon on `due-soft` or `surface`. */
@@ -37,6 +39,8 @@
   --evergreen-soft: #12291f;
   --action: #1e7f5c;
   --on-action: #ffffff;
+  --action-ledge: #125239;
+  --tonal-ledge: #1d4636;
   --paid: #5fd39a;
   --paid-soft: #10261c;
   --due: #e8b75a;

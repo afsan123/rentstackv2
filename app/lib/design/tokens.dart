@@ -16,6 +16,8 @@ class RsColors extends ThemeExtension<RsColors> {
     required this.evergreenSoft,
     required this.action,
     required this.onAction,
+    required this.actionLedge,
+    required this.tonalLedge,
     required this.paid,
     required this.paidSoft,
     required this.due,
@@ -40,6 +42,10 @@ class RsColors extends ThemeExtension<RsColors> {
   final Color evergreenSoft;
   final Color action;
   final Color onAction;
+
+  /// The darker edge under a main button, and under a soft one.
+  final Color actionLedge;
+  final Color tonalLedge;
   final Color paid;
   final Color paidSoft;
   final Color due;
@@ -64,6 +70,8 @@ class RsColors extends ThemeExtension<RsColors> {
     evergreenSoft: Color(0xFFE3F0E9),
     action: Color(0xFF14573F),
     onAction: Color(0xFFFFFFFF),
+    actionLedge: Color(0xFF0B3A29),
+    tonalLedge: Color(0xFFC3DACD),
     paid: Color(0xFF1F6B3F),
     paidSoft: Color(0xFFE5F2E8),
     due: Color(0xFF8A5A00),
@@ -89,6 +97,8 @@ class RsColors extends ThemeExtension<RsColors> {
     evergreenSoft: Color(0xFF12291F),
     action: Color(0xFF1E7F5C),
     onAction: Color(0xFFFFFFFF),
+    actionLedge: Color(0xFF125239),
+    tonalLedge: Color(0xFF1D4636),
     paid: Color(0xFF5FD39A),
     paidSoft: Color(0xFF10261C),
     due: Color(0xFFE8B75A),
@@ -120,6 +130,8 @@ class RsColors extends ThemeExtension<RsColors> {
       evergreenSoft: Color.lerp(evergreenSoft, other.evergreenSoft, t)!,
       action: Color.lerp(action, other.action, t)!,
       onAction: Color.lerp(onAction, other.onAction, t)!,
+      actionLedge: Color.lerp(actionLedge, other.actionLedge, t)!,
+      tonalLedge: Color.lerp(tonalLedge, other.tonalLedge, t)!,
       paid: Color.lerp(paid, other.paid, t)!,
       paidSoft: Color.lerp(paidSoft, other.paidSoft, t)!,
       due: Color.lerp(due, other.due, t)!,

@@ -1,29 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../theme.dart';
 
 enum RsButtonVariant { primary, tonal, quiet, text, danger }
 
-/// A faint highlight along the top of the main button.
-Widget _lightEdge(
-        BuildContext context, Set<WidgetState> states, Widget? child) =>
-    DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            context.rs.onAction.withValues(alpha: 0.22),
-            context.rs.onAction.withValues(alpha: 0.22),
-            context.rs.onAction.withValues(alpha: 0),
-          ],
-          stops: const [0, 0.03, 0.03],
-        ),
-      ),
-      child: child,
-    );
-
 /// One primary button per screen. A disabled button always says why.
+///
+/// The face sits on a darker ledge and sinks onto it while pressed.
 class RsButton extends StatefulWidget {
   const RsButton({
     super.key,
@@ -52,6 +36,9 @@ class _RsButtonState extends State<RsButton> {
   final _states = WidgetStatesController();
   bool _pressed = false;
 
+  /// Pressed on the empty margin that makes up the 48 px touch area.
+  bool _marginDown = false;
+
   @override
   void initState() {
     super.initState();
@@ -61,7 +48,9 @@ class _RsButtonState extends State<RsButton> {
   // Only a press rebuilds: the button also reports "disabled" while building.
   void _onStates() {
     final pressed = _states.value.contains(WidgetState.pressed);
-    if (pressed != _pressed) setState(() => _pressed = pressed);
+    if (pressed == _pressed) return;
+    if (pressed && widget.onPressed != null) HapticFeedback.lightImpact();
+    setState(() => _pressed = pressed);
   }
 
   @override
@@ -70,21 +59,33 @@ class _RsButtonState extends State<RsButton> {
     super.dispose();
   }
 
+  void _margin(bool down) {
+    if (_marginDown != down) setState(() => _marginDown = down);
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = context.rs;
     final variant = widget.variant;
-    final (Color fg, Color bg) = switch (variant) {
-      RsButtonVariant.primary => (c.onAction, c.action),
-      RsButtonVariant.tonal => (c.evergreen, c.evergreenSoft),
-      RsButtonVariant.quiet => (c.ink, c.line),
-      RsButtonVariant.text => (c.evergreen, Colors.transparent),
-      RsButtonVariant.danger => (c.overdue, c.overdueSoft),
+    final (Color fg, Color bg, Color? ledgeColor) = switch (variant) {
+      RsButtonVariant.primary => (c.onAction, c.action, c.actionLedge),
+      RsButtonVariant.tonal => (c.evergreen, c.evergreenSoft, c.tonalLedge),
+      RsButtonVariant.quiet => (c.ink, c.line, Color.lerp(c.line, c.ink, 0.14)),
+      RsButtonVariant.text => (c.evergreen, Colors.transparent, null),
+      RsButtonVariant.danger => (
+        c.overdue,
+        c.overdueSoft,
+        Color.lerp(c.overdueSoft, c.overdue, 0.25),
+      ),
     };
     final plain = variant == RsButtonVariant.text;
     final primary = variant == RsButtonVariant.primary;
     final disabled = widget.onPressed == null;
     final still = MediaQuery.disableAnimationsOf(context);
+    // The ledge is reserved even when disabled, so nothing shifts.
+    final ledge = plain ? 0.0 : (primary ? 3.0 : 2.0);
+    final sunk = (_pressed || _marginDown) && !disabled;
+
     Widget label = Text(widget.label, textAlign: TextAlign.center);
     if (widget.icon != null) {
       label = Row(
@@ -96,51 +97,79 @@ class _RsButtonState extends State<RsButton> {
         ],
       );
     }
-    Widget button = TextButton(
+    final face = TextButton(
       onPressed: widget.onPressed,
       statesController: _states,
-      // Keeps the light edge inside the pill.
-      clipBehavior: Clip.antiAlias,
       style: TextButton.styleFrom(
         foregroundColor: fg,
         backgroundColor: bg,
         // Faded labels were unreadable, so disabled is muted, not transparent.
         disabledForegroundColor: c.inkMuted,
         disabledBackgroundColor: plain ? bg : c.surfaceSunken,
-        // The main action is taller than the rest. Short buttons still get
-        // a 48 px touch area.
-        minimumSize: Size(RsSpacing.s7, primary ? 50 : 40),
+        // The main action is taller than the rest.
+        minimumSize: Size(RsSpacing.s7, primary ? 46 : 36),
         padding: EdgeInsets.symmetric(
-            horizontal: primary ? RsSpacing.s5 : RsSpacing.s4,
-            vertical: RsSpacing.s2),
-        tapTargetSize: MaterialTapTargetSize.padded,
+          horizontal: primary ? RsSpacing.s5 : RsSpacing.s4,
+          vertical: RsSpacing.s1,
+        ),
+        // The outer box below provides the 48 px touch area.
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         visualDensity: VisualDensity.standard,
-        shadowColor: c.action,
         shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(RsRadius.button)),
-        // The press shows as a small shrink instead of a ripple.
+          borderRadius: BorderRadius.circular(RsRadius.button),
+        ),
+        // The press shows as the sink, not a ripple.
         splashFactory: NoSplash.splashFactory,
         textStyle: primary
             ? context.text.titleMedium!.copyWith(fontSize: 15)
             : context.text.labelLarge,
-      ).copyWith(
-        // Only the main action is raised; it settles while pressed.
-        elevation: WidgetStateProperty.resolveWith((states) {
-          if (!primary || states.contains(WidgetState.disabled)) return 0;
-          return states.contains(WidgetState.pressed) ? 1 : 4;
-        }),
-        backgroundBuilder: primary && !disabled ? _lightEdge : null,
       ),
       child: label,
     );
-    if (widget.block) {
-      button = SizedBox(width: double.infinity, child: button);
-    }
-    button = AnimatedScale(
-      scale: _pressed && !disabled && !still ? 0.97 : 1,
-      duration: const Duration(milliseconds: 100),
-      curve: Curves.easeOut,
-      child: button,
+
+    Widget button = Stack(
+      // A full-width button needs the face to fill it, not shrink to its label.
+      fit: StackFit.passthrough,
+      children: [
+        if (ledgeColor != null && !disabled)
+          Positioned.fill(
+            top: ledge,
+            child: DecoratedBox(
+              key: const Key('rs-ledge'),
+              decoration: BoxDecoration(
+                color: ledgeColor,
+                borderRadius: BorderRadius.circular(RsRadius.button),
+              ),
+            ),
+          ),
+        AnimatedPadding(
+          duration: still ? Duration.zero : const Duration(milliseconds: 70),
+          curve: Curves.easeOut,
+          padding: EdgeInsets.only(
+            top: sunk ? ledge : 0,
+            bottom: sunk ? 0 : ledge,
+          ),
+          child: face,
+        ),
+      ],
+    );
+    // Short buttons keep a 48 px touch area; a press on the margin counts too.
+    button = GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      excludeFromSemantics: true,
+      onTapDown: (_) => _margin(true),
+      onTapUp: (_) => _margin(false),
+      onTapCancel: () => _margin(false),
+      onTap: widget.onPressed,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: widget.block
+            ? Center(
+                heightFactor: 1,
+                child: SizedBox(width: double.infinity, child: button),
+              )
+            : Align(widthFactor: 1, heightFactor: 1, child: button),
+      ),
     );
     final reason = widget.disabledReason;
     if (!disabled || reason == null) return button;
@@ -149,9 +178,11 @@ class _RsButtonState extends State<RsButton> {
       children: [
         button,
         const SizedBox(height: RsSpacing.s1),
-        Text(reason,
-            style: context.text.bodySmall!.copyWith(color: c.inkMuted),
-            textAlign: TextAlign.center),
+        Text(
+          reason,
+          style: context.text.bodySmall!.copyWith(color: c.inkMuted),
+          textAlign: TextAlign.center,
+        ),
       ],
     );
   }

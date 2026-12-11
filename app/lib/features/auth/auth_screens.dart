@@ -9,6 +9,7 @@ import '../../design/theme.dart';
 import '../../design/widgets/building_mark.dart';
 import '../../design/widgets/phone_field.dart';
 import '../../design/widgets/rs_button.dart';
+import '../../design/widgets/rs_column.dart';
 import '../../design/widgets/rs_group.dart';
 
 class _AuthPage extends StatelessWidget {
@@ -17,22 +18,26 @@ class _AuthPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        body: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.all(RsSpacing.s5),
-            children: [
-              const SizedBox(height: RsSpacing.s5),
-              const Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: BuildingMark()),
-              const SizedBox(height: RsSpacing.s3),
-              Text(context.l10n.appName, style: context.text.headlineSmall),
-              const SizedBox(height: RsSpacing.s5),
-              ...children,
-            ],
-          ),
+    body: SafeArea(
+      child: ListView(
+        padding: EdgeInsets.symmetric(
+          horizontal: RsSpacing.s5 + RsColumn.gutter(context, 480),
+          vertical: RsSpacing.s5,
         ),
-      );
+        children: [
+          const SizedBox(height: RsSpacing.s5),
+          const Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: BuildingMark(),
+          ),
+          const SizedBox(height: RsSpacing.s3),
+          Text(context.l10n.appName, style: context.text.headlineSmall),
+          const SizedBox(height: RsSpacing.s5),
+          ...children,
+        ],
+      ),
+    ),
+  );
 }
 
 class WelcomeScreen extends ConsumerWidget {
@@ -42,27 +47,30 @@ class WelcomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final lang = ref.watch(settingsProvider).locale.languageCode;
-    return _AuthPage(children: [
-      Text(l.tagline, style: context.text.bodyLarge),
-      const SizedBox(height: RsSpacing.s5),
-      Text(l.chooseLanguage, style: context.text.titleMedium),
-      const SizedBox(height: RsSpacing.s2),
-      SegmentedButton<String>(
-        segments: const [
-          ButtonSegment(value: 'bn', label: Text('বাংলা')),
-          ButtonSegment(value: 'en', label: Text('English')),
-        ],
-        selected: {lang},
-        onSelectionChanged: (s) =>
-            ref.read(settingsProvider.notifier).setLanguage(s.first),
-      ),
-      const SizedBox(height: RsSpacing.s6),
-      RsButton(
+    return _AuthPage(
+      children: [
+        Text(l.tagline, style: context.text.bodyLarge),
+        const SizedBox(height: RsSpacing.s5),
+        Text(l.chooseLanguage, style: context.text.titleMedium),
+        const SizedBox(height: RsSpacing.s2),
+        SegmentedButton<String>(
+          segments: const [
+            ButtonSegment(value: 'bn', label: Text('বাংলা')),
+            ButtonSegment(value: 'en', label: Text('English')),
+          ],
+          selected: {lang},
+          onSelectionChanged: (s) =>
+              ref.read(settingsProvider.notifier).setLanguage(s.first),
+        ),
+        const SizedBox(height: RsSpacing.s6),
+        RsButton(
           label: l.continueLabel,
           variant: RsButtonVariant.primary,
           block: true,
-          onPressed: () => context.go('/signin')),
-    ]);
+          onPressed: () => context.go('/signin'),
+        ),
+      ],
+    );
   }
 }
 
@@ -83,46 +91,52 @@ class _SignInScreenState extends State<SignInScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final codeOk = RegExp(r'^\d{6}$').hasMatch(toLatinDigits(_code.trim()));
-    return _AuthPage(children: [
-      Text(l.signInTitle, style: context.text.titleLarge),
-      const SizedBox(height: RsSpacing.s4),
-      if (!_codeSent) ...[
-        PhoneField(onChanged: (v) => setState(() => _phone = v)),
-        const SizedBox(height: RsSpacing.s2),
-        Text(l.sendCodeHelp, style: context.text.bodySmall),
-        const SizedBox(height: RsSpacing.s5),
-        RsButton(
-          label: l.sendCode,
-          variant: RsButtonVariant.primary,
-          block: true,
-          onPressed:
-              _phone == null ? null : () => setState(() => _codeSent = true),
-          disabledReason: l.sendCodeBlocked,
-        ),
-      ] else ...[
-        TextField(
-          key: const Key('otp'),
-          autofocus: true,
-          keyboardType: TextInputType.number,
-          maxLength: 6,
-          onChanged: (v) => setState(() => _code = v),
-          decoration: InputDecoration(
-              labelText: l.codeLabel, helperText: l.demoCodeHelp),
-        ),
-        const SizedBox(height: RsSpacing.s5),
-        RsButton(
-          label: l.verifyCode,
-          variant: RsButtonVariant.primary,
-          block: true,
-          onPressed: codeOk ? () => context.go('/role') : null,
-          disabledReason: l.verifyBlocked,
-        ),
-        RsButton(
+    return _AuthPage(
+      children: [
+        Text(l.signInTitle, style: context.text.titleLarge),
+        const SizedBox(height: RsSpacing.s4),
+        if (!_codeSent) ...[
+          PhoneField(onChanged: (v) => setState(() => _phone = v)),
+          const SizedBox(height: RsSpacing.s2),
+          Text(l.sendCodeHelp, style: context.text.bodySmall),
+          const SizedBox(height: RsSpacing.s5),
+          RsButton(
+            label: l.sendCode,
+            variant: RsButtonVariant.primary,
+            block: true,
+            onPressed: _phone == null
+                ? null
+                : () => setState(() => _codeSent = true),
+            disabledReason: l.sendCodeBlocked,
+          ),
+        ] else ...[
+          TextField(
+            key: const Key('otp'),
+            autofocus: true,
+            keyboardType: TextInputType.number,
+            maxLength: 6,
+            onChanged: (v) => setState(() => _code = v),
+            decoration: InputDecoration(
+              labelText: l.codeLabel,
+              helperText: l.demoCodeHelp,
+            ),
+          ),
+          const SizedBox(height: RsSpacing.s5),
+          RsButton(
+            label: l.verifyCode,
+            variant: RsButtonVariant.primary,
+            block: true,
+            onPressed: codeOk ? () => context.go('/role') : null,
+            disabledReason: l.verifyBlocked,
+          ),
+          RsButton(
             label: l.back,
             variant: RsButtonVariant.text,
-            onPressed: () => setState(() => _codeSent = false)),
+            onPressed: () => setState(() => _codeSent = false),
+          ),
+        ],
       ],
-    ]);
+    );
   }
 }
 
@@ -137,33 +151,39 @@ class RoleScreen extends ConsumerWidget {
       context.go(homeOf(role));
     }
 
-    return _AuthPage(children: [
-      Text(l.whoAreYou, style: context.text.titleLarge),
-      const SizedBox(height: RsSpacing.s4),
-      RsGroup(children: [
-        for (final (role, icon, label) in [
-          (Role.owner, Icons.apartment_rounded, l.roleOwner),
-          (Role.staff, Icons.badge_outlined, l.roleStaff),
-          (Role.tenant, Icons.person_outline, l.roleTenant),
-        ])
-          RsRow(
-            onTap: () => open(role),
-            child: Row(
-              children: [
-                Icon(icon, color: context.rs.evergreen),
-                const SizedBox(width: RsSpacing.s3),
-                Expanded(
-                    child: Text(label, style: context.text.titleMedium)),
-                const Icon(Icons.chevron_right),
-              ],
-            ),
-          ),
-      ]),
-      const SizedBox(height: RsSpacing.s3),
-      RsButton(
+    return _AuthPage(
+      children: [
+        Text(l.whoAreYou, style: context.text.titleLarge),
+        const SizedBox(height: RsSpacing.s4),
+        RsGroup(
+          children: [
+            for (final (role, icon, label) in [
+              (Role.owner, Icons.apartment_rounded, l.roleOwner),
+              (Role.staff, Icons.badge_outlined, l.roleStaff),
+              (Role.tenant, Icons.person_outline, l.roleTenant),
+            ])
+              RsRow(
+                onTap: () => open(role),
+                child: Row(
+                  children: [
+                    Icon(icon, color: context.rs.evergreen),
+                    const SizedBox(width: RsSpacing.s3),
+                    Expanded(
+                      child: Text(label, style: context.text.titleMedium),
+                    ),
+                    const Icon(Icons.chevron_right),
+                  ],
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: RsSpacing.s3),
+        RsButton(
           label: l.setupBuilding,
           variant: RsButtonVariant.text,
-          onPressed: () => context.go('/onboarding')),
-    ]);
+          onPressed: () => context.go('/onboarding'),
+        ),
+      ],
+    );
   }
 }

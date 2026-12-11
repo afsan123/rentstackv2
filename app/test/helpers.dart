@@ -19,22 +19,25 @@ Future<void> pumpHost(
   tester.view.physicalSize = const Size(360, 640);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(MaterialApp(
-    locale: Locale(lang),
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    theme: rsTheme(brightness: brightness, locale: Locale(lang)),
-    builder: (context, c) => MediaQuery(
-      data: MediaQuery.of(context)
-          .copyWith(textScaler: TextScaler.linear(textScale)),
-      child: c!,
+  await tester.pumpWidget(
+    MaterialApp(
+      locale: Locale(lang),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      theme: rsTheme(brightness: brightness, locale: Locale(lang)),
+      builder: (context, c) => MediaQuery(
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: TextScaler.linear(textScale)),
+        child: c!,
+      ),
+      home: Scaffold(body: SingleChildScrollView(child: child)),
     ),
-    home: Scaffold(body: SingleChildScrollView(child: child)),
-  ));
+  );
   await tester.pumpAndSettle();
 }
 
-/// Pumps the whole app on a 360x640 phone, starting at [location].
+/// Pumps the whole app (a 360x640 phone unless [size] says otherwise),
+/// starting at [location].
 Future<ProviderContainer> pumpApp(
   WidgetTester tester, {
   String location = '/welcome',
@@ -43,28 +46,37 @@ Future<ProviderContainer> pumpApp(
   ThemeMode theme = ThemeMode.light,
   DateTime Function()? idleClock,
   Role? role,
+  Size size = const Size(360, 640),
 }) async {
-  tester.view.physicalSize = const Size(360, 640);
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   tester.platformDispatcher.textScaleFactorTestValue = textScale;
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-  final container = ProviderContainer(overrides: [
-    initialLocationProvider.overrideWithValue(location),
-    if (idleClock != null) idleClockProvider.overrideWithValue(idleClock),
-  ]);
+  final container = ProviderContainer(
+    overrides: [
+      initialLocationProvider.overrideWithValue(location),
+      if (idleClock != null) idleClockProvider.overrideWithValue(idleClock),
+    ],
+  );
   addTearDown(container.dispose);
   final settings = container.read(settingsProvider.notifier);
   settings.setLanguage(lang);
   settings.setTheme(theme);
-  settings.setRole(role ??
-      (location.startsWith('/staff')
-          ? Role.staff
-          : location.startsWith('/tenant')
-              ? Role.tenant
-              : Role.owner));
-  await tester.pumpWidget(UncontrolledProviderScope(
-      container: container, child: const RentStackApp()));
+  settings.setRole(
+    role ??
+        (location.startsWith('/staff')
+            ? Role.staff
+            : location.startsWith('/tenant')
+            ? Role.tenant
+            : Role.owner),
+  );
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: const RentStackApp(),
+    ),
+  );
   await tester.pumpAndSettle();
   return container;
 }

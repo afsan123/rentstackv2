@@ -45,16 +45,28 @@ void main() {
   }
 
   test('Bangla body text is larger and taller than English', () {
-    final bn = rsTheme(brightness: Brightness.light, locale: const Locale('bn'))
-        .textTheme
-        .bodyMedium!;
-    final en = rsTheme(brightness: Brightness.light, locale: const Locale('en'))
-        .textTheme
-        .bodyMedium!;
+    final bn = rsTheme(
+      brightness: Brightness.light,
+      locale: const Locale('bn'),
+    ).textTheme.bodyMedium!;
+    final en = rsTheme(
+      brightness: Brightness.light,
+      locale: const Locale('en'),
+    ).textTheme.bodyMedium!;
     expect(bn.fontSize, 15);
     expect(bn.height, 24 / 15);
     expect(en.fontSize, 14);
     expect(en.height, 20 / 14);
+  });
+
+  test('each button ledge is darker than the face it sits under', () {
+    for (final c in [RsColors.light, RsColors.dark]) {
+      expect(
+        c.actionLedge.computeLuminance(),
+        lessThan(c.action.computeLuminance()),
+      );
+      expect(c.tonalLedge, isNot(c.evergreenSoft));
+    }
   });
 
   test('both languages define exactly the same strings', () {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../theme.dart';
+import 'rs_column.dart';
 
 class RsDestination {
   const RsDestination(this.icon, this.selectedIcon, this.label);
@@ -43,7 +44,10 @@ class RsNavDock extends StatelessWidget {
       top: false,
       minimum: const EdgeInsets.only(bottom: RsSpacing.s3),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: RsSpacing.s4),
+        padding: EdgeInsets.symmetric(
+          horizontal:
+              RsSpacing.s4 + RsColumn.gutter(context, RsColumn.maxDockWidth),
+        ),
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: c.surface,
@@ -61,52 +65,57 @@ class RsNavDock extends StatelessWidget {
             padding: const EdgeInsets.all(_inset),
             child: SizedBox(
               height: _height - _inset,
-              child: LayoutBuilder(builder: (context, box) {
-                final selectedWidth =
-                    largeText ? box.maxWidth / count : box.maxWidth * 0.37;
-                final idleWidth =
-                    (box.maxWidth - selectedWidth) / (count - 1);
-                return Stack(
-                  children: [
-                    AnimatedPositionedDirectional(
-                      duration: duration,
-                      curve: Curves.easeOutCubic,
-                      start: idleWidth * selectedIndex,
-                      width: selectedWidth,
-                      top: 0,
-                      bottom: 0,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  final selectedWidth = largeText
+                      ? box.maxWidth / count
+                      : box.maxWidth * 0.37;
+                  final idleWidth =
+                      (box.maxWidth - selectedWidth) / (count - 1);
+                  return Stack(
+                    children: [
+                      AnimatedPositionedDirectional(
+                        duration: duration,
+                        curve: Curves.easeOutCubic,
+                        start: idleWidth * selectedIndex,
+                        width: selectedWidth,
+                        top: 0,
+                        bottom: 0,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
                             color: c.action,
-                            borderRadius:
-                                BorderRadius.circular(_radius - _inset)),
-                      ),
-                    ),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (final (i, d) in destinations.indexed)
-                          AnimatedContainer(
-                            duration: duration,
-                            curve: Curves.easeOutCubic,
-                            width: i == selectedIndex
-                                ? selectedWidth
-                                : idleWidth,
-                            child: _Tab(
-                              destination: d,
-                              selected: i == selectedIndex,
-                              sideBySide: i == selectedIndex && !largeText,
-                              onTap: () {
-                                HapticFeedback.selectionClick();
-                                onSelected(i);
-                              },
+                            borderRadius: BorderRadius.circular(
+                              _radius - _inset,
                             ),
                           ),
-                      ],
-                    ),
-                  ],
-                );
-              }),
+                        ),
+                      ),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (final (i, d) in destinations.indexed)
+                            AnimatedContainer(
+                              duration: duration,
+                              curve: Curves.easeOutCubic,
+                              width: i == selectedIndex
+                                  ? selectedWidth
+                                  : idleWidth,
+                              child: _Tab(
+                                destination: d,
+                                selected: i == selectedIndex,
+                                sideBySide: i == selectedIndex && !largeText,
+                                onTap: () {
+                                  HapticFeedback.selectionClick();
+                                  onSelected(i);
+                                },
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
+                  );
+                },
+              ),
             ),
           ),
         ),
@@ -131,13 +140,15 @@ class _Tab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = selected ? context.rs.onAction : context.rs.inkMuted;
-    final icon = Icon(selected ? destination.selectedIcon : destination.icon,
-        size: sideBySide ? 22 : 21, color: color);
+    final icon = Icon(
+      selected ? destination.selectedIcon : destination.icon,
+      size: sideBySide ? 22 : 21,
+      color: color,
+    );
     final label = Text(
       destination.label,
       maxLines: 1,
-      textScaler:
-          MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.2),
+      textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.2),
       style: (sideBySide ? context.text.labelLarge! : context.text.labelMedium!)
           .copyWith(color: color, height: 1.25),
     );

@@ -1,5 +1,5 @@
 * { box-sizing: border-box; }
-.page { max-width: 420px; margin: 0 auto; padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-4); }
+.page { max-width: 480px; margin: 0 auto; padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-4); }
 .page h1, .page h2, .page p { margin: 0; }
 .page h2 { font: var(--text-title); }
 .topbar { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); }
@@ -7,16 +7,20 @@
 /* Flat blocks instead of bordered cards. */
 .page .rs-card { background: var(--surface-sunken); border: 0; border-radius: var(--radius-lg); }
 .page .rs-amount-hero { font-size: 40px; line-height: 54px; }
-/* Pill buttons, matching RsButton in the app. */
-body .rs-btn { border: 0; border-radius: var(--radius-button); background: var(--line); font-size: 14px; line-height: 22px; min-height: 40px; padding: 0 var(--space-4); text-decoration: none; transition: transform .1s ease-out, box-shadow .1s ease-out; }
-/* Only the main action is raised, with a faint light edge on top. */
-body .rs-btn-primary { background: var(--action); font-size: 15px; min-height: 50px; padding: 0 var(--space-5); box-shadow: inset 0 1.5px 0 color-mix(in srgb, var(--on-action) 22%, transparent), 0 4px 10px color-mix(in srgb, var(--action) 35%, transparent); }
-body .rs-btn-primary:active { box-shadow: inset 0 1.5px 0 color-mix(in srgb, var(--on-action) 22%, transparent), 0 1px 3px color-mix(in srgb, var(--action) 35%, transparent); }
-body .rs-btn-text { background: transparent; }
+/* Pill buttons on a ledge, matching RsButton in the app: the face sinks onto
+   the ledge while pressed. The ::before widens the touch area to 48 tall. */
+body .rs-btn { --ledge: color-mix(in srgb, var(--line) 86%, var(--ink)); position: relative; border: 0; border-radius: var(--radius-button); background: var(--line); font-size: 14px; line-height: 22px; min-height: 36px; margin-bottom: 2px; padding: 0 var(--space-4); text-decoration: none; box-shadow: 0 2px 0 var(--ledge); transition: transform .07s ease-out, box-shadow .07s ease-out; }
+body .rs-btn::before { content: ""; position: absolute; inset: -6px 0; }
+body .rs-btn:active { transform: translateY(2px); box-shadow: 0 0 0 var(--ledge); }
+body .rs-btn-primary { --ledge: var(--action-ledge); background: var(--action); font-size: 15px; min-height: 46px; margin-bottom: 3px; padding: 0 var(--space-5); box-shadow: 0 3px 0 var(--ledge); }
+body .rs-btn-primary:active { transform: translateY(3px); }
+body .rs-btn-text { background: transparent; box-shadow: none; margin-bottom: 0; }
+body .rs-btn-text:active { transform: none; }
+.page .account .rs-btn { --ledge: var(--tonal-ledge); background: var(--evergreen-soft); color: var(--evergreen); }
+@media (prefers-reduced-motion: reduce) { body .rs-btn { transition: none; } }
 .page .rs-seg-on { background: var(--evergreen-soft); }
 .accounts { background: var(--surface-sunken); border-radius: var(--radius-lg); padding: 0 var(--space-4); }
 .account + .account { border-top: 1px solid var(--line); }
-.page .account .rs-btn { background: var(--evergreen-soft); color: var(--evergreen); }
 .chip-start { align-self: flex-start; }
 .line { display: flex; justify-content: space-between; gap: var(--space-3); }
 .line-total { border-top: 1px solid var(--line); padding-top: var(--space-2); font-weight: 600; }
@@ -24,5 +28,4 @@ body .rs-btn-text { background: transparent; }
 .account span { display: block; overflow-wrap: anywhere; }
 .sheet-wrap .rs-sheet, .sheet-wrap form { max-width: none; }
 form.rs-sheet { padding-inline: 0; box-shadow: none; }
-body .rs-btn:active { transform: scale(0.97); }
-@media (prefers-reduced-motion: reduce) { body .rs-btn:active { transform: none; filter: brightness(0.95); } }
+

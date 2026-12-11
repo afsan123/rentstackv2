@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../design/theme.dart';
+import '../design/widgets/rs_column.dart';
 import '../design/widgets/rs_header.dart';
 
 /// Standard screen: shrinking header, one scrolling column, and at most one
@@ -26,8 +27,10 @@ class RsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Room for the floating dock. With a sticky action, that bar takes it.
-    final bottomInset =
-        action == null ? MediaQuery.paddingOf(context).bottom : 0.0;
+    final bottomInset = action == null
+        ? MediaQuery.paddingOf(context).bottom
+        : 0.0;
+    final gutter = RsColumn.gutter(context);
     return Scaffold(
       body: CustomScrollView(
         slivers: [
@@ -37,22 +40,33 @@ class RsPage extends StatelessWidget {
               title: title,
               subtitle: context_,
               topInset: MediaQuery.paddingOf(context).top,
-              textScale: MediaQuery.textScalerOf(context)
+              textScale:
+                  MediaQuery.textScalerOf(context)
                       .clamp(maxScaleFactor: RsHeader.maxTextScale)
                       .scale(100) /
                   100,
               canGoBack:
                   ModalRoute.of(context)?.impliesAppBarDismissal ?? false,
+              gutter: gutter,
             ),
           ),
-          if (banner != null) PinnedHeaderSliver(child: banner),
+          if (banner != null)
+            PinnedHeaderSliver(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: gutter),
+                child: banner,
+              ),
+            ),
           SliverPadding(
-            padding: EdgeInsets.fromLTRB(RsSpacing.s4, RsSpacing.s2,
-                RsSpacing.s4, RsSpacing.s6 + bottomInset),
+            padding: EdgeInsets.fromLTRB(
+              RsSpacing.s4 + gutter,
+              RsSpacing.s2,
+              RsSpacing.s4 + gutter,
+              RsSpacing.s6 + bottomInset,
+            ),
             sliver: SliverList.separated(
               itemCount: children.length,
-              separatorBuilder: (_, _) =>
-                  const SizedBox(height: RsSpacing.s3),
+              separatorBuilder: (_, _) => const SizedBox(height: RsSpacing.s3),
               itemBuilder: (_, i) => children[i],
             ),
           ),
@@ -64,8 +78,12 @@ class RsPage extends StatelessWidget {
               color: context.rs.paper,
               child: SafeArea(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                      RsSpacing.s4, RsSpacing.s2, RsSpacing.s4, RsSpacing.s3),
+                  padding: EdgeInsets.fromLTRB(
+                    RsSpacing.s4 + gutter,
+                    RsSpacing.s2,
+                    RsSpacing.s4 + gutter,
+                    RsSpacing.s3,
+                  ),
                   child: action,
                 ),
               ),
@@ -80,10 +98,14 @@ class SectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(
-            RsSpacing.s1, RsSpacing.s4, RsSpacing.s1, 0),
-        child: Text(text, style: context.text.titleMedium),
-      );
+    padding: const EdgeInsets.fromLTRB(
+      RsSpacing.s1,
+      RsSpacing.s4,
+      RsSpacing.s1,
+      0,
+    ),
+    child: Text(text, style: context.text.titleMedium),
+  );
 }
 
 /// Muted explanatory line.
@@ -92,6 +114,8 @@ class Note extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Text(text,
-      style: context.text.bodyMedium!.copyWith(color: context.rs.inkMuted));
+  Widget build(BuildContext context) => Text(
+    text,
+    style: context.text.bodyMedium!.copyWith(color: context.rs.inkMuted),
+  );
 }

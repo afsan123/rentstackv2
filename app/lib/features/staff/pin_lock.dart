@@ -42,16 +42,18 @@ class StaffSession extends Notifier<bool> {
   }
 }
 
-final staffSessionProvider =
-    NotifierProvider<StaffSession, bool>(StaffSession.new);
+final staffSessionProvider = NotifierProvider<StaffSession, bool>(
+  StaffSession.new,
+);
 
 /// Covers every staff screen, including pushed ones, while locked.
 class StaffLock extends ConsumerStatefulWidget {
-  const StaffLock(
-      {super.key,
-      required this.router,
-      required this.staff,
-      required this.child});
+  const StaffLock({
+    super.key,
+    required this.router,
+    required this.staff,
+    required this.child,
+  });
 
   final GoRouter router;
 
@@ -70,8 +72,10 @@ class _StaffLockState extends ConsumerState<StaffLock> {
   void initState() {
     super.initState();
     widget.router.routerDelegate.addListener(_routeChanged);
-    _timer = Timer.periodic(const Duration(seconds: 30),
-        (_) => ref.read(staffSessionProvider.notifier).lockIfIdle());
+    _timer = Timer.periodic(
+      const Duration(seconds: 30),
+      (_) => ref.read(staffSessionProvider.notifier).lockIfIdle(),
+    );
   }
 
   @override
@@ -137,72 +141,86 @@ class _PinScreenState extends ConsumerState<PinScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     Widget key(String d) => Expanded(
-          child: Padding(
-            padding: const EdgeInsets.all(RsSpacing.s1 + 2),
-            child: TextButton(
-              key: Key('pin-$d'),
-              style: TextButton.styleFrom(
-                minimumSize: const Size(64, 64),
-                foregroundColor: context.rs.ink,
-                backgroundColor: context.rs.surfaceSunken,
-                shape: const CircleBorder(),
-              ),
-              onPressed: () => _press(d),
-              child: Text(d, style: context.text.headlineSmall),
-            ),
+      child: Padding(
+        padding: const EdgeInsets.all(RsSpacing.s1 + 2),
+        child: TextButton(
+          key: Key('pin-$d'),
+          style: TextButton.styleFrom(
+            minimumSize: const Size(64, 64),
+            foregroundColor: context.rs.ink,
+            backgroundColor: context.rs.surfaceSunken,
+            shape: const CircleBorder(),
           ),
-        );
+          onPressed: () => _press(d),
+          child: Text(d, style: context.text.headlineSmall),
+        ),
+      ),
+    );
     return Scaffold(
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(RsSpacing.s5),
-            child: Column(
-              children: [
-                Text(l.pinTitle,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 360),
+              child: Column(
+                children: [
+                  Text(
+                    l.pinTitle,
                     style: context.text.titleLarge,
-                    textAlign: TextAlign.center),
-                Text(l.pinHint, style: context.text.bodySmall),
-                const SizedBox(height: RsSpacing.s3),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    for (var i = 0; i < demoPin.length; i++)
-                      Container(
-                        width: RsSpacing.s4,
-                        height: RsSpacing.s4,
-                        margin: const EdgeInsets.all(RsSpacing.s2),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: i < _pin.length
-                              ? context.rs.evergreen
-                              : context.rs.line,
+                    textAlign: TextAlign.center,
+                  ),
+                  Text(l.pinHint, style: context.text.bodySmall),
+                  const SizedBox(height: RsSpacing.s3),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      for (var i = 0; i < demoPin.length; i++)
+                        Container(
+                          width: RsSpacing.s4,
+                          height: RsSpacing.s4,
+                          margin: const EdgeInsets.all(RsSpacing.s2),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: i < _pin.length
+                                ? context.rs.evergreen
+                                : context.rs.line,
+                          ),
+                        ),
+                    ],
+                  ),
+                  if (_wrong)
+                    Text(
+                      l.pinWrong,
+                      style: context.text.labelLarge!.copyWith(
+                        color: context.rs.overdue,
+                      ),
+                    ),
+                  const SizedBox(height: RsSpacing.s3),
+                  for (final row in ['123', '456', '789'])
+                    Row(children: [for (final d in row.split('')) key(d)]),
+                  Row(
+                    children: [
+                      const Spacer(),
+                      key('0'),
+                      Expanded(
+                        child: IconButton(
+                          icon: Icon(
+                            Icons.backspace_outlined,
+                            semanticLabel: l.pinDelete,
+                          ),
+                          onPressed: _pin.isEmpty
+                              ? null
+                              : () => setState(
+                                  () =>
+                                      _pin = _pin.substring(0, _pin.length - 1),
+                                ),
                         ),
                       ),
-                  ],
-                ),
-                if (_wrong)
-                  Text(l.pinWrong,
-                      style: context.text.labelLarge!
-                          .copyWith(color: context.rs.overdue)),
-                const SizedBox(height: RsSpacing.s3),
-                for (final row in ['123', '456', '789'])
-                  Row(children: [for (final d in row.split('')) key(d)]),
-                Row(children: [
-                  const Spacer(),
-                  key('0'),
-                  Expanded(
-                    child: IconButton(
-                      icon: Icon(Icons.backspace_outlined,
-                          semanticLabel: l.pinDelete),
-                      onPressed: _pin.isEmpty
-                          ? null
-                          : () => setState(() =>
-                              _pin = _pin.substring(0, _pin.length - 1)),
-                    ),
+                    ],
                   ),
-                ]),
-              ],
+                ],
+              ),
             ),
           ),
         ),
