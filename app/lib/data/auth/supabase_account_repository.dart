@@ -80,6 +80,7 @@ class SupabaseAccountRepository implements AccountRepository {
     required AccountRole role,
     String? phone,
     String? email,
+    List<String> propertyIds = const [],
   }) => _guard(() async {
     await _db.rpc(
       'create_invite',
@@ -89,6 +90,7 @@ class SupabaseAccountRepository implements AccountRepository {
         'p_tenancy': null,
         'p_phone': phone,
         'p_email': email,
+        'p_properties': propertyIds,
       },
     );
   });

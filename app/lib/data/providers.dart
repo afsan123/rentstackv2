@@ -12,6 +12,8 @@ import 'auth/demo_auth_repository.dart';
 import 'auth/supabase_account_repository.dart';
 import 'auth/supabase_auth_repository.dart';
 import 'demo/demo_store.dart';
+import 'supabase/empty_repositories.dart';
+import 'supabase/supabase_property_repository.dart';
 
 /// Demo keeps everything in memory and signs in with any code. Live signs in
 /// through Supabase. `main` chooses live; tests and `RENTSTACK_DEMO=true`
@@ -71,15 +73,35 @@ final demoStoreProvider = Provider<DemoStore>((ref) {
   return store;
 });
 
-// Later phases replace these one at a time.
-final propertyRepoProvider =
-    Provider<PropertyRepository>((ref) => ref.watch(demoStoreProvider));
-final billingRepoProvider =
-    Provider<BillingRepository>((ref) => ref.watch(demoStoreProvider));
-final paymentRepoProvider =
-    Provider<PaymentRepository>((ref) => ref.watch(demoStoreProvider));
-final issueRepoProvider =
-    Provider<IssueRepository>((ref) => ref.watch(demoStoreProvider));
+// Later phases replace these one at a time. Live mode already reads
+// properties from Supabase; bills, payments and issues stay empty there
+// until their phases land, so nobody sees demo data next to real buildings.
+final propertyRepoProvider = Provider<PropertyRepository>((ref) {
+  if (ref.watch(appModeProvider) != AppMode.live) {
+    return ref.watch(demoStoreProvider);
+  }
+  final org = ref.watch(activeOrgProvider);
+  if (org == null) return EmptyPropertyRepository();
+  final repo = SupabasePropertyRepository(
+    Supabase.instance.client,
+    org,
+    ref.watch(clockProvider),
+  );
+  ref.onDispose(repo.dispose);
+  return repo;
+});
+final billingRepoProvider = Provider<BillingRepository>((ref) =>
+    ref.watch(appModeProvider) == AppMode.live
+        ? EmptyBillingRepository()
+        : ref.watch(demoStoreProvider));
+final paymentRepoProvider = Provider<PaymentRepository>((ref) =>
+    ref.watch(appModeProvider) == AppMode.live
+        ? EmptyPaymentRepository()
+        : ref.watch(demoStoreProvider));
+final issueRepoProvider = Provider<IssueRepository>((ref) =>
+    ref.watch(appModeProvider) == AppMode.live
+        ? EmptyIssueRepository()
+        : ref.watch(demoStoreProvider));
 
 final buildingsProvider = StreamProvider<List<Building>>(
     (ref) => ref.watch(propertyRepoProvider).watchBuildings());

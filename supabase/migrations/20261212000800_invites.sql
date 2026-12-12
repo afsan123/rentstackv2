@@ -14,6 +14,9 @@ create table public.invites (
   role public.org_role check (role is null or role in ('manager', 'staff')),
   -- Set for a tenant invite; null for a staff or manager invite.
   tenancy_id uuid,
+  -- Buildings a staff member is given when they accept. Staff only see the
+  -- properties they are assigned to; managers see them all.
+  property_ids uuid[] not null default '{}',
   -- Digits only, with country code (8801711000001). Exactly one of phone and email.
   phone text check (phone ~ '^[0-9]{8,15}$'),
   email text check (email = lower(btrim(email)) and position('@' in email) > 1),
@@ -24,6 +27,7 @@ create table public.invites (
   created_at timestamptz not null default now(),
   check (num_nonnulls(phone, email) = 1),
   check ((role is null) <> (tenancy_id is null)),
+  check (property_ids = '{}' or role = 'staff'),
   foreign key (tenancy_id, org_id) references public.tenancies (id, org_id) on delete cascade
 );
 create index invites_org_id_idx on public.invites (org_id);
@@ -67,7 +71,8 @@ create function public.create_invite(
   p_role public.org_role,
   p_tenancy uuid,
   p_phone text,
-  p_email text
+  p_email text,
+  p_properties uuid[] default '{}'
 ) returns uuid
 language plpgsql security definer set search_path = ''
 as $$
@@ -75,6 +80,7 @@ declare
   v_uid uuid := (select auth.uid());
   v_phone text := private.digits(p_phone);
   v_email text := lower(nullif(btrim(p_email), ''));
+  v_props uuid[] := coalesce(array(select distinct p from unnest(p_properties) as p), '{}');
   v_id uuid;
 begin
   if v_uid is null then
@@ -99,17 +105,28 @@ begin
     raise exception 'Give a phone number or an email, not both' using errcode = '22023';
   end if;
 
-  insert into public.invites (org_id, role, tenancy_id, phone, email, invited_by)
-  values (p_org, p_role, p_tenancy, v_phone, v_email, v_uid)
+  if cardinality(v_props) > 0 then
+    if p_role is distinct from 'staff' then
+      raise exception 'Only staff are given buildings' using errcode = '22023';
+    end if;
+    if exists (select 1 from unnest(v_props) as p
+               where not exists (select 1 from public.properties pr
+                                 where pr.id = p and pr.org_id = p_org)) then
+      raise exception 'That building is not in this organization' using errcode = '22023';
+    end if;
+  end if;
+
+  insert into public.invites (org_id, role, tenancy_id, phone, email, property_ids, invited_by)
+  values (p_org, p_role, p_tenancy, v_phone, v_email, v_props, v_uid)
   returning id into v_id;
   return v_id;
 exception
   when foreign_key_violation then
     raise exception 'That tenancy is not in this organization' using errcode = '22023';
 end $$;
-revoke execute on function public.create_invite(uuid, public.org_role, uuid, text, text)
+revoke execute on function public.create_invite(uuid, public.org_role, uuid, text, text, uuid[])
   from public, anon;
-grant execute on function public.create_invite(uuid, public.org_role, uuid, text, text)
+grant execute on function public.create_invite(uuid, public.org_role, uuid, text, text, uuid[])
   to authenticated;
 
 -- Pending invites for the signed-in user's phone or email.
@@ -159,6 +176,12 @@ begin
     insert into public.memberships (org_id, user_id, role)
     values (v_inv.org_id, v_uid, v_inv.role)
     on conflict (org_id, user_id) do nothing;
+    -- Buildings that were removed since the invite was made are skipped.
+    insert into public.member_property_scopes (user_id, org_id, property_id)
+    select v_uid, v_inv.org_id, pr.id
+    from public.properties pr
+    where pr.org_id = v_inv.org_id and pr.id = any (v_inv.property_ids)
+    on conflict do nothing;
   else
     update public.tenancies set tenant_user_id = v_uid
     where id = v_inv.tenancy_id and org_id = v_inv.org_id

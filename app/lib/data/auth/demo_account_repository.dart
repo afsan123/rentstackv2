@@ -26,5 +26,6 @@ class DemoAccountRepository implements AccountRepository {
     required AccountRole role,
     String? phone,
     String? email,
+    List<String> propertyIds = const [],
   }) async {}
 }

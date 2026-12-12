@@ -1,6 +1,6 @@
 -- Invites: who may create them, who may accept, and what accepting does.
 begin;
-select plan(23);
+select plan(29);
 
 select tests.seed_two_orgs();
 -- 'nobody' signs in with a phone; 'tenant_new' will be linked to a tenancy by email.
@@ -71,6 +71,29 @@ select tests.authenticate_as('nobody');
 select throws_ok(format($$ select public.accept_invite(%L) $$, tests.id('inv_old')),
   '42501', null, 'an expired invite fails');
 
+-- Staff are given buildings with the invite
+select tests.authenticate_as('owner_a');
+select throws_ok(format($$ select public.create_invite(%L, 'staff', null, '8801711000003', null, array[%L]::uuid[]) $$,
+  tests.id('org_a'), tests.id('prop_b1')), '22023', null,
+  'a building of another organization is refused');
+select throws_ok(format($$ select public.create_invite(%L, 'manager', null, '8801711000003', null, array[%L]::uuid[]) $$,
+  tests.id('org_a'), tests.id('prop_a1')), '22023', null,
+  'only staff are given buildings');
+select lives_ok(format($$ select public.create_invite(%L, 'staff', null, '8801711000004', null, array[%L, %L, %L]::uuid[]) $$,
+  tests.id('org_a'), tests.id('prop_a1'), tests.id('prop_a2'), tests.id('prop_a1')),
+  'an owner invites staff to two buildings');
+select tests.clear_authentication();
+update auth.users set phone = '8801711000004' where id = tests.uid('invitee_email');
+select tests.authenticate_as('invitee_email');
+select lives_ok(format($$ select public.accept_invite(%L) $$,
+  (select id from public.my_invites() where org_name = 'Org A' and not is_tenant order by expires_at limit 1)),
+  'the new caretaker accepts');
+select tests.clear_authentication();
+select is((select count(*)::int from public.member_property_scopes
+           where user_id = tests.uid('invitee_email')), 2, 'and is assigned both buildings');
+select ok(exists (select 1 from public.memberships
+  where user_id = tests.uid('invitee_email') and role = 'staff'), 'as staff');
+
 -- Tenant by email
 select tests.clear_authentication();
 update auth.users set email = 'tenant@example.com' where id = tests.uid('invitee_email');
@@ -84,7 +107,7 @@ select is((select tenant_user_id from public.tenancies where id = tests.id('ten_
 select tests.clear_authentication();
 select is((select count(*)::int from public.audit_logs
   where table_name = 'invites' and action = 'insert' and actor in (tests.uid('owner_a'), tests.uid('manager_a'))),
-  2, 'invites are audited');
+  3, 'invites are audited');
 
 select * from finish();
 rollback;

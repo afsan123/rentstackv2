@@ -6,6 +6,7 @@ import '../../design/theme.dart';
 import '../../design/widgets/phone_field.dart';
 import '../../design/widgets/rs_button.dart';
 import '../../domain/account.dart';
+import '../../domain/models.dart';
 
 /// Invites a caretaker or manager. They join when they sign in with the
 /// same phone number or email.
@@ -33,10 +34,21 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
   bool _saving = false;
   String? _error;
 
+  /// Unticked buildings; everything starts ticked.
+  final _unticked = <String>{};
+
   static final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
+  /// The buildings a caretaker would be given.
+  List<String> get _chosen => [
+    for (final b in ref.read(buildingsProvider).value ?? const <Building>[])
+      if (!_unticked.contains(b.id)) b.id,
+  ];
+
   bool get _ready =>
-      _byPhone ? _phone != null : _emailPattern.hasMatch(_email.trim());
+      (_byPhone ? _phone != null : _emailPattern.hasMatch(_email.trim())) &&
+      // A caretaker with no building would see nothing at all.
+      (_role != AccountRole.staff || _chosen.isNotEmpty);
 
   Future<void> _save() async {
     setState(() {
@@ -51,6 +63,7 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
             role: _role,
             phone: _byPhone ? _phone : null,
             email: _byPhone ? null : _email.trim().toLowerCase(),
+            propertyIds: _role == AccountRole.staff ? _chosen : const [],
           );
       if (!mounted) return;
       final l = context.l10n;
@@ -98,6 +111,21 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
               selected: {_role},
               onSelectionChanged: (s) => setState(() => _role = s.first),
             ),
+            if (_role == AccountRole.staff)
+              for (final b
+                  in ref.watch(buildingsProvider).value ?? const <Building>[])
+                CheckboxListTile(
+                  key: Key('invite-building-${b.id}'),
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  title: Text(b.name),
+                  value: !_unticked.contains(b.id),
+                  onChanged: (on) => setState(
+                    () => on == true
+                        ? _unticked.remove(b.id)
+                        : _unticked.add(b.id),
+                  ),
+                ),
             const SizedBox(height: RsSpacing.s3),
             SegmentedButton<bool>(
               segments: [

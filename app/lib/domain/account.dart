@@ -51,10 +51,12 @@ abstract interface class AccountRepository {
   Future<void> acceptInvite(String inviteId);
 
   /// An owner invites a manager or staff member by phone (E.164) or email.
+  /// Staff only see the buildings in [propertyIds]; managers see them all.
   Future<void> inviteMember({
     required String orgId,
     required AccountRole role,
     String? phone,
     String? email,
+    List<String> propertyIds = const [],
   });
 }

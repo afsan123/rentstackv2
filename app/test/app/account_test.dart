@@ -17,7 +17,15 @@ class FakeAccounts implements AccountRepository {
   final List<PendingInvite> _invites;
   final created = <String>[];
   final accepted = <String>[];
-  final invited = <({AccountRole role, String? phone, String? email})>[];
+  final invited =
+      <
+        ({
+          AccountRole role,
+          String? phone,
+          String? email,
+          List<String> propertyIds,
+        })
+      >[];
   bool rejectAccept = false;
 
   @override
@@ -50,7 +58,13 @@ class FakeAccounts implements AccountRepository {
     required AccountRole role,
     String? phone,
     String? email,
-  }) async => invited.add((role: role, phone: phone, email: email));
+    List<String> propertyIds = const [],
+  }) async => invited.add((
+    role: role,
+    phone: phone,
+    email: email,
+    propertyIds: propertyIds,
+  ));
 }
 
 void main() {
@@ -166,7 +180,13 @@ void main() {
     final c = await pumpApp(
       tester,
       location: '/onboarding',
-      overrides: live(accounts),
+      overrides: [
+        ...live(accounts),
+        // The database is not reachable here; any property store will do.
+        propertyRepoProvider.overrideWith(
+          (ref) => ref.watch(demoStoreProvider),
+        ),
+      ],
     );
     await tester.enterText(find.byKey(const Key('buildingName')), 'Noor House');
     await tester.enterText(find.byKey(const Key('area')), 'Mirpur');
@@ -188,7 +208,12 @@ void main() {
       tester,
       location: '/staff-list',
       role: Role.owner,
-      overrides: live(accounts),
+      overrides: [
+        ...live(accounts),
+        propertyRepoProvider.overrideWith(
+          (ref) => ref.watch(demoStoreProvider),
+        ),
+      ],
     );
     c.read(activeOrgProvider.notifier).set('org-1');
     await tester.pumpAndSettle();
@@ -198,6 +223,8 @@ void main() {
     await tapOn(tester, find.text('Save invitation'));
     expect(accounts.invited.single.role, AccountRole.staff);
     expect(accounts.invited.single.phone, '+8801712345678');
+    // Caretakers are given buildings: all of them unless unticked.
+    expect(accounts.invited.single.propertyIds, isNotEmpty);
     expect(find.text('Invitation saved.'), findsOneWidget);
   });
 }
