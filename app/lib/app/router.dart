@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../design/widgets/rs_tab_pages.dart';
 import '../features/auth/auth_screens.dart';
 import '../features/billing/bill_detail_screen.dart';
 import '../features/billing/billing_run_screen.dart';
@@ -36,16 +37,21 @@ const tabPaths = {
 String homeOf(Role role) => '/${role.name}/${tabPaths[role]!.first}';
 
 StatefulShellRoute _shell(Role role, Map<String, Widget> screens) =>
-    StatefulShellRoute.indexedStack(
+    StatefulShellRoute(
       builder: (context, state, shell) => RoleShell(role: role, shell: shell),
+      // Keeps every tab alive, and crossfades when you switch.
+      navigatorContainerBuilder: (context, shell, children) =>
+          RsTabPages(index: shell.currentIndex, children: children),
       branches: [
         for (final path in tabPaths[role]!)
-          StatefulShellBranch(routes: [
-            GoRoute(
-              path: '/${role.name}/$path',
-              builder: (_, _) => screens[path]!,
-            ),
-          ]),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/${role.name}/$path',
+                builder: (_, _) => screens[path]!,
+              ),
+            ],
+          ),
       ],
     );
 
@@ -56,26 +62,30 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/welcome', builder: (_, _) => const WelcomeScreen()),
       GoRoute(path: '/signin', builder: (_, _) => const SignInScreen()),
       GoRoute(path: '/role', builder: (_, _) => const RoleScreen()),
+      GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingScreen()),
       GoRoute(
-          path: '/onboarding', builder: (_, _) => const OnboardingScreen()),
+        path: '/bill/:id',
+        builder: (_, s) => BillDetailScreen(billId: s.pathParameters['id']!),
+      ),
       GoRoute(
-          path: '/bill/:id',
-          builder: (_, s) => BillDetailScreen(billId: s.pathParameters['id']!)),
+        path: '/receipt/:number',
+        builder: (_, s) => ReceiptScreen(number: s.pathParameters['number']!),
+      ),
       GoRoute(
-          path: '/receipt/:number',
-          builder: (_, s) =>
-              ReceiptScreen(number: s.pathParameters['number']!)),
-      GoRoute(
-          path: '/billing-run', builder: (_, _) => const BillingRunScreen()),
+        path: '/billing-run',
+        builder: (_, _) => const BillingRunScreen(),
+      ),
       GoRoute(path: '/report', builder: (_, _) => const ReportScreen()),
       GoRoute(
-          path: '/channels',
-          builder: (_, _) => const PaymentChannelsScreen()),
+        path: '/channels',
+        builder: (_, _) => const PaymentChannelsScreen(),
+      ),
       GoRoute(path: '/staff-list', builder: (_, _) => const StaffListScreen()),
       GoRoute(
-          path: '/tenancy/:unitId',
-          builder: (_, s) =>
-              TenancyFormScreen(unitId: s.pathParameters['unitId']!)),
+        path: '/tenancy/:unitId',
+        builder: (_, s) =>
+            TenancyFormScreen(unitId: s.pathParameters['unitId']!),
+      ),
       _shell(Role.owner, const {
         'home': OwnerHomeScreen(),
         'units': UnitsScreen(),
@@ -84,12 +94,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       }),
       GoRoute(path: '/issues', builder: (_, _) => const IssueListScreen()),
       GoRoute(
-          path: '/report-issue',
-          builder: (_, _) => const ReportIssueScreen()),
+        path: '/report-issue',
+        builder: (_, _) => const ReportIssueScreen(),
+      ),
       GoRoute(
-          path: '/issue/:id',
-          builder: (_, s) =>
-              IssueDetailScreen(issueId: s.pathParameters['id']!)),
+        path: '/issue/:id',
+        builder: (_, s) => IssueDetailScreen(issueId: s.pathParameters['id']!),
+      ),
       _shell(Role.staff, const {
         'today': TodayScreen(),
         'issues': IssueListScreen(),
