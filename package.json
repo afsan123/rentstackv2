@@ -7,7 +7,8 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
-    "db:lint": "supabase db lint --level warning"
+    "db:lint": "supabase db lint --level warning",
+    "db:advisors": "node supabase/advisors-check.mjs"
   },
   "devDependencies": {
     "supabase": "3.6.0"

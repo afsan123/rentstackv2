@@ -1,10 +1,11 @@
 # RentStack
 
 Rent and building operations for Bangladesh. Currently a UI demo on in-memory
-data; the backend is not built yet.
+data; the database (Supabase, `supabase/`) is being built behind it.
 
 - `app/` Flutter (Riverpod, go_router). See `app/README.md`.
 - `web/` Next.js tenant pages. See `web/README.md` and `web/AGENTS.md`.
+- `supabase/` database migrations and pgTAP tests. See `supabase/README.md`.
 - `RentStack/` design system. Read-only source material.
 - Spec: `RentStack — Architecture, User Flow, Design System & UX Recommendations.md`
 - Roadmap: `docs/superpowers/plans/2026-12-09-rentstack-ui-demo.md`
@@ -15,6 +16,7 @@ data; the backend is not built yet.
 cd app && flutter analyze && flutter test
 cd app && flutter test integration_test -d linux
 cd web && pnpm test && pnpm lint && pnpm build
+pnpm db:reset && pnpm db:test && pnpm db:lint && pnpm db:advisors   # see supabase/README.md
 ```
 
 ## Rules

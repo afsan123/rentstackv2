@@ -10,8 +10,11 @@ records payments and never holds the money.
 **Phase 0 (UI demo) is complete.** Every MVP screen works in Bangla and English
 on in-memory demo data. Nothing is sent anywhere, and closing the app resets it.
 
-Next: Phase 1, the backend foundation (database schema and access rules),
-alongside owner interviews. See the
+**Phase 1 (backend foundation) is complete:** the database schema, access rules
+and a test suite that proves every cross-organization access is denied
+([`supabase/`](supabase/README.md)). The app does not use it yet.
+
+Next: Phase 2, sign-in and property, alongside owner interviews. See the
 [roadmap](docs/superpowers/plans/2026-12-09-rentstack-ui-demo.md).
 
 ## What's here

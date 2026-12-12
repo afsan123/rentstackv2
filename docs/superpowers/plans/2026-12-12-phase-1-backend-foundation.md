@@ -10,6 +10,18 @@
 
 **Spec:** `RentStack — Architecture, User Flow, Design System & UX Recommendations.md`, sections "Data, ledger and security architecture" and "Revised MVP scope and build order". Roadmap: `docs/superpowers/plans/2026-12-09-rentstack-ui-demo.md`, Phase 1.
 
+## Status: built (12 December 2026)
+
+Done and green locally: 613 pgTAP tests, `db:lint` and `db:advisors` clean. How the build differs from the tasks below:
+
+- **Podman, not Docker.** Rootless Podman runs the local stack (`DOCKER_HOST` pointed at its socket); `supabase/README.md` has the commands. The `db:start` script leaves out services the database tests don't need.
+- **Own test helpers** (`tests.uid`, `create_user`, `authenticate_as`, `as_try`, `seed_two_orgs`) instead of the vendored basejump package: fewer dependencies, about 80 lines.
+- **Config file** is `supabase/config.jsonc` (CLI 3.6.0 writes JSONC, not TOML).
+- **Caretaker name directory is a function**, `public.tenancy_directory()`, not a view: the advisor flags SECURITY DEFINER views as errors. Policies were also merged to one SELECT policy per table (migration `20261212000700_advisor_fixes.sql`).
+- **Matrix** (`90_matrix.test.sql`) is data-driven: 9 personas (adds `staff_b`) × tables × 4 operations × both organizations, plus 8 named attacks and three guards (every table in the matrix, RLS on, `anon` holds no privilege). Deliberately granting `anon` read on `tenancies` makes it fail, as it should.
+- **Not yet done:** the GitHub workflow (`.github/workflows/db.yml`) is written but has not run on GitHub; no push has been made.
+- **Note:** web commit `03dae53` calls Supabase RPCs (`get_bill_by_token`, `get_receipt_by_token`, `submit_payment_claim`) that exist on the hosted project but not in these migrations. Phases 4 and 5 must bring them under migrations.
+
 ## Global Constraints
 
 - Money is `BIGINT` poisha; every money-bearing row has `currency text not null default 'BDT' check (currency = 'BDT')`; amounts are `>= 0` unless a column's doc says otherwise.

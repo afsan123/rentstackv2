@@ -24,7 +24,9 @@ That order also helps validation: the demo is the clickable prototype the archit
 
 Still open from "Verification": the manual walkthrough in Bangla at 130% font and the hand-off to one owner and one caretaker.
 
-**Next:** Phase 1 (backend foundation), with owner interviews alongside.
+**Phase 1 (backend foundation) is complete** (12 December 2026): schema, access rules, audit log and a pgTAP suite; see `docs/superpowers/plans/2026-12-12-phase-1-backend-foundation.md` and `supabase/README.md`.
+
+**Next:** Phase 2 (sign-in and property), with owner interviews alongside.
 
 ### Where the build differs from the tasks below
 
