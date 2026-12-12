@@ -324,8 +324,8 @@
       // Local only: these two numbers always get code 123456 and send no SMS.
       // A real provider (Bangladesh delivery) is chosen later; email codes work meanwhile.
       "test_otp": {
-        "8801711000001": "123456",
-        "8801711000002": "123456"
+        "8801729530153": "123456",
+        "8801970279556": "123456"
       },
 
       // Configure one of the supported SMS providers: `twilio`, `twilio_verify`, `messagebird`, `textlocal`, `vonage`.

@@ -30,10 +30,10 @@ void main() {
     // Owner signs in with a test number (fixed code 123456 on the local stack).
     final owner = _client();
     final auth = SupabaseAuthRepository(owner.auth);
-    final phone = const PhoneTarget('+8801711000001');
+    final phone = const PhoneTarget('+8801729530153');
     await auth.sendCode(phone);
     final user = await auth.verifyCode(phone, '123456');
-    expect(user.phone, '+8801711000001');
+    expect(user.phone, '+8801729530153');
 
     // A wrong code is refused with the right reason.
     await expectLater(
@@ -117,7 +117,7 @@ void main() {
     // Someone else, signed in, asking for the same organization gets nothing.
     final stranger = _client();
     final strangerAuth = SupabaseAuthRepository(stranger.auth);
-    const other = PhoneTarget('+8801711000002');
+    const other = PhoneTarget('+8801970279556');
     await strangerAuth.sendCode(other);
     await strangerAuth.verifyCode(other, '123456');
     final peek = SupabasePropertyRepository(stranger, org, DateTime.now);
@@ -133,7 +133,7 @@ void main() {
     await accounts.inviteMember(
       orgId: org,
       role: AccountRole.staff,
-      phone: '+8801711000002',
+      phone: '+8801970279556',
       propertyIds: [id],
     );
     final strangerAccounts = SupabaseAccountRepository(stranger);

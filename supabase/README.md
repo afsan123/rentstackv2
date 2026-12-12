@@ -29,8 +29,8 @@ and a mail inbox):
 pnpm db:stop && pnpm db:start:api
 ```
 
-Locally the sign-in codes are free: the numbers `+8801711000001` and
-`+8801711000002` always take code `123456`, and email codes land in the inbox at
+Locally the sign-in codes are free: the numbers `+8801729530153` and
+`+8801970279556` always take code `123456`, and email codes land in the inbox at
 <http://127.0.0.1:54324>. This is set in `config.jsonc` (`auth.sms.test_otp`, and
 `templates/code.html` puts the six digits in the email). Real SMS needs a
 provider, which is set on the hosted project, never in this file.
