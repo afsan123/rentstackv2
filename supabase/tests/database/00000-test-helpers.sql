@@ -56,19 +56,54 @@ end $$;
 
 grant execute on all functions in schema tests to anon, authenticated;
 
+-- Runs one statement and says whether it did something: 'allow' if it ran
+-- and touched at least one row, 'deny' if it errored or touched none. Whatever
+-- it did is rolled back, so a probe never changes the test's data.
+create or replace function tests.try_sql(p_sql text) returns text
+language plpgsql as $$
+declare v_rows bigint;
+begin
+  begin
+    execute p_sql;
+    get diagnostics v_rows = row_count;
+    raise exception using errcode = 'RS001', message = v_rows::text;
+  exception
+    when sqlstate 'RS001' then
+      return case when sqlerrm::bigint > 0 then 'allow' else 'deny' end;
+    when others then
+      return 'deny';
+  end;
+end $$;
+
+-- try_sql as a given persona ('anon' for the anonymous role).
+create or replace function tests.as_try(p_persona text, p_sql text) returns text
+language plpgsql as $$
+declare v_result text;
+begin
+  if p_persona = 'anon' then
+    perform tests.authenticate_as_anon();
+  else
+    perform tests.authenticate_as(p_persona);
+  end if;
+  v_result := tests.try_sql(p_sql);
+  perform tests.clear_authentication();
+  return v_result;
+end $$;
+grant execute on function tests.try_sql(text), tests.as_try(text, text) to anon, authenticated;
+
 -- A stable id per fixture label (orgs, properties, units, tenancies).
 create or replace function tests.id(p_label text) returns uuid
 language sql immutable as $$ select md5('rentstack-test-id:' || p_label)::uuid $$;
 
 -- Two organizations and the personas every test uses:
---   owner_a, manager_a, staff_a1, staff_a2 (org A); owner_b (org B);
+--   owner_a, manager_a, staff_a1, staff_a2 (org A); owner_b, staff_b (org B);
 --   tenant_a (a tenant, no membership); nobody (signed in, nothing).
 -- Run it as the superuser at the start of a test, before authenticate_as().
 create or replace function tests.seed_two_orgs() returns void
 language plpgsql as $$
 begin
   perform tests.create_user(n) from unnest(array[
-    'owner_a', 'manager_a', 'staff_a1', 'staff_a2', 'tenant_a', 'owner_b', 'nobody'
+    'owner_a', 'manager_a', 'staff_a1', 'staff_a2', 'tenant_a', 'owner_b', 'staff_b', 'nobody'
   ]) as n;
 
   insert into public.organizations (id, name) values
@@ -79,22 +114,26 @@ begin
     (tests.id('org_a'), tests.uid('manager_a'), 'manager'),
     (tests.id('org_a'), tests.uid('staff_a1'), 'staff'),
     (tests.id('org_a'), tests.uid('staff_a2'), 'staff'),
-    (tests.id('org_b'), tests.uid('owner_b'), 'owner');
+    (tests.id('org_b'), tests.uid('owner_b'), 'owner'),
+    (tests.id('org_b'), tests.uid('staff_b'), 'staff');
 
   insert into public.properties (id, org_id, name, area) values
     (tests.id('prop_a1'), tests.id('org_a'), 'A1', 'Mirpur'),
     (tests.id('prop_a2'), tests.id('org_a'), 'A2', 'Uttara'),
-    (tests.id('prop_b1'), tests.id('org_b'), 'B1', 'Dhanmondi');
+    (tests.id('prop_b1'), tests.id('org_b'), 'B1', 'Dhanmondi'),
+    (tests.id('prop_b2'), tests.id('org_b'), 'B2', 'Banani');
 
   insert into public.units (id, org_id, property_id, code, floor, default_rent, occupancy) values
     (tests.id('unit_a1_101'), tests.id('org_a'), tests.id('prop_a1'), '101', 1, 1850000, 'occupied'),
     (tests.id('unit_a1_102'), tests.id('org_a'), tests.id('prop_a1'), '102', 1, 1850000, 'vacant'),
     (tests.id('unit_a2_101'), tests.id('org_a'), tests.id('prop_a2'), '101', 1, 2000000, 'occupied'),
-    (tests.id('unit_b1_101'), tests.id('org_b'), tests.id('prop_b1'), '101', 1, 2200000, 'occupied');
+    (tests.id('unit_b1_101'), tests.id('org_b'), tests.id('prop_b1'), '101', 1, 2200000, 'occupied'),
+    (tests.id('unit_b1_102'), tests.id('org_b'), tests.id('prop_b1'), '102', 1, 2200000, 'vacant');
 
   insert into public.member_property_scopes (user_id, org_id, property_id) values
     (tests.uid('staff_a1'), tests.id('org_a'), tests.id('prop_a1')),
-    (tests.uid('staff_a2'), tests.id('org_a'), tests.id('prop_a2'));
+    (tests.uid('staff_a2'), tests.id('org_a'), tests.id('prop_a2')),
+    (tests.uid('staff_b'), tests.id('org_b'), tests.id('prop_b1'));
 
   -- tenant_a rents A1-101; org B's tenant has no account.
   insert into public.tenancies

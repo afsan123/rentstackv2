@@ -1,0 +1,220 @@
+-- Every persona x every table x select/insert/update/delete, against the
+-- persona's own organization and against the other one. A new table in
+-- `public` is not done until it has a row in `kind_expects` below (the guard
+-- test at the end fails if one is missing).
+begin;
+select no_plan();
+
+select tests.seed_two_orgs();
+
+-- What each kind of persona may do on its own organization's rows.
+-- s = select, i = insert, u = update, d = delete. Anything not listed is denied,
+-- and every persona is denied everything on the other organization's rows.
+create temp table kind_expects (kind text, tbl text, ops text);
+insert into kind_expects values
+  ('owner',   'organizations',         's'),
+  ('owner',   'memberships',           'siud'),
+  ('owner',   'properties',            'siud'),
+  ('owner',   'units',                 'siud'),
+  ('owner',   'member_property_scopes','sid'),
+  ('owner',   'tenancies',             'siud'),
+  ('owner',   'tenancy_directory',     's'),
+  ('owner',   'audit_logs',            's'),
+  ('manager', 'organizations',         's'),
+  ('manager', 'memberships',           's'),
+  ('manager', 'properties',            'siud'),
+  ('manager', 'units',                 'siud'),
+  ('manager', 'member_property_scopes',''),
+  ('manager', 'tenancies',             'siud'),
+  ('manager', 'tenancy_directory',     's'),
+  ('manager', 'audit_logs',            ''),
+  ('staff',   'organizations',         's'),
+  ('staff',   'memberships',           's'),
+  ('staff',   'properties',            's'),
+  ('staff',   'units',                 's'),
+  ('staff',   'member_property_scopes','s'),
+  ('staff',   'tenancies',             ''),
+  ('staff',   'tenancy_directory',     's'),
+  ('staff',   'audit_logs',            ''),
+  ('tenant',  'organizations',         ''),
+  ('tenant',  'memberships',           ''),
+  ('tenant',  'properties',            's'),
+  ('tenant',  'units',                 's'),
+  ('tenant',  'member_property_scopes',''),
+  ('tenant',  'tenancies',             's'),
+  ('tenant',  'tenancy_directory',     ''),
+  ('tenant',  'audit_logs',            ''),
+  ('nobody',  'organizations',         ''),
+  ('nobody',  'memberships',           ''),
+  ('nobody',  'properties',            ''),
+  ('nobody',  'units',                 ''),
+  ('nobody',  'member_property_scopes',''),
+  ('nobody',  'tenancies',             ''),
+  ('nobody',  'tenancy_directory',     ''),
+  ('nobody',  'audit_logs',            ''),
+  ('anon',    'organizations',         ''),
+  ('anon',    'memberships',           ''),
+  ('anon',    'properties',            ''),
+  ('anon',    'units',                 ''),
+  ('anon',    'member_property_scopes',''),
+  ('anon',    'tenancies',             ''),
+  ('anon',    'tenancy_directory',     ''),
+  ('anon',    'audit_logs',            '');
+
+-- Where a persona differs from their kind. staff_a2 is scoped to A2, which has
+-- no tenancy, so the name directory (A1's tenant) is empty for them.
+create temp table persona_overrides (persona text, tbl text, ops text);
+insert into persona_overrides values ('staff_a2', 'tenancy_directory', '');
+
+-- The statement that exercises one operation on one table, aimed at one
+-- organization ('a' or 'b'). The same statement is run by every persona.
+create function pg_temp.probe(p_tbl text, p_op text, t text) returns text
+language plpgsql as $f$
+declare
+  org uuid := tests.id('org_' || t);
+  prop uuid := tests.id('prop_' || t || '1');
+  prop2 uuid := tests.id('prop_' || t || '2');
+  unit102 uuid := tests.id('unit_' || t || '1_102');
+  staff uuid := tests.uid(case t when 'a' then 'staff_a1' else 'staff_b' end);
+begin
+  if p_op = 's' then
+    if p_tbl = 'organizations' then
+      return format('select 1 from public.organizations where id = %L', org);
+    end if;
+    return format('select 1 from public.%I where org_id = %L', p_tbl, org);
+  end if;
+  return case p_tbl || '.' || p_op
+    when 'organizations.i' then $$insert into public.organizations (name) values ('x')$$
+    when 'organizations.u' then format('update public.organizations set name = name where id = %L', org)
+    when 'organizations.d' then format('delete from public.organizations where id = %L', org)
+    when 'memberships.i' then format($$insert into public.memberships (org_id, user_id, role) values (%L, %L, 'staff')$$, org, tests.uid('nobody'))
+    when 'memberships.u' then format($$update public.memberships set role = role where org_id = %L and role = 'staff'$$, org)
+    when 'memberships.d' then format($$delete from public.memberships where org_id = %L and role = 'staff'$$, org)
+    when 'properties.i' then format($$insert into public.properties (org_id, name, area) values (%L, 'N', 'Z')$$, org)
+    when 'properties.u' then format('update public.properties set name = name where org_id = %L', org)
+    when 'properties.d' then format('delete from public.properties where id = %L', prop)
+    when 'units.i' then format($$insert into public.units (org_id, property_id, code, floor, default_rent, occupancy) values (%L, %L, 'Z9', 1, 1, 'vacant')$$, org, prop)
+    when 'units.u' then format('update public.units set floor = floor where org_id = %L', org)
+    when 'units.d' then format('delete from public.units where org_id = %L', org)
+    when 'member_property_scopes.i' then format('insert into public.member_property_scopes (user_id, org_id, property_id) values (%L, %L, %L)', staff, org, prop2)
+    when 'member_property_scopes.u' then format('update public.member_property_scopes set org_id = org_id where org_id = %L', org)
+    when 'member_property_scopes.d' then format('delete from public.member_property_scopes where org_id = %L', org)
+    when 'tenancies.i' then format($$insert into public.tenancies (org_id, unit_id, tenant_name, rent, started_on) values (%L, %L, 'N', 1, '2026-02-01')$$, org, unit102)
+    when 'tenancies.u' then format('update public.tenancies set rent = rent where org_id = %L', org)
+    when 'tenancies.d' then format('delete from public.tenancies where org_id = %L', org)
+    when 'audit_logs.i' then $$insert into public.audit_logs (table_name, action) values ('x', 'insert')$$
+    when 'audit_logs.u' then format('update public.audit_logs set action = action where org_id = %L', org)
+    when 'audit_logs.d' then format('delete from public.audit_logs where org_id = %L', org)
+  end;
+end $f$;
+
+create temp table matrix_results (
+  persona text, target text, tbl text, op text, expected text, got text
+);
+
+do $run$
+declare
+  p record; k record; o text; tgt text; sql text; want boolean;
+begin
+  for p in select * from (values
+      ('owner_a', 'a', 'owner'), ('manager_a', 'a', 'manager'),
+      ('staff_a1', 'a', 'staff'), ('staff_a2', 'a', 'staff'),
+      ('tenant_a', 'a', 'tenant'),
+      ('owner_b', 'b', 'owner'), ('staff_b', 'b', 'staff'),
+      ('nobody', null, 'nobody'), ('anon', null, 'anon')
+    ) as v(name, org, kind)
+  loop
+    for tgt in select unnest(array['a', 'b']) loop
+      for k in select * from kind_expects where kind = p.kind loop
+        foreach o in array case when k.tbl = 'tenancy_directory' then array['s']
+                                else array['s', 'i', 'u', 'd'] end loop
+          sql := pg_temp.probe(k.tbl, o, tgt);
+          want := p.org = tgt and position(o in coalesce(
+            (select po.ops from persona_overrides po
+             where po.persona = p.name and po.tbl = k.tbl), k.ops)) > 0;
+          insert into matrix_results values (
+            p.name, tgt, k.tbl, o,
+            case when want then 'allow' else 'deny' end,
+            tests.as_try(p.name, sql));
+        end loop;
+      end loop;
+    end loop;
+  end loop;
+end $run$;
+
+select ok(
+  expected = got,
+  format('%s on %s: %s %s org %s', persona, tbl, expected, op, upper(target)))
+from matrix_results
+order by persona, tbl, target, op;
+
+-- Cross-organization attacks, each a specific way to get at another
+-- organization's data.
+select is(tests.as_try('owner_a', format(
+    $$ insert into public.units (org_id, property_id, code, floor, default_rent, occupancy)
+       values (%L, %L, 'X1', 1, 1, 'vacant') $$, tests.id('org_b'), tests.id('prop_b1'))),
+  'deny', 'owner_a cannot create a unit in org B, naming org B and its property');
+select is(tests.as_try('owner_a', format(
+    $$ update public.units set org_id = %L where id = %L $$,
+    tests.id('org_b'), tests.id('unit_a1_101'))),
+  'deny', 'owner_a cannot move a unit into org B');
+select is(tests.as_try('owner_a', format(
+    $$ select 1 from public.units where org_id = %L $$, tests.id('org_b'))),
+  'deny', 'owner_a selecting org B''s units by filter gets nothing');
+select is(tests.as_try('owner_a', format(
+    $$ insert into public.memberships (org_id, user_id, role) values (%L, %L, 'owner') $$,
+    tests.id('org_b'), tests.uid('owner_a'))),
+  'deny', 'owner_a cannot add themselves to org B');
+select is(tests.as_try('staff_a1', format(
+    $$ select 1 from public.units where property_id = %L $$, tests.id('prop_a2'))),
+  'deny', 'staff_a1 cannot read units of a property they are not scoped to');
+select is(tests.as_try('tenant_a', format(
+    $$ insert into public.tenancies (org_id, unit_id, tenant_user_id, tenant_name, rent, started_on)
+       values (%L, %L, %L, 'Me', 1, '2026-02-01') $$,
+    tests.id('org_a'), tests.id('unit_a1_102'), tests.uid('tenant_a'))),
+  'deny', 'a tenant cannot give themselves a tenancy');
+select is(tests.as_try('owner_b', format(
+    $$ select 1 from public.audit_logs where org_id = %L $$, tests.id('org_a'))),
+  'deny', 'owner_b cannot read org A''s audit log');
+select is(tests.as_try('manager_a', format(
+    $$ update public.memberships set role = 'owner' where user_id = %L $$, tests.uid('manager_a'))),
+  'deny', 'a manager cannot promote themselves to owner');
+
+-- Tables with no organization: reference data and people.
+select is(tests.as_try('tenant_a', 'select 1 from public.role_capabilities'), 'allow',
+  'any signed-in user can read the capability presets');
+select is(tests.as_try('anon', 'select 1 from public.role_capabilities'), 'deny',
+  'anon cannot');
+select is(tests.as_try('owner_a', 'delete from public.role_capabilities'), 'deny',
+  'nobody can edit the presets through the API');
+select is(tests.as_try('owner_a', format($$ select 1 from public.profiles where user_id = %L $$, tests.uid('owner_a'))),
+  'allow', 'a user reads their own profile');
+select is(tests.as_try('owner_a', format($$ select 1 from public.profiles where user_id = %L $$, tests.uid('manager_a'))),
+  'deny', 'but not another user''s');
+select is(tests.as_try('owner_a', format($$ update public.profiles set display_name = 'Me' where user_id = %L $$, tests.uid('owner_a'))),
+  'allow', 'a user edits their own display name');
+select is(tests.as_try('owner_a', format($$ update public.profiles set display_name = 'X' where user_id = %L $$, tests.uid('manager_a'))),
+  'deny', 'but not another user''s');
+select is(tests.as_try('anon', 'select 1 from public.profiles'), 'deny', 'anon reads no profiles');
+
+-- Guards: a new table or view cannot slip in unchecked.
+select is_empty(
+  $$ select c.relname from pg_class c
+     where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'v', 'p')
+       and c.relname not in (select tbl from kind_expects)
+       and c.relname not in ('profiles', 'role_capabilities') $$,
+  'every table and view in public is in the matrix');
+select is_empty(
+  $$ select tablename from pg_tables where schemaname = 'public' and not rowsecurity $$,
+  'row level security is on for every table');
+select is_empty(
+  $$ select c.relname from pg_class c
+     where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'v', 'p')
+       and (has_table_privilege('anon', c.oid, 'select')
+         or has_table_privilege('anon', c.oid, 'insert')
+         or has_table_privilege('anon', c.oid, 'update')
+         or has_table_privilege('anon', c.oid, 'delete')) $$,
+  'anon holds no privilege on any table or view');
+
+select * from finish();
+rollback;

@@ -88,8 +88,6 @@ select is((select count(*)::int from public.properties), 1, 'and their own build
 
 -- Review focus 4: staff in org A who is also a tenant in org B.
 select tests.clear_authentication();
-insert into public.units (id, org_id, property_id, code, floor, default_rent, occupancy)
-values (tests.id('unit_b1_102'), tests.id('org_b'), tests.id('prop_b1'), '102', 1, 1000, 'occupied');
 insert into public.tenancies (org_id, unit_id, tenant_user_id, tenant_name, rent, started_on)
 values (tests.id('org_b'), tests.id('unit_b1_102'), tests.uid('staff_a1'), 'Staff A1 at home', 1000, '2026-01-01');
 select tests.authenticate_as('staff_a1');
