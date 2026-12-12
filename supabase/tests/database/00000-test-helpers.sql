@@ -10,10 +10,10 @@ grant usage on schema tests to anon, authenticated;
 -- A stable id per persona name, so tests can refer to a user before and
 -- after creating them.
 create or replace function tests.uid(p_name text) returns uuid
-language sql immutable as $$ select md5('rentstack-test-user:' || p_name)::uuid $$;
+language sql immutable set search_path = '' as $$ select md5('rentstack-test-user:' || p_name)::uuid $$;
 
 create or replace function tests.create_user(p_name text) returns uuid
-language plpgsql as $$
+language plpgsql set search_path = '' as $$
 declare v_id uuid := tests.uid(p_name);
 begin
   insert into auth.users (id, aud, role, email, raw_app_meta_data, raw_user_meta_data,
@@ -26,7 +26,7 @@ end $$;
 
 -- Acts as a signed-in user for the rest of the transaction.
 create or replace function tests.authenticate_as(p_name text) returns void
-language plpgsql as $$
+language plpgsql set search_path = '' as $$
 begin
   perform tests.clear_authentication();
   perform set_config('request.jwt.claims',
@@ -37,7 +37,7 @@ begin
 end $$;
 
 create or replace function tests.authenticate_as_anon() returns void
-language plpgsql as $$
+language plpgsql set search_path = '' as $$
 begin
   perform tests.clear_authentication();
   perform set_config('request.jwt.claims', json_build_object('role', 'anon')::text, true);
@@ -46,7 +46,7 @@ begin
 end $$;
 
 create or replace function tests.clear_authentication() returns void
-language plpgsql as $$
+language plpgsql set search_path = '' as $$
 begin
   execute 'reset role';
   perform set_config('request.jwt.claims', '', true);
@@ -60,7 +60,7 @@ grant execute on all functions in schema tests to anon, authenticated;
 -- and touched at least one row, 'deny' if it errored or touched none. Whatever
 -- it did is rolled back, so a probe never changes the test's data.
 create or replace function tests.try_sql(p_sql text) returns text
-language plpgsql as $$
+language plpgsql set search_path = '' as $$
 declare v_rows bigint;
 begin
   begin
@@ -77,7 +77,7 @@ end $$;
 
 -- try_sql as a given persona ('anon' for the anonymous role).
 create or replace function tests.as_try(p_persona text, p_sql text) returns text
-language plpgsql as $$
+language plpgsql set search_path = '' as $$
 declare v_result text;
 begin
   if p_persona = 'anon' then
@@ -93,14 +93,14 @@ grant execute on function tests.try_sql(text), tests.as_try(text, text) to anon,
 
 -- A stable id per fixture label (orgs, properties, units, tenancies).
 create or replace function tests.id(p_label text) returns uuid
-language sql immutable as $$ select md5('rentstack-test-id:' || p_label)::uuid $$;
+language sql immutable set search_path = '' as $$ select md5('rentstack-test-id:' || p_label)::uuid $$;
 
 -- Two organizations and the personas every test uses:
 --   owner_a, manager_a, staff_a1, staff_a2 (org A); owner_b, staff_b (org B);
 --   tenant_a (a tenant, no membership); nobody (signed in, nothing).
 -- Run it as the superuser at the start of a test, before authenticate_as().
 create or replace function tests.seed_two_orgs() returns void
-language plpgsql as $$
+language plpgsql set search_path = '' as $$
 begin
   perform tests.create_user(n) from unnest(array[
     'owner_a', 'manager_a', 'staff_a1', 'staff_a2', 'tenant_a', 'owner_b', 'staff_b', 'nobody'

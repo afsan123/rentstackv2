@@ -1,4 +1,4 @@
--- Every persona x every table x select/insert/update/delete, against the
+-- Every persona x every table (and the directory function) x select/insert/update/delete, against the
 -- persona's own organization and against the other one. A new table in
 -- `public` is not done until it has a row in `kind_expects` below (the guard
 -- test at the end fails if one is missing).
@@ -80,6 +80,9 @@ begin
   if p_op = 's' then
     if p_tbl = 'organizations' then
       return format('select 1 from public.organizations where id = %L', org);
+    end if;
+    if p_tbl = 'tenancy_directory' then
+      return format('select 1 from public.tenancy_directory() where org_id = %L', org);
     end if;
     return format('select 1 from public.%I where org_id = %L', p_tbl, org);
   end if;

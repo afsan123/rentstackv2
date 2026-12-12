@@ -77,8 +77,8 @@ select is_empty(
 
 select tests.authenticate_as('staff_a1');
 select is((select count(*)::int from public.tenancies), 0, 'staff cannot read tenancies');
-select is((select count(*)::int from public.tenancy_directory), 1, 'staff see the name-only directory');
-select throws_ok($$ select phone from public.tenancy_directory $$, '42703', null,
+select is((select count(*)::int from public.tenancy_directory()), 1, 'staff see the name-only directory');
+select throws_ok($$ select phone from public.tenancy_directory() $$, '42703', null,
   'the directory has no phone column');
 
 select tests.authenticate_as('tenant_a');
