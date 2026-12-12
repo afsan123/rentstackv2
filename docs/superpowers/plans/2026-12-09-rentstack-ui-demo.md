@@ -30,7 +30,9 @@ Still open from "Verification": the manual walkthrough in Bangla at 130% font an
 
 Also on the branch: `supabase_flutter` initialised at startup (nothing reads from it), the tenant web pages calling Supabase functions when configured, and a teammate's iOS build workflow.
 
-**Next:** Phase 2 (sign-in and property), with owner interviews alongside.
+**Phase 2 (sign-in and property) is built** (12 December 2026), on `feat/phase-2-sign-in`: phone or email code sign-in, roles and invites from the database, buildings, units and tenancies on Supabase; see `docs/superpowers/plans/2026-12-12-phase-2-sign-in-and-property.md`.
+
+**Next:** the hosted project (apply migrations, choose an SMS provider), then Phase 3 (the ledger), with owner interviews alongside.
 
 ### Where the build differs from the tasks below
 

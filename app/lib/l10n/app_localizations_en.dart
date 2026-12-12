@@ -750,4 +750,78 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get discard => 'Discard';
+
+  @override
+  String get signInWithPhone => 'Phone';
+
+  @override
+  String get signInWithEmail => 'Email';
+
+  @override
+  String get emailLabel => 'Email address';
+
+  @override
+  String get emailInvalid => 'Enter a valid email address.';
+
+  @override
+  String get sendCodeHelpEmail =>
+      'A 6-digit code goes to this address by email.';
+
+  @override
+  String get sendCodeBlockedEmail => 'Enter your email address first.';
+
+  @override
+  String codeSentTo(String target) {
+    return 'Code sent to $target.';
+  }
+
+  @override
+  String get codeTooSoon => 'Too many tries. Wait a little and try again.';
+
+  @override
+  String get codeWrong =>
+      'That code is wrong or has expired. Go back and send a new one.';
+
+  @override
+  String get codeFailed =>
+      'Could not reach the server. Check your connection and try again.';
+
+  @override
+  String get roleManager => 'Manager';
+
+  @override
+  String get invitationsTitle => 'Invitations';
+
+  @override
+  String get acceptInvite => 'Accept';
+
+  @override
+  String get noRolesYet =>
+      'You are not part of any building yet. Set up yours, or ask an owner to invite you with this phone number or email.';
+
+  @override
+  String get accountLoadFailed =>
+      'Could not load your buildings. Check your connection.';
+
+  @override
+  String get inviteInvalid => 'This invitation is no longer valid.';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String get inviteMember => 'Invite someone';
+
+  @override
+  String get inviteHelp =>
+      'They join when they sign in with this phone number or email.';
+
+  @override
+  String get inviteSaved => 'Invitation saved.';
+
+  @override
+  String get inviteSend => 'Save invitation';
+
+  @override
+  String get inviteFailed => 'Could not save the invitation.';
 }

@@ -13,4 +13,8 @@ abstract final class SupabaseConfig {
     'SUPABASE_PUBLISHABLE_KEY',
     defaultValue: 'sb_publishable_IkpcUQH0jYsunUEOnh7UVQ_4X6z8C0P',
   );
+
+  /// `--dart-define=RENTSTACK_DEMO=true` keeps the in-memory demo even when
+  /// Supabase is reachable (screenshots, demos without a network).
+  static const demo = bool.fromEnvironment('RENTSTACK_DEMO');
 }

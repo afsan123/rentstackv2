@@ -142,6 +142,11 @@ begin
      tests.uid('tenant_a'), 'Tenant A', '+8801712345678', 1850000, '2026-01-01'),
     (tests.id('ten_b1_101'), tests.id('org_b'), tests.id('unit_b1_101'),
      null, 'Tenant B', '+8801812345678', 2200000, '2026-01-01');
+
+  -- One pending staff invite in each organization.
+  insert into public.invites (id, org_id, role, phone, invited_by) values
+    (tests.id('inv_a'), tests.id('org_a'), 'staff', '8801700000001', tests.uid('owner_a')),
+    (tests.id('inv_b'), tests.id('org_b'), 'staff', '8801700000002', tests.uid('owner_b'));
 end $$;
 grant execute on function tests.seed_two_orgs() to anon, authenticated;
 

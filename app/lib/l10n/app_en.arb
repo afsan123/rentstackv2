@@ -438,5 +438,34 @@
   "discardTitle": "Discard changes?",
   "discardBody": "What you typed will be lost.",
   "keepEditing": "Keep editing",
-  "discard": "Discard"
+  "discard": "Discard",
+  "signInWithPhone": "Phone",
+  "signInWithEmail": "Email",
+  "emailLabel": "Email address",
+  "emailInvalid": "Enter a valid email address.",
+  "sendCodeHelpEmail": "A 6-digit code goes to this address by email.",
+  "sendCodeBlockedEmail": "Enter your email address first.",
+  "codeSentTo": "Code sent to {target}.",
+  "@codeSentTo": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "codeTooSoon": "Too many tries. Wait a little and try again.",
+  "codeWrong": "That code is wrong or has expired. Go back and send a new one.",
+  "codeFailed": "Could not reach the server. Check your connection and try again.",
+  "roleManager": "Manager",
+  "invitationsTitle": "Invitations",
+  "acceptInvite": "Accept",
+  "noRolesYet": "You are not part of any building yet. Set up yours, or ask an owner to invite you with this phone number or email.",
+  "accountLoadFailed": "Could not load your buildings. Check your connection.",
+  "inviteInvalid": "This invitation is no longer valid.",
+  "signOut": "Sign out",
+  "inviteMember": "Invite someone",
+  "inviteHelp": "They join when they sign in with this phone number or email.",
+  "inviteSaved": "Invitation saved.",
+  "inviteSend": "Save invitation",
+  "inviteFailed": "Could not save the invitation."
 }

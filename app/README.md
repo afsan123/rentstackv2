@@ -1,7 +1,8 @@
 # RentStack app
 
-Flutter app for the three roles. Runs entirely on in-memory demo data (it
-starts Supabase, but nothing reads from it yet).
+Flutter app for the three roles. Demo mode runs on in-memory data; live mode
+signs in through Supabase and reads buildings, units and tenancies from it (see
+[Demo and live](#demo-and-live)). Bills, payments and issues are demo-only.
 Setup and demo instructions are in the [root README](../README.md).
 
 ## Layout
@@ -11,8 +12,8 @@ Setup and demo instructions are in the [root README](../README.md).
 | `app/` | App widget, router, bottom-nav shells, settings, joined screen data |
 | `core/` | Money, digits, phone numbers, clock |
 | `design/` | Tokens, theme, shared widgets: `RsButton`, `RsNavDock` (bottom bar), `RsTabPages` (tab crossfade), `RsColumn` (wide-screen column), `back_guards.dart` |
-| `domain/` | Models, bill status rules, repository interfaces |
-| `data/` | `demo/` in-memory backend, and the Riverpod providers |
+| `domain/` | Models, bill status rules, repository interfaces, sign-in (`auth.dart`) and accounts (`account.dart`) |
+| `data/` | `demo/` in-memory backend, `auth/` sign-in and account repositories, `supabase/` property repository and the empty stand-ins, and the Riverpod providers |
 | `features/` | Screens: `auth`, `onboarding`, `owner`, `billing`, `issues`, `staff`, `tenant` |
 | `l10n/` | English and Bangla strings |
 
@@ -56,10 +57,43 @@ The 10-second Undo delays the confirm call; nothing is written until it ends.
 | `test/layout_sweep_test.dart` | Every route at 200% text on 360×640, both languages and themes, plus a small phone, a tablet and a wide window |
 | `test/app/back_test.dart` | The back gesture: tabs, exit hint, sign-in, forms |
 | `test/app/dock_test.dart`, `tab_pages_test.dart` | Bottom bar and tab page transitions |
+| `test/app/auth_test.dart`, `account_test.dart` | Phone and email sign-in, errors, the signed-out redirect, roles, invites, first building |
+| `test/live/` | Whole round trip against a local Supabase; skipped unless configured |
 | `integration_test/` | Bill → claim → confirm → receipt |
 
 Add new routes to the layout sweep.
 
 ## Supabase
 
-The project URL and publishable key are in `lib/core/supabase_config.dart` (override with `--dart-define=SUPABASE_URL=... --dart-define=SUPABASE_PUBLISHABLE_KEY=...`). Only the publishable key belongs in the app; never the secret key. Nothing reads from Supabase yet: screens use the in-memory repositories until Phase 2.
+The project URL and publishable key are in `lib/core/supabase_config.dart` (override with `--dart-define=SUPABASE_URL=... --dart-define=SUPABASE_PUBLISHABLE_KEY=...`). Only the publishable key belongs in the app; never the secret key. 
+
+### Demo and live
+
+`appModeProvider` is `demo` or `live`. `main` picks live when Supabase starts and
+`--dart-define=RENTSTACK_DEMO=true` is not set. Tests never initialise Supabase,
+so they stay on demo (any six digits sign in; the three roles are listed).
+
+In live mode: sign-in is `SupabaseAuthRepository` (phone or email code), roles and
+invites are `SupabaseAccountRepository`, and buildings, units and tenancies are
+`SupabasePropertyRepository`. Bills, payments and issues use the `Empty*`
+repositories until Phases 4 and 5, so a real account never sees demo data. The
+router sends a signed-out person to welcome.
+
+Run against a local stack (see `supabase/README.md`), with the phone on USB:
+
+```bash
+adb reverse tcp:54321 tcp:54321
+flutter run --dart-define=SUPABASE_URL=http://127.0.0.1:54321 \
+  --dart-define=SUPABASE_PUBLISHABLE_KEY=<publishable key from `pnpm exec supabase status`>
+```
+
+The live test runs the whole round trip (sign in, build, read back, a stranger
+is refused, an invite) against that stack, and is skipped without the variables:
+
+```bash
+pnpm db:reset && pnpm db:start:api    # from the repository root
+LIVE_SUPABASE_URL=http://127.0.0.1:54321 LIVE_SUPABASE_KEY=<publishable key> \
+  flutter test test/live
+```
+
+It needs a freshly reset database each time (its test numbers become owners).

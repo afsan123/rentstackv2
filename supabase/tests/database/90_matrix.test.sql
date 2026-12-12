@@ -20,6 +20,7 @@ insert into kind_expects values
   ('owner',   'tenancies',             'siud'),
   ('owner',   'tenancy_directory',     's'),
   ('owner',   'audit_logs',            's'),
+  ('owner',  'invites',                's'),
   ('manager', 'organizations',         's'),
   ('manager', 'memberships',           's'),
   ('manager', 'properties',            'siud'),
@@ -28,6 +29,7 @@ insert into kind_expects values
   ('manager', 'tenancies',             'siud'),
   ('manager', 'tenancy_directory',     's'),
   ('manager', 'audit_logs',            ''),
+  ('manager','invites',                's'),
   ('staff',   'organizations',         's'),
   ('staff',   'memberships',           's'),
   ('staff',   'properties',            's'),
@@ -36,6 +38,7 @@ insert into kind_expects values
   ('staff',   'tenancies',             ''),
   ('staff',   'tenancy_directory',     's'),
   ('staff',   'audit_logs',            ''),
+  ('staff',  'invites',                ''),
   ('tenant',  'organizations',         ''),
   ('tenant',  'memberships',           ''),
   ('tenant',  'properties',            's'),
@@ -44,6 +47,7 @@ insert into kind_expects values
   ('tenant',  'tenancies',             's'),
   ('tenant',  'tenancy_directory',     ''),
   ('tenant',  'audit_logs',            ''),
+  ('tenant', 'invites',                ''),
   ('nobody',  'organizations',         ''),
   ('nobody',  'memberships',           ''),
   ('nobody',  'properties',            ''),
@@ -52,6 +56,7 @@ insert into kind_expects values
   ('nobody',  'tenancies',             ''),
   ('nobody',  'tenancy_directory',     ''),
   ('nobody',  'audit_logs',            ''),
+  ('nobody', 'invites',                ''),
   ('anon',    'organizations',         ''),
   ('anon',    'memberships',           ''),
   ('anon',    'properties',            ''),
@@ -59,7 +64,8 @@ insert into kind_expects values
   ('anon',    'member_property_scopes',''),
   ('anon',    'tenancies',             ''),
   ('anon',    'tenancy_directory',     ''),
-  ('anon',    'audit_logs',            '');
+  ('anon',    'audit_logs',            ''),
+  ('anon',   'invites',                '');
 
 -- Where a persona differs from their kind. staff_a2 is scoped to A2, which has
 -- no tenancy, so the name directory (A1's tenant) is empty for them.
@@ -105,6 +111,9 @@ begin
     when 'tenancies.i' then format($$insert into public.tenancies (org_id, unit_id, tenant_name, rent, started_on) values (%L, %L, 'N', 1, '2026-02-01')$$, org, unit102)
     when 'tenancies.u' then format('update public.tenancies set rent = rent where org_id = %L', org)
     when 'tenancies.d' then format('delete from public.tenancies where org_id = %L', org)
+    when 'invites.i' then format($$insert into public.invites (org_id, role, phone, invited_by) values (%L, 'staff', '8801700000099', %L)$$, org, staff)
+    when 'invites.u' then format('update public.invites set phone = phone where org_id = %L', org)
+    when 'invites.d' then format('delete from public.invites where org_id = %L', org)
     when 'audit_logs.i' then $$insert into public.audit_logs (table_name, action) values ('x', 'insert')$$
     when 'audit_logs.u' then format('update public.audit_logs set action = action where org_id = %L', org)
     when 'audit_logs.d' then format('delete from public.audit_logs where org_id = %L', org)

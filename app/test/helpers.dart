@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rentstack/app/app.dart';
 import 'package:rentstack/app/router.dart';
@@ -48,6 +49,7 @@ Future<ProviderContainer> pumpApp(
   Role? role,
   Size size = const Size(360, 640),
   FakeViewPadding? viewPadding,
+  List<Override> overrides = const [],
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -62,6 +64,7 @@ Future<ProviderContainer> pumpApp(
     overrides: [
       initialLocationProvider.overrideWithValue(location),
       if (idleClock != null) idleClockProvider.overrideWithValue(idleClock),
+      ...overrides,
     ],
   );
   addTearDown(container.dispose);

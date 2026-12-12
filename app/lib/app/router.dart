@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../data/providers.dart';
 import '../design/widgets/rs_tab_pages.dart';
 import '../features/auth/auth_screens.dart';
 import '../features/billing/bill_detail_screen.dart';
@@ -55,13 +56,38 @@ StatefulShellRoute _shell(Role role, Map<String, Widget> screens) =>
       ],
     );
 
+/// Screens a signed-out person may see.
+const _openPaths = {'/welcome', '/signin'};
+
 final routerProvider = Provider<GoRouter>((ref) {
+  final live = ref.watch(appModeProvider) == AppMode.live;
+  final auth = ref.watch(authRepoProvider);
+  // Re-run the redirect whenever someone signs in or out.
+  final refresh = ValueNotifier(0);
+  ref.listen(sessionProvider, (_, _) => refresh.value++);
+  ref.onDispose(refresh.dispose);
+
   final router = GoRouter(
     initialLocation: ref.watch(initialLocationProvider),
+    refreshListenable: refresh,
+    // Demo has no accounts, so it never redirects.
+    redirect: !live
+        ? null
+        : (context, state) {
+            final signedIn = auth.current != null;
+            final open = _openPaths.contains(state.uri.path);
+            if (!signedIn && !open) return '/welcome';
+            if (signedIn && open) return '/role';
+            return null;
+          },
     routes: [
       GoRoute(path: '/welcome', builder: (_, _) => const WelcomeScreen()),
       GoRoute(path: '/signin', builder: (_, _) => const SignInScreen()),
-      GoRoute(path: '/role', builder: (_, _) => const RoleScreen()),
+      GoRoute(
+        path: '/role',
+        builder: (_, s) =>
+            RoleScreen(autoOpen: s.uri.queryParameters['switch'] != '1'),
+      ),
       GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingScreen()),
       GoRoute(
         path: '/bill/:id',

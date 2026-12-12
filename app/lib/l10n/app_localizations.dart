@@ -1447,6 +1447,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Discard'**
   String get discard;
+
+  /// No description provided for @signInWithPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get signInWithPhone;
+
+  /// No description provided for @signInWithEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get signInWithEmail;
+
+  /// No description provided for @emailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address'**
+  String get emailLabel;
+
+  /// No description provided for @emailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get emailInvalid;
+
+  /// No description provided for @sendCodeHelpEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'A 6-digit code goes to this address by email.'**
+  String get sendCodeHelpEmail;
+
+  /// No description provided for @sendCodeBlockedEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email address first.'**
+  String get sendCodeBlockedEmail;
+
+  /// No description provided for @codeSentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Code sent to {target}.'**
+  String codeSentTo(String target);
+
+  /// No description provided for @codeTooSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many tries. Wait a little and try again.'**
+  String get codeTooSoon;
+
+  /// No description provided for @codeWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'That code is wrong or has expired. Go back and send a new one.'**
+  String get codeWrong;
+
+  /// No description provided for @codeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the server. Check your connection and try again.'**
+  String get codeFailed;
+
+  /// No description provided for @roleManager.
+  ///
+  /// In en, this message translates to:
+  /// **'Manager'**
+  String get roleManager;
+
+  /// No description provided for @invitationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitations'**
+  String get invitationsTitle;
+
+  /// No description provided for @acceptInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get acceptInvite;
+
+  /// No description provided for @noRolesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not part of any building yet. Set up yours, or ask an owner to invite you with this phone number or email.'**
+  String get noRolesYet;
+
+  /// No description provided for @accountLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your buildings. Check your connection.'**
+  String get accountLoadFailed;
+
+  /// No description provided for @inviteInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This invitation is no longer valid.'**
+  String get inviteInvalid;
+
+  /// No description provided for @signOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOut;
+
+  /// No description provided for @inviteMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite someone'**
+  String get inviteMember;
+
+  /// No description provided for @inviteHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'They join when they sign in with this phone number or email.'**
+  String get inviteHelp;
+
+  /// No description provided for @inviteSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation saved.'**
+  String get inviteSaved;
+
+  /// No description provided for @inviteSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Save invitation'**
+  String get inviteSend;
+
+  /// No description provided for @inviteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the invitation.'**
+  String get inviteFailed;
 }
 
 class _AppLocalizationsDelegate

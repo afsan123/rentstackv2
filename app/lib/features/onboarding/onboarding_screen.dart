@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/page.dart';
 import '../../app/settings.dart';
 import '../../data/providers.dart';
+import '../../domain/account.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/amount_text.dart';
 import '../../design/widgets/back_guards.dart';
@@ -48,6 +49,24 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         if ((parseTaka(_overrides[code] ?? '') ?? 0) > 0)
           code: parseTaka(_overrides[code]!)!,
     };
+    // A new account has no organization yet; its first building makes one.
+    if (ref.read(appModeProvider) == AppMode.live &&
+        ref.read(activeOrgProvider) == null) {
+      try {
+        final org = await ref
+            .read(accountRepoProvider)
+            .createOrganization(_name.text.trim());
+        ref.read(activeOrgProvider.notifier).set(org);
+        ref.invalidate(accountProvider);
+      } on AccountException {
+        if (!mounted) return;
+        setState(() => _saving = false);
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.l10n.accountLoadFailed)));
+        return;
+      }
+    }
     await ref
         .read(propertyRepoProvider)
         .createBuilding(
