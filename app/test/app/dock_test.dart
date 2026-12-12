@@ -163,4 +163,46 @@ void main() {
     expect(row(1), findsOneWidget);
     expect(stacked(1), findsNothing);
   });
+
+  // In the real app the router rebuilds the shell around the dock. That must
+  // not rebuild the dock itself, or the switch starts already finished.
+  group('in the real app', () {
+    Future<void> switchTo(WidgetTester tester, int i) async {
+      await tester.tap(find.byKey(Key('dock-tab-$i')));
+      await tester.pump(); // the bar moves
+      await tester.pump(); // then the router changes page
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+
+    Future<void> expectCrossfading(WidgetTester tester, int i) async {
+      expect(
+        stacked(i),
+        findsOneWidget,
+        reason: 'tab $i should still be fading its stacked layout out',
+      );
+      expect(opacity(tester, stacked(i)), inExclusiveRange(0.0, 1.0));
+      await tester.pumpAndSettle();
+      expect(stacked(i), findsNothing);
+      expect(row(i), findsOneWidget);
+    }
+
+    for (final (from, to) in [(0, 1), (1, 0), (1, 2), (0, 3), (3, 0)]) {
+      testWidgets('tab $from to tab $to animates', (tester) async {
+        await pumpApp(tester, location: '/owner/home');
+        if (from != 0) {
+          await tester.tap(find.byKey(Key('dock-tab-$from')));
+          await tester.pumpAndSettle();
+        }
+        final dock = tester.state(find.byType(RsNavDock));
+        await switchTo(tester, to);
+        // Selecting the first tab: the destination tab is the one fading.
+        await expectCrossfading(tester, to);
+        expect(
+          tester.state(find.byType(RsNavDock)),
+          same(dock),
+          reason: 'the dock must not be rebuilt by the router',
+        );
+      });
+    }
+  });
 }

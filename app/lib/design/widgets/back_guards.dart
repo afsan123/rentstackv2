@@ -61,12 +61,14 @@ class _ExitOnDoubleBackState extends State<ExitOnDoubleBack> {
 
   @override
   Widget build(BuildContext context) {
-    if (!widget.enabled) return widget.child;
+    // Always the same widget, enabled or not: if the child moved a level when
+    // `enabled` flipped, Flutter would rebuild it and lose its state (the tab
+    // bar's switch animation, for one). Disabled, back simply goes through.
     return PopScope(
-      canPop: _armed,
+      canPop: !widget.enabled || _armed,
       onPopInvokedWithResult: (didPop, _) {
         // Every guard on a screen hears a blocked back, so check our own.
-        if (!didPop && !_armed) _first();
+        if (!didPop && widget.enabled && !_armed) _first();
       },
       child: widget.child,
     );
