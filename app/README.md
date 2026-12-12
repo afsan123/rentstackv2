@@ -56,3 +56,7 @@ The 10-second Undo delays the confirm call; nothing is written until it ends.
 | `integration_test/` | Bill → claim → confirm → receipt |
 
 Add new routes to the layout sweep.
+
+## Supabase
+
+The project URL and publishable key are in `lib/core/supabase_config.dart` (override with `--dart-define=SUPABASE_URL=... --dart-define=SUPABASE_PUBLISHABLE_KEY=...`). Only the publishable key belongs in the app; never the secret key. Nothing reads from Supabase yet: screens use the in-memory repositories until Phase 2.
