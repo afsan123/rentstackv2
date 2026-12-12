@@ -1,6 +1,6 @@
 # Phase 2: sign-in and property
 
-**Status:** built on `feat/phase-2-sign-in` (13 December 2026). Local database
+**Status:** built on `feat/phase-2-sign-in` (12 December 2026). Local database
 tests 725 pass; app tests 313 pass; a live test passes against a local stack.
 
 Built as planned, with these differences:

@@ -1,7 +1,8 @@
 # RentStack app
 
-Flutter app for the three roles. Runs entirely on in-memory demo data (it
-starts Supabase, but nothing reads from it yet).
+Flutter app for the three roles. Demo mode runs on in-memory data; live mode
+signs in through Supabase and reads buildings, units and tenancies from it (see
+[Demo and live](#demo-and-live)). Bills, payments and issues are demo-only.
 Setup and demo instructions are in the [root README](../README.md).
 
 ## Layout
@@ -11,8 +12,8 @@ Setup and demo instructions are in the [root README](../README.md).
 | `app/` | App widget, router, bottom-nav shells, settings, joined screen data |
 | `core/` | Money, digits, phone numbers, clock |
 | `design/` | Tokens, theme, shared widgets: `RsButton`, `RsNavDock` (bottom bar), `RsTabPages` (tab crossfade), `RsColumn` (wide-screen column), `back_guards.dart` |
-| `domain/` | Models, bill status rules, repository interfaces |
-| `data/` | `demo/` in-memory backend, and the Riverpod providers |
+| `domain/` | Models, bill status rules, repository interfaces, sign-in (`auth.dart`) and accounts (`account.dart`) |
+| `data/` | `demo/` in-memory backend, `auth/` sign-in and account repositories, `supabase/` property repository and the empty stand-ins, and the Riverpod providers |
 | `features/` | Screens: `auth`, `onboarding`, `owner`, `billing`, `issues`, `staff`, `tenant` |
 | `l10n/` | English and Bangla strings |
 
@@ -56,6 +57,8 @@ The 10-second Undo delays the confirm call; nothing is written until it ends.
 | `test/layout_sweep_test.dart` | Every route at 200% text on 360×640, both languages and themes, plus a small phone, a tablet and a wide window |
 | `test/app/back_test.dart` | The back gesture: tabs, exit hint, sign-in, forms |
 | `test/app/dock_test.dart`, `tab_pages_test.dart` | Bottom bar and tab page transitions |
+| `test/app/auth_test.dart`, `account_test.dart` | Phone and email sign-in, errors, the signed-out redirect, roles, invites, first building |
+| `test/live/` | Whole round trip against a local Supabase; skipped unless configured |
 | `integration_test/` | Bill → claim → confirm → receipt |
 
 Add new routes to the layout sweep.
