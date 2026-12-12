@@ -21,7 +21,8 @@ enum UiStatus {
 UiStatus billStatus(Bill bill, List<Claim> claims, DateTime today) {
   if (bill.paid >= bill.total) return UiStatus.paid;
   final waiting = claims.any(
-      (c) => c.billId == bill.id && c.state == ClaimState.submitted);
+    (c) => c.billId == bill.id && c.state == ClaimState.submitted,
+  );
   if (waiting) return UiStatus.waiting;
   final day = DateTime(today.year, today.month, today.day);
   if (day.isAfter(bill.dueDate)) return UiStatus.overdue;

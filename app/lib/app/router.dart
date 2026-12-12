@@ -83,7 +83,11 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(path: '/welcome', builder: (_, _) => const WelcomeScreen()),
       GoRoute(path: '/signin', builder: (_, _) => const SignInScreen()),
-      GoRoute(path: '/role', builder: (_, _) => const RoleScreen()),
+      GoRoute(
+        path: '/role',
+        builder: (_, s) =>
+            RoleScreen(autoOpen: s.uri.queryParameters['switch'] != '1'),
+      ),
       GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingScreen()),
       GoRoute(
         path: '/bill/:id',

@@ -3,10 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show Supabase;
 
 import '../core/clock.dart';
+import '../domain/account.dart';
 import '../domain/auth.dart';
 import '../domain/models.dart';
 import '../domain/repositories.dart';
+import 'auth/demo_account_repository.dart';
 import 'auth/demo_auth_repository.dart';
+import 'auth/supabase_account_repository.dart';
 import 'auth/supabase_auth_repository.dart';
 import 'demo/demo_store.dart';
 
@@ -25,6 +28,35 @@ final authRepoProvider = Provider<AuthRepository>((ref) {
   ref.onDispose(repo.dispose);
   return repo;
 });
+
+final accountRepoProvider = Provider<AccountRepository>((ref) {
+  if (ref.watch(appModeProvider) == AppMode.live) {
+    return SupabaseAccountRepository(Supabase.instance.client);
+  }
+  return DemoAccountRepository();
+});
+
+/// What the signed-in person belongs to and may join. Re-read after a
+/// change with `ref.invalidate(accountProvider)`.
+final accountProvider = FutureProvider<
+    ({List<Membership> memberships, List<PendingInvite> invites})>((ref) async {
+  // Signing out and in as someone else must not show the last person's data.
+  ref.watch(sessionProvider);
+  final repo = ref.watch(accountRepoProvider);
+  final memberships = await repo.memberships();
+  final invites = await repo.invites();
+  return (memberships: memberships, invites: invites);
+});
+
+/// The organization the person is working in right now. Null before they
+/// pick a role or create a building.
+class ActiveOrg extends Notifier<String?> {
+  @override
+  String? build() => null;
+  void set(String? orgId) => state = orgId;
+}
+
+final activeOrgProvider = NotifierProvider<ActiveOrg, String?>(ActiveOrg.new);
 
 /// The signed-in user, or null. Starts with whoever is signed in already.
 final sessionProvider = StreamProvider<AuthUser?>((ref) async* {

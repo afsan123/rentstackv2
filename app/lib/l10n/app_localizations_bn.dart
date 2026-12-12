@@ -780,4 +780,42 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get codeFailed =>
       'সার্ভারে পৌঁছানো যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।';
+
+  @override
+  String get roleManager => 'ম্যানেজার';
+
+  @override
+  String get invitationsTitle => 'আমন্ত্রণ';
+
+  @override
+  String get acceptInvite => 'গ্রহণ করুন';
+
+  @override
+  String get noRolesYet =>
+      'আপনি এখনও কোনো ভবনের সাথে যুক্ত নন। নিজের ভবন তৈরি করুন, অথবা মালিককে এই ফোন নম্বর বা ইমেইলে আমন্ত্রণ পাঠাতে বলুন।';
+
+  @override
+  String get accountLoadFailed => 'আপনার ভবন লোড করা যায়নি। ইন্টারনেট দেখুন।';
+
+  @override
+  String get inviteInvalid => 'এই আমন্ত্রণটি আর বৈধ নয়।';
+
+  @override
+  String get signOut => 'সাইন আউট';
+
+  @override
+  String get inviteMember => 'কাউকে আমন্ত্রণ জানান';
+
+  @override
+  String get inviteHelp =>
+      'এই ফোন নম্বর বা ইমেইল দিয়ে সাইন ইন করলেই তারা যুক্ত হবেন।';
+
+  @override
+  String get inviteSaved => 'আমন্ত্রণ সংরক্ষিত হয়েছে।';
+
+  @override
+  String get inviteSend => 'আমন্ত্রণ সংরক্ষণ করুন';
+
+  @override
+  String get inviteFailed => 'আমন্ত্রণ সংরক্ষণ করা যায়নি।';
 }

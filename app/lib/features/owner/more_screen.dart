@@ -60,8 +60,18 @@ class MoreScreen extends ConsumerWidget {
         RsButton(
             label: l.switchRole,
             block: true,
-            onPressed: () => context.push('/role')),
-        RsButton(
+            onPressed: () => context.push('/role?switch=1')),
+        if (ref.watch(appModeProvider) == AppMode.live)
+          RsButton(
+            label: l.signOut,
+            variant: RsButtonVariant.text,
+            onPressed: () {
+              ref.read(activeOrgProvider.notifier).set(null);
+              ref.read(authRepoProvider).signOut();
+            },
+          )
+        else
+          RsButton(
           label: l.resetDemo,
           variant: RsButtonVariant.text,
           onPressed: () {

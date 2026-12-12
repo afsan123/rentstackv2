@@ -11,8 +11,13 @@ abstract interface class PropertyRepository {
   /// Returns the new building's id. [rents] overrides [defaultRent] for the
   /// unit codes it names.
   Future<String> createBuilding(
-      String name, String area, int floors, int unitsPerFloor, Poisha defaultRent,
-      {Map<String, Poisha> rents});
+    String name,
+    String area,
+    int floors,
+    int unitsPerFloor,
+    Poisha defaultRent, {
+    Map<String, Poisha> rents,
+  });
   Future<void> updateUnitRent(String unitId, Poisha rent);
   Future<void> saveTenancy(Tenancy tenancy);
 }
@@ -71,6 +76,10 @@ abstract interface class PaymentRepository {
 abstract interface class IssueRepository {
   Stream<List<Issue>> watchIssues({String? unitId});
   Future<void> report(
-      String unitId, IssueCategory category, String? note, String? photoPath);
+    String unitId,
+    IssueCategory category,
+    String? note,
+    String? photoPath,
+  );
   Future<void> advance(String issueId, IssueState state);
 }

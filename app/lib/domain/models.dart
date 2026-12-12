@@ -79,13 +79,13 @@ class Unit {
   final Occupancy occupancy;
 
   Unit copyWith({Poisha? rent, Occupancy? occupancy}) => Unit(
-        id: id,
-        buildingId: buildingId,
-        code: code,
-        floor: floor,
-        rent: rent ?? this.rent,
-        occupancy: occupancy ?? this.occupancy,
-      );
+    id: id,
+    buildingId: buildingId,
+    code: code,
+    floor: floor,
+    rent: rent ?? this.rent,
+    occupancy: occupancy ?? this.occupancy,
+  );
 }
 
 class Tenancy {
@@ -117,15 +117,15 @@ class Tenancy {
   final Poisha advance;
 
   Tenancy copyWith({String? id, Poisha? advance}) => Tenancy(
-        id: id ?? this.id,
-        unitId: unitId,
-        tenantName: tenantName,
-        phone: phone,
-        rent: rent,
-        serviceCharge: serviceCharge,
-        dueDay: dueDay,
-        advance: advance ?? this.advance,
-      );
+    id: id ?? this.id,
+    unitId: unitId,
+    tenantName: tenantName,
+    phone: phone,
+    rent: rent,
+    serviceCharge: serviceCharge,
+    dueDay: dueDay,
+    advance: advance ?? this.advance,
+  );
 }
 
 class BillItem {
@@ -162,14 +162,14 @@ class Bill {
   Poisha get owed => total - paid;
 
   Bill copyWith({List<BillItem>? items, Poisha? paid}) => Bill(
-        id: id,
-        tenancyId: tenancyId,
-        period: period,
-        dueDate: dueDate,
-        items: items ?? this.items,
-        paid: paid ?? this.paid,
-        sentAt: sentAt,
-      );
+    id: id,
+    tenancyId: tenancyId,
+    period: period,
+    dueDate: dueDate,
+    items: items ?? this.items,
+    paid: paid ?? this.paid,
+    sentAt: sentAt,
+  );
 }
 
 class Claim {
@@ -190,13 +190,13 @@ class Claim {
   final String? rejectReason;
 
   Claim copyWith({ClaimState? state, String? rejectReason}) => Claim(
-        id: id,
-        billId: billId,
-        input: input,
-        submittedAt: submittedAt,
-        state: state ?? this.state,
-        rejectReason: rejectReason ?? this.rejectReason,
-      );
+    id: id,
+    billId: billId,
+    input: input,
+    submittedAt: submittedAt,
+    state: state ?? this.state,
+    rejectReason: rejectReason ?? this.rejectReason,
+  );
 }
 
 class Issue {
@@ -219,12 +219,12 @@ class Issue {
   final IssueState state;
 
   Issue copyWith({IssueState? state}) => Issue(
-        id: id,
-        unitId: unitId,
-        category: category,
-        note: note,
-        photoPath: photoPath,
-        reportedAt: reportedAt,
-        state: state ?? this.state,
-      );
+    id: id,
+    unitId: unitId,
+    category: category,
+    note: note,
+    photoPath: photoPath,
+    reportedAt: reportedAt,
+    state: state ?? this.state,
+  );
 }

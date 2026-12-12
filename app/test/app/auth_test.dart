@@ -18,6 +18,9 @@ class FakeAuth implements AuthRepository {
   AuthUser? _user;
   final _changes = StreamController<AuthUser?>.broadcast();
 
+  /// Starts already signed in.
+  void signInNow() => _user = const AuthUser(id: 'u1');
+
   @override
   AuthUser? get current => _user;
 
@@ -54,8 +57,9 @@ void main() {
     authRepoProvider.overrideWithValue(auth),
   ];
 
-  testWidgets('email sign-in sends the code to the typed address',
-      (tester) async {
+  testWidgets('email sign-in sends the code to the typed address', (
+    tester,
+  ) async {
     final auth = FakeAuth();
     await pumpApp(tester, location: '/signin', overrides: live(auth));
     await tapOn(tester, find.text('Email'));
@@ -77,8 +81,9 @@ void main() {
     expect(find.byKey(const Key('otp')), findsNothing);
   });
 
-  testWidgets('too many codes shows a wait message, not a raw error',
-      (tester) async {
+  testWidgets('too many codes shows a wait message, not a raw error', (
+    tester,
+  ) async {
     final auth = FakeAuth()..failSend = SignInFailure.tooSoon;
     await pumpApp(tester, location: '/signin', overrides: live(auth));
     await tester.enterText(find.byType(TextField), '01712345678');
@@ -89,8 +94,9 @@ void main() {
     expect(find.byKey(const Key('otp')), findsNothing);
   });
 
-  testWidgets('a wrong code says so and stays on the code step',
-      (tester) async {
+  testWidgets('a wrong code says so and stays on the code step', (
+    tester,
+  ) async {
     final auth = FakeAuth()..failVerify = SignInFailure.wrongCode;
     await pumpApp(tester, location: '/signin', overrides: live(auth));
     await tester.enterText(find.byType(TextField), '01712345678');
@@ -103,8 +109,9 @@ void main() {
     expect(find.byKey(const Key('otp')), findsOneWidget);
   });
 
-  testWidgets('live: a signed-out person cannot open the app, only sign in',
-      (tester) async {
+  testWidgets('live: a signed-out person cannot open the app, only sign in', (
+    tester,
+  ) async {
     final c = await pumpApp(
       tester,
       location: '/owner/home',
@@ -113,8 +120,9 @@ void main() {
     expect(where(c), '/welcome');
   });
 
-  testWidgets('live: signing in moves on, signing out returns to welcome',
-      (tester) async {
+  testWidgets('live: signing in moves on, signing out returns to welcome', (
+    tester,
+  ) async {
     final auth = FakeAuth();
     final c = await pumpApp(tester, location: '/signin', overrides: live(auth));
     await tester.enterText(find.byType(TextField), '01712345678');

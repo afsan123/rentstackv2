@@ -1507,6 +1507,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not reach the server. Check your connection and try again.'**
   String get codeFailed;
+
+  /// No description provided for @roleManager.
+  ///
+  /// In en, this message translates to:
+  /// **'Manager'**
+  String get roleManager;
+
+  /// No description provided for @invitationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitations'**
+  String get invitationsTitle;
+
+  /// No description provided for @acceptInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get acceptInvite;
+
+  /// No description provided for @noRolesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not part of any building yet. Set up yours, or ask an owner to invite you with this phone number or email.'**
+  String get noRolesYet;
+
+  /// No description provided for @accountLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your buildings. Check your connection.'**
+  String get accountLoadFailed;
+
+  /// No description provided for @inviteInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This invitation is no longer valid.'**
+  String get inviteInvalid;
+
+  /// No description provided for @signOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOut;
+
+  /// No description provided for @inviteMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite someone'**
+  String get inviteMember;
+
+  /// No description provided for @inviteHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'They join when they sign in with this phone number or email.'**
+  String get inviteHelp;
+
+  /// No description provided for @inviteSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation saved.'**
+  String get inviteSaved;
+
+  /// No description provided for @inviteSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Save invitation'**
+  String get inviteSend;
+
+  /// No description provided for @inviteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the invitation.'**
+  String get inviteFailed;
 }
 
 class _AppLocalizationsDelegate

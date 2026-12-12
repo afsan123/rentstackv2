@@ -455,5 +455,17 @@
   },
   "codeTooSoon": "Too many tries. Wait a little and try again.",
   "codeWrong": "That code is wrong or has expired. Go back and send a new one.",
-  "codeFailed": "Could not reach the server. Check your connection and try again."
+  "codeFailed": "Could not reach the server. Check your connection and try again.",
+  "roleManager": "Manager",
+  "invitationsTitle": "Invitations",
+  "acceptInvite": "Accept",
+  "noRolesYet": "You are not part of any building yet. Set up yours, or ask an owner to invite you with this phone number or email.",
+  "accountLoadFailed": "Could not load your buildings. Check your connection.",
+  "inviteInvalid": "This invitation is no longer valid.",
+  "signOut": "Sign out",
+  "inviteMember": "Invite someone",
+  "inviteHelp": "They join when they sign in with this phone number or email.",
+  "inviteSaved": "Invitation saved.",
+  "inviteSend": "Save invitation",
+  "inviteFailed": "Could not save the invitation."
 }
