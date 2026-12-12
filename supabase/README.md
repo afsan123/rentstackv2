@@ -29,11 +29,25 @@ and a mail inbox):
 pnpm db:stop && pnpm db:start:api
 ```
 
-Locally the sign-in codes are free: the numbers `+8801729530153` and
-`+8801970279556` always take code `123456`, and email codes land in the inbox at
+Locally the sign-in codes are free: the numbers below always take code
+`123456`, and email codes land in the inbox at
 <http://127.0.0.1:54324>. This is set in `config.jsonc` (`auth.sms.test_otp`, and
 `templates/code.html` puts the six digits in the email). Real SMS needs a
 provider, which is set on the hosted project, never in this file.
+
+To try every role on a phone, reset the database and run `pnpm db:dev-users`.
+It sets up one organization with a building and creates these people through the
+app's own flows (sign-in, invites). Run it once per reset; it refuses otherwise.
+
+| Role | Number | Sees |
+|---|---|---|
+| Owner | 01729530153 | everything |
+| Manager | 01334567890 | everything except owner-only settings |
+| Caretaker | 01334567891 | the one building, no rent or phone numbers |
+| Tenant | 01645879128 | their own unit (1A) and this month's bill |
+
+`01970279556` also takes the code, and is used by the live test. These numbers
+work only on the local stack.
 
 ### Hosted project (the person who owns it does this)
 
