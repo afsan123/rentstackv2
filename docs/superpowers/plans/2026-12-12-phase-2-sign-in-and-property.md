@@ -1,6 +1,19 @@
 # Phase 2: sign-in and property
 
-**Status:** planned. Not started.
+**Status:** built on `feat/phase-2-sign-in` (13 December 2026). Local database
+tests 725 pass; app tests 313 pass; a live test passes against a local stack.
+
+Built as planned, with these differences:
+
+- Staff invites carry the buildings the caretaker is given (`invites.property_ids`),
+  because staff only see assigned properties; without it an invited caretaker
+  saw nothing. The invite sheet lists the buildings, all ticked.
+- `create_property` (migration 900) builds a building and its units in one step.
+- Bills, payments and issues use `Empty*` repositories in live mode, so a real
+  account never sees demo data.
+- Not done: the hosted project has none of the migrations (needs its owner), a
+  real SMS provider, tenant invites in the app (the database function exists),
+  and re-locking the caretaker PIN when the role changes.
 
 **Goal:** a real person signs in, creates or joins an organization, and sees
 their own properties and units from the database. The demo stays for tests

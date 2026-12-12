@@ -21,6 +21,29 @@ pnpm db:advisors  # Supabase security and performance advisors; must report noth
 
 With Docker, skip the first two lines (and add yourself to the `docker` group).
 
+`pnpm db:start` runs only the database, which is all the tests need. To sign in
+from the app, or run the live test, start the API too (gateway, sign-in, REST
+and a mail inbox):
+
+```bash
+pnpm db:stop && pnpm db:start:api
+```
+
+Locally the sign-in codes are free: the numbers `+8801711000001` and
+`+8801711000002` always take code `123456`, and email codes land in the inbox at
+<http://127.0.0.1:54324>. This is set in `config.jsonc` (`auth.sms.test_otp`, and
+`templates/code.html` puts the six digits in the email). Real SMS needs a
+provider, which is set on the hosted project, never in this file.
+
+### Hosted project (the person who owns it does this)
+
+None of our migrations have been applied to the hosted project. Before an app
+build can sign in against it: link and push the migrations
+(`supabase link`, `supabase db push`), enable the Email provider, and replace the
+"Magic Link" email template with the one in `templates/code.html` so the email
+carries a code, not only a link. Phone sign-in additionally needs an SMS
+provider that delivers in Bangladesh.
+
 ## What is where
 
 | Path | |

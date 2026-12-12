@@ -62,4 +62,35 @@ Add new routes to the layout sweep.
 
 ## Supabase
 
-The project URL and publishable key are in `lib/core/supabase_config.dart` (override with `--dart-define=SUPABASE_URL=... --dart-define=SUPABASE_PUBLISHABLE_KEY=...`). Only the publishable key belongs in the app; never the secret key. Nothing reads from Supabase yet: screens use the in-memory repositories until Phase 2.
+The project URL and publishable key are in `lib/core/supabase_config.dart` (override with `--dart-define=SUPABASE_URL=... --dart-define=SUPABASE_PUBLISHABLE_KEY=...`). Only the publishable key belongs in the app; never the secret key. 
+
+### Demo and live
+
+`appModeProvider` is `demo` or `live`. `main` picks live when Supabase starts and
+`--dart-define=RENTSTACK_DEMO=true` is not set. Tests never initialise Supabase,
+so they stay on demo (any six digits sign in; the three roles are listed).
+
+In live mode: sign-in is `SupabaseAuthRepository` (phone or email code), roles and
+invites are `SupabaseAccountRepository`, and buildings, units and tenancies are
+`SupabasePropertyRepository`. Bills, payments and issues use the `Empty*`
+repositories until Phases 4 and 5, so a real account never sees demo data. The
+router sends a signed-out person to welcome.
+
+Run against a local stack (see `supabase/README.md`), with the phone on USB:
+
+```bash
+adb reverse tcp:54321 tcp:54321
+flutter run --dart-define=SUPABASE_URL=http://127.0.0.1:54321 \
+  --dart-define=SUPABASE_PUBLISHABLE_KEY=<publishable key from `pnpm exec supabase status`>
+```
+
+The live test runs the whole round trip (sign in, build, read back, a stranger
+is refused, an invite) against that stack, and is skipped without the variables:
+
+```bash
+pnpm db:reset && pnpm db:start:api    # from the repository root
+LIVE_SUPABASE_URL=http://127.0.0.1:54321 LIVE_SUPABASE_KEY=<publishable key> \
+  flutter test test/live
+```
+
+It needs a freshly reset database each time (its test numbers become owners).

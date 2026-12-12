@@ -16,15 +16,23 @@ and a layout that holds on tablets and wide windows.
 
 **Phase 1 (backend foundation) is complete:** the database schema, access rules
 and a test suite that proves every cross-organization access is denied
-([`supabase/`](supabase/README.md)), checked by CI on every pull request. The app
-starts Supabase but does not read from it yet. The tenant web pages read a bill
-or receipt from the Supabase project when it is configured, and fall back to
-demo data when it is not ([`web/`](web/README.md)).
+([`supabase/`](supabase/README.md)), checked by CI on every pull request. The
+tenant web pages read a bill or receipt from the Supabase project when it is
+configured, and fall back to demo data when it is not ([`web/`](web/README.md)).
+
+**Phase 2 (sign-in and property) is built, on `feat/phase-2-sign-in`:** people
+sign in with a phone code, or an email code until an SMS provider that delivers
+in Bangladesh is chosen. Their roles come from the database, a new owner's first
+building creates the organization, and caretakers and managers join by invite.
+Buildings, units and tenancies are read and written in Supabase. Bills, payments
+and issues are still demo-only, so a signed-in account shows them empty. Demo
+mode is unchanged and is what every test uses
+([`app/README.md`](app/README.md), [`docs`](docs/superpowers/plans/2026-12-12-phase-2-sign-in-and-property.md)).
 
 iOS: a CI workflow builds an unsigned iPhone IPA
 ([`.github/workflows/ios-build.yml`](.github/workflows/ios-build.yml)).
 
-Next: Phase 2, sign-in and property, alongside owner interviews. See the
+Next: Phase 3, the ledger, alongside owner interviews. See the
 [roadmap](docs/superpowers/plans/2026-12-09-rentstack-ui-demo.md).
 
 ## What's here
@@ -120,10 +128,13 @@ Write down the time and where they hesitated.
 
 ## Not real yet
 
-- Sign-in, SMS sending and signed bill links
-- Saved data: the app still uses demo data. The web pages read the Supabase
-  project only where it has the bill and receipt functions the pages call, which
-  are not yet in the repository's migrations
+- SMS sending (phone codes work only for the test numbers on a local stack until
+  a provider is chosen; email codes work) and signed bill links
+- Saved bills, payments and issues: they stay demo-only until Phases 3 to 5. The
+  web pages read the Supabase project only where it has the bill and receipt
+  functions the pages call, which are not yet in the repository's migrations
+- The hosted Supabase project has none of our migrations yet; a signed-in build
+  needs a local stack (see `app/README.md`) until the hosted project is set up
 - The camera and the offline queue (simulated by **More → Simulate offline**)
 - PDF receipts
 

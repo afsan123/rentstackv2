@@ -40,6 +40,10 @@ pnpm db:reset && pnpm db:test && pnpm db:lint && pnpm db:advisors   # see supaba
   example returning the child directly in one case and wrapping it in another):
   Flutter rebuilds it and its animation state is lost.
 - Status is always word + icon + colour.
+- Demo and live: `appModeProvider`. Tests and the demo never touch Supabase.
+  Anything new that talks to Supabase goes behind a repository interface with a
+  demo or empty implementation, and screens show only roles the database says
+  the person has.
 - No receipt before the owner confirms.
 - RentStack never holds or routes rent.
 - Features get the date from `clockProvider` (fixed in the demo), not
@@ -49,5 +53,9 @@ pnpm db:reset && pnpm db:test && pnpm db:lint && pnpm db:advisors   # see supaba
 - New routes go in `test/layout_sweep_test.dart`.
 - Database: never edit an applied migration; add a new one. A new table is not
   done until it has a row in `supabase/tests/database/90_matrix.test.sql`.
-  `anon` holds no privilege on any table. Only the publishable key goes in the
+  `anon` holds no privilege on any table. A security-invoker function must not
+  `insert ... returning` a row whose select policy looks the row up by id (it is
+  not visible yet): make the id first. Postgrest `order()` defaults to
+  descending; always pass `ascending`. Test for a null in an access check
+  (`not coalesce(match, false)`), because `if not null` does not raise. Only the publishable key goes in the
   app or the web pages, never the secret key.
