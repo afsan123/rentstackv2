@@ -1,0 +1,26 @@
+name: database
+
+on:
+  pull_request:
+    paths: ['supabase/**', 'package.json', 'pnpm-lock.yaml', '.github/workflows/db.yml']
+  push:
+    branches: [main]
+    paths: ['supabase/**', 'package.json', 'pnpm-lock.yaml', '.github/workflows/db.yml']
+
+jobs:
+  db:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:start
+      # Replays every migration from an empty database.
+      - run: pnpm db:reset
+      - run: pnpm db:test
+      - run: pnpm db:lint
+      - run: pnpm db:advisors

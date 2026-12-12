@@ -1,0 +1,30 @@
+* { box-sizing: border-box; }
+.page { max-width: 480px; margin: 0 auto; padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-4); }
+.page h1, .page h2, .page p { margin: 0; }
+.page h2 { font: var(--text-title); }
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); }
+.brand { color: var(--ink); font: var(--text-title); }
+/* Flat blocks instead of bordered cards. */
+.page .rs-card { background: var(--surface-sunken); border: 0; border-radius: var(--radius-lg); }
+.page .rs-amount-hero { font-size: 40px; line-height: 54px; }
+/* Flat buttons, matching RsButton in the app: a solid fill for the main
+   action, a soft fill or a thin outline for the rest. The ::before widens the
+   touch area to 48 tall. */
+body .rs-btn { position: relative; border: 1px solid var(--line-strong); border-radius: var(--radius-md); background: transparent; color: var(--ink); font-size: 14px; line-height: 22px; min-height: 38px; padding: 0 var(--space-4); text-decoration: none; box-shadow: none; transition: filter .1s ease-out; }
+body .rs-btn::before { content: ""; position: absolute; inset: -5px 0; }
+body .rs-btn:active { filter: brightness(0.92); }
+body .rs-btn-primary { border-color: var(--action); background: var(--action); color: var(--on-action); font-size: 15px; min-height: 46px; padding: 0 var(--space-5); }
+body .rs-btn-text { border-color: transparent; color: var(--evergreen); }
+.page .account .rs-btn { border-color: transparent; background: var(--evergreen-soft); color: var(--evergreen); }
+@media (prefers-reduced-motion: reduce) { body .rs-btn { transition: none; } }
+.page .rs-seg-on { background: var(--evergreen-soft); }
+.accounts { background: var(--surface-sunken); border-radius: var(--radius-lg); padding: 0 var(--space-4); }
+.account + .account { border-top: 1px solid var(--line); }
+.chip-start { align-self: flex-start; }
+.line { display: flex; justify-content: space-between; gap: var(--space-3); }
+.line-total { border-top: 1px solid var(--line); padding-top: var(--space-2); font-weight: 600; }
+.account { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; }
+.account span { display: block; overflow-wrap: anywhere; }
+.sheet-wrap .rs-sheet, .sheet-wrap form { max-width: none; }
+form.rs-sheet { padding-inline: 0; box-shadow: none; }
+

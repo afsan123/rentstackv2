@@ -6,3 +6,10 @@ node_modules/
 .env*
 *.iml
 .idea/
+.claude/
+graphify-out/
+
+# Supabase / node tooling
+supabase/.temp/
+supabase/.branches/
+node_modules/

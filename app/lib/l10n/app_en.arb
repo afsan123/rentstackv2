@@ -1,0 +1,442 @@
+{
+  "@@locale": "en",
+  "appName": "RentStack",
+  "statusUpcoming": "Upcoming",
+  "statusPaid": "Paid",
+  "statusConfirmed": "Confirmed",
+  "statusDue": "Due",
+  "statusPartial": "Partly paid",
+  "statusWaiting": "Waiting for owner",
+  "statusOverdue": "Overdue",
+  "statusNotMatched": "Not matched",
+  "statusVacant": "Vacant",
+  "statusOccupied": "Occupied",
+  "statusNoticeGiven": "Notice given",
+  "statusUnderRepair": "Under repair",
+  "statusInfo": "Notice",
+  "advanceAmount": "Advance {amount}",
+  "@advanceAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "rent": "Rent",
+  "serviceCharge": "Service charge",
+  "unit": "Unit",
+  "receipt": "Receipt",
+  "bill": "Bill",
+  "channelBkash": "bKash",
+  "channelNagad": "Nagad",
+  "channelRocket": "Rocket",
+  "channelBank": "Bank",
+  "channelCash": "Cash",
+  "claimTitle": "I've paid",
+  "claimIntro": "Tell the owner how you paid. Your receipt comes after they confirm.",
+  "paidWith": "Paid with",
+  "trxLabel": "Transaction ID (TrxID)",
+  "trxHelp": "Find it in the confirmation SMS from your bank or wallet.",
+  "trxMissing": "Enter the TrxID from your payment SMS.",
+  "trxDuplicate": "This TrxID was already submitted. Check the number.",
+  "paidTo": "Paid to",
+  "paidToMissing": "Enter who received the cash.",
+  "amountPaid": "Amount paid",
+  "amountInvalid": "Enter an amount above zero.",
+  "submitClaim": "Submit claim",
+  "phoneLabel": "Mobile number",
+  "phoneInvalid": "Enter an 11-digit mobile number starting with 01.",
+  "confirmPayment": "Confirm payment",
+  "doesntMatch": "Doesn't match",
+  "partialNote": "Bill is {bill}. This will leave {left} due.",
+  "@partialNote": {
+    "placeholders": {
+      "bill": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "rejectTitle": "Why doesn't it match?",
+  "rejectHelp": "The tenant will see this.",
+  "rejectMissing": "Write a short reason.",
+  "sendReason": "Send reason",
+  "receiptTitle": "Receipt · unit {unit}",
+  "@receiptTitle": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptNo": "Receipt no.",
+  "paidOn": "Paid on",
+  "channel": "Channel",
+  "remainingBalance": "Remaining balance",
+  "syncOffline": "Offline · {count} actions will sync",
+  "@syncOffline": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncFailed": "{count} actions didn't sync",
+  "@syncFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncDone": "All changes saved",
+  "retry": "Retry",
+  "chooseLanguage": "Choose your language",
+  "tagline": "Rent, bills and building work in one place.",
+  "continueLabel": "Continue",
+  "signInTitle": "Sign in",
+  "sendCode": "Send code",
+  "sendCodeHelp": "A 6-digit code goes to this number by SMS.",
+  "sendCodeBlocked": "Enter your mobile number first.",
+  "codeLabel": "6-digit code",
+  "demoCodeHelp": "Demo: any 6 digits work.",
+  "verifyCode": "Verify code",
+  "verifyBlocked": "Enter all 6 digits.",
+  "whoAreYou": "Who are you?",
+  "roleOwner": "Owner or manager",
+  "roleStaff": "Caretaker",
+  "roleTenant": "Tenant",
+  "setupBuilding": "Set up a new building",
+  "tabHome": "Home",
+  "tabUnits": "Units",
+  "tabMoney": "Money",
+  "tabMore": "More",
+  "tabToday": "Today",
+  "tabIssues": "Issues",
+  "tabRecord": "Record",
+  "tabBills": "Bills",
+  "buildingStep": "Your building",
+  "buildingName": "Building name",
+  "area": "Area",
+  "floorsStep": "Floors and units",
+  "floors": "Floors",
+  "unitsPerFloor": "Units per floor",
+  "floorLabel": "Floor {floor}",
+  "@floorLabel": {
+    "placeholders": {
+      "floor": {
+        "type": "String"
+      }
+    }
+  },
+  "unitsTotal": "{count} units",
+  "@unitsTotal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rentStep": "Rent per unit",
+  "rentForAll": "Monthly rent for every unit",
+  "rentPerUnitHelp": "Change any unit that is different.",
+  "next": "Next",
+  "back": "Back",
+  "finishSetup": "Finish setup",
+  "buildingBlocked": "Enter the building name and area.",
+  "rentBlocked": "Enter the monthly rent.",
+  "decrease": "Decrease {name}",
+  "@decrease": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "increase": "Increase {name}",
+  "@increase": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "loadError": "Couldn't load this. Go back and try again.",
+  "allBuildings": "All buildings",
+  "collected": "Collected",
+  "ofBilled": "of {amount} billed",
+  "@ofBilled": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "updatedNow": "{month} · updated just now",
+  "@updatedNow": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "needsYou": "Needs you",
+  "unpaidUnits": "Unpaid units",
+  "everyonePaid": "Everyone has paid for {month}.",
+  "@everyonePaid": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "monthBillsTitle": "{month} bills",
+  "@monthBillsTitle": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "billsNotSent": "Not sent yet · {count} ready",
+  "@billsNotSent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "billsSent": "Sent to {count} tenants",
+  "@billsSent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "billsSentNoPhone": "Sent to {sent} · {missing} without a phone number",
+  "@billsSentNoPhone": {
+    "placeholders": {
+      "sent": {
+        "type": "int"
+      },
+      "missing": {
+        "type": "int"
+      }
+    }
+  },
+  "unitCode": "Unit {code}",
+  "@unitCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "billPeriod": "{month} · Due {date}",
+  "@billPeriod": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "daysLate": "{count} days",
+  "@daysLate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "confirming": "Confirming unit {unit}. The receipt goes out in a few seconds.",
+  "@confirming": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "undo": "Undo",
+  "needsInternet": "Needs internet to confirm",
+  "billTitle": "Bill · unit {unit}",
+  "@billTitle": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "stillOwed": "Still owed",
+  "billTotal": "Total",
+  "receipts": "Receipts",
+  "adjustment": "Adjustment",
+  "rejectedClaim": "Payment of {amount} did not match: {reason}",
+  "@rejectedClaim": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "viewPayment": "Payment",
+  "viewOccupancy": "Occupancy",
+  "building": "Building",
+  "noUnits": "No units yet. Add floors and units to start billing.",
+  "noTenant": "No tenant yet.",
+  "monthlyRent": "Monthly rent",
+  "addTenant": "Add tenant",
+  "editTenant": "Edit tenant",
+  "openBill": "Open latest bill",
+  "tenantTitle": "Tenant · unit {unit}",
+  "@tenantTitle": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "tenantName": "Tenant name",
+  "phoneOptional": "Mobile number (optional)",
+  "dueDay": "Due day of the following month",
+  "advanceHeld": "Advance held (optional)",
+  "saveTenant": "Save tenant",
+  "tenantInvalid": "Enter a name, a rent above zero and a due day from 1 to 28.",
+  "billingRun": "Billing run",
+  "previewSummary": "{count} bills · {total}",
+  "@previewSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "previewHelp": "Check the amounts, then send. Nothing has gone out yet.",
+  "sendBills": "Send bills",
+  "sentTo": "Sent to {count} tenants.",
+  "@sentTo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noPhoneFor": "{name} (unit {unit}) has no phone number.",
+  "@noPhoneFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "addNow": "Add now",
+  "allSent": "All bills for {month} are already sent.",
+  "@allSent": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "done": "Done",
+  "monthlyReport": "Monthly report",
+  "billed": "Billed",
+  "noBills": "No bills yet.",
+  "addAdjustment": "Add adjustment",
+  "adjustmentReason": "What is it for?",
+  "adjustmentAmount": "Amount",
+  "isDiscount": "This is a discount",
+  "saveAdjustment": "Save adjustment",
+  "adjustmentInvalid": "Write what it is for and an amount above zero.",
+  "paymentDetails": "Payment details",
+  "paymentDetailsHelp": "Tenants pay you directly on these. RentStack never holds the money.",
+  "copy": "Copy",
+  "copied": "Copied",
+  "staffTitle": "Staff",
+  "language": "Language",
+  "banglaDigits": "Show Bangla digits",
+  "darkTheme": "Dark theme",
+  "simulateOffline": "Simulate offline",
+  "switchRole": "Switch role",
+  "resetDemo": "Reset demo data",
+  "resetDone": "Demo data reset",
+  "pinTitle": "Enter your PIN",
+  "pinHint": "Demo PIN: 1234",
+  "pinWrong": "Wrong PIN. Try again.",
+  "pinDelete": "Delete digit",
+  "recordCash": "Record cash",
+  "reportIssue": "Report issue",
+  "tasks": "To do",
+  "collectFrom": "Collect from unit {unit}",
+  "@collectFrom": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "nothingToDo": "Nothing waiting. All clear.",
+  "chooseBill": "Who paid?",
+  "cashReceived": "Cash received",
+  "cashSent": "Sent to the owner to confirm",
+  "nothingToCollect": "No unpaid bills right now.",
+  "addPhoto": "Add photo",
+  "photoAdded": "Photo added",
+  "whatIsWrong": "What is wrong?",
+  "catWater": "Water",
+  "catElectricity": "Electricity",
+  "catGas": "Gas",
+  "catLift": "Lift",
+  "catOther": "Other",
+  "noteOptional": "Note (optional)",
+  "sendReport": "Send report",
+  "chooseCategory": "Choose what is wrong first.",
+  "issueSent": "Issue reported",
+  "noIssues": "No issues reported.",
+  "issueNew": "New",
+  "issueAssigned": "Assigned",
+  "issueInProgress": "In progress",
+  "issueDone": "Done",
+  "issueClosed": "Closed",
+  "actAssign": "Assign",
+  "actStart": "Start work",
+  "actDone": "Mark done",
+  "actClose": "Close issue",
+  "issueTitle": "Issue",
+  "issuesTitle": "Issues",
+  "youOwe": "You owe",
+  "youOweNothing": "You owe nothing right now.",
+  "iHavePaid": "I've paid",
+  "howToPay": "How to pay",
+  "yourBills": "Your bills",
+  "waitingNote": "Your payment details are with the owner. The receipt comes after they confirm.",
+  "claimSent": "Sent to the owner",
+  "openIssues": "Your open issues",
+  "tileDue": "Due",
+  "tilePartial": "Part paid",
+  "tileWaiting": "To check",
+  "tileOccupied": "Rented",
+  "tileLeaving": "Leaving",
+  "tileRepair": "Repairs",
+  "flatsLate": "{count} overdue",
+  "lastReceipt": "Last receipt",
+  "exitHint": "Press back again to exit",
+  "discardTitle": "Discard changes?",
+  "discardBody": "What you typed will be lost.",
+  "keepEditing": "Keep editing",
+  "discard": "Discard"
+}
