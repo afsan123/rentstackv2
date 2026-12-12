@@ -1,5 +1,5 @@
 begin;
-select plan(14);
+select plan(17);
 
 select tests.seed_two_orgs();
 
@@ -40,6 +40,13 @@ select ok(not private.has_property_perm(tests.id('prop_a2'), 'ops.task'), 'but n
 select ok(not private.has_property_perm(tests.id('prop_a1'), 'property.write'), 'and cannot edit A1');
 select tests.authenticate_as('manager_a');
 select ok(private.has_property_perm(tests.id('prop_a2'), 'property.write'), 'manager_a edits every property');
+select tests.clear_authentication();
+
+select tests.authenticate_as('tenant_a');
+select ok(private.is_tenant_of_unit(tests.id('unit_a1_101')), 'tenant_a lives in A1-101');
+select ok(not private.is_tenant_of_unit(tests.id('unit_a1_102')), 'but not A1-102');
+select tests.authenticate_as('owner_a');
+select ok(not private.is_tenant_of_unit(tests.id('unit_a1_101')), 'an owner is not a tenant of it');
 select tests.clear_authentication();
 
 -- Review focus 2: revoking a membership works on the very next statement.

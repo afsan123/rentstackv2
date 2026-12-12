@@ -95,6 +95,14 @@ begin
   insert into public.member_property_scopes (user_id, org_id, property_id) values
     (tests.uid('staff_a1'), tests.id('org_a'), tests.id('prop_a1')),
     (tests.uid('staff_a2'), tests.id('org_a'), tests.id('prop_a2'));
+
+  -- tenant_a rents A1-101; org B's tenant has no account.
+  insert into public.tenancies
+    (id, org_id, unit_id, tenant_user_id, tenant_name, phone, rent, started_on) values
+    (tests.id('ten_a1_101'), tests.id('org_a'), tests.id('unit_a1_101'),
+     tests.uid('tenant_a'), 'Tenant A', '+8801712345678', 1850000, '2026-01-01'),
+    (tests.id('ten_b1_101'), tests.id('org_b'), tests.id('unit_b1_101'),
+     null, 'Tenant B', '+8801812345678', 2200000, '2026-01-01');
 end $$;
 grant execute on function tests.seed_two_orgs() to anon, authenticated;
 
