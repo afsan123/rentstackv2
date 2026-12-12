@@ -1447,6 +1447,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Discard'**
   String get discard;
+
+  /// No description provided for @signInWithPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get signInWithPhone;
+
+  /// No description provided for @signInWithEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get signInWithEmail;
+
+  /// No description provided for @emailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address'**
+  String get emailLabel;
+
+  /// No description provided for @emailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get emailInvalid;
+
+  /// No description provided for @sendCodeHelpEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'A 6-digit code goes to this address by email.'**
+  String get sendCodeHelpEmail;
+
+  /// No description provided for @sendCodeBlockedEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email address first.'**
+  String get sendCodeBlockedEmail;
+
+  /// No description provided for @codeSentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Code sent to {target}.'**
+  String codeSentTo(String target);
+
+  /// No description provided for @codeTooSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many tries. Wait a little and try again.'**
+  String get codeTooSoon;
+
+  /// No description provided for @codeWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'That code is wrong or has expired. Go back and send a new one.'**
+  String get codeWrong;
+
+  /// No description provided for @codeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the server. Check your connection and try again.'**
+  String get codeFailed;
 }
 
 class _AppLocalizationsDelegate

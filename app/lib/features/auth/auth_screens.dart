@@ -5,6 +5,9 @@ import 'package:go_router/go_router.dart';
 import '../../app/router.dart';
 import '../../app/settings.dart';
 import '../../core/digits.dart';
+import '../../core/phone.dart';
+import '../../data/providers.dart';
+import '../../domain/auth.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/building_mark.dart';
 import '../../design/widgets/phone_field.dart';
@@ -84,23 +87,89 @@ class WelcomeScreen extends ConsumerWidget {
   }
 }
 
-/// Demo sign-in: any valid phone, any six digits.
-class SignInScreen extends StatefulWidget {
+/// Sign in with a code sent to a phone, or to an email until SMS delivery
+/// is set up. In demo any six digits work.
+class SignInScreen extends ConsumerStatefulWidget {
   const SignInScreen({super.key});
 
   @override
-  State<SignInScreen> createState() => _SignInScreenState();
+  ConsumerState<SignInScreen> createState() => _SignInScreenState();
 }
 
-class _SignInScreenState extends State<SignInScreen> {
+enum _Method { phone, email }
+
+class _SignInScreenState extends ConsumerState<SignInScreen> {
+  _Method _method = _Method.phone;
   String? _phone;
+  String _email = '';
   bool _codeSent = false;
+  bool _busy = false;
   String _code = '';
+  String? _error;
+
+  static final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+
+  SignInTarget? get _target => switch (_method) {
+    _Method.phone => _phone == null ? null : PhoneTarget(_phone!),
+    _Method.email =>
+      _emailPattern.hasMatch(_email.trim())
+          ? EmailTarget(_email.trim().toLowerCase())
+          : null,
+  };
+
+  String _failure(SignInFailure kind) => switch (kind) {
+    SignInFailure.tooSoon => context.l10n.codeTooSoon,
+    SignInFailure.wrongCode => context.l10n.codeWrong,
+    SignInFailure.failed => context.l10n.codeFailed,
+  };
+
+  Future<void> _send() async {
+    final target = _target;
+    if (target == null || _busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await ref.read(authRepoProvider).sendCode(target);
+      if (mounted) setState(() => _codeSent = true);
+    } on SignInException catch (e) {
+      if (mounted) setState(() => _error = _failure(e.kind));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _verify() async {
+    final target = _target;
+    if (target == null || _busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await ref
+          .read(authRepoProvider)
+          .verifyCode(target, toLatinDigits(_code.trim()));
+      if (mounted) context.go('/role');
+    } on SignInException catch (e) {
+      if (mounted) setState(() => _error = _failure(e.kind));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final demo = ref.watch(appModeProvider) == AppMode.demo;
     final codeOk = RegExp(r'^\d{6}$').hasMatch(toLatinDigits(_code.trim()));
+    final phone = _method == _Method.phone;
+    final shown = switch (_target) {
+      PhoneTarget(:final e164) => displayPhone(e164),
+      EmailTarget(:final address) => address,
+      null => '',
+    };
     // Back leaves the code step first, then the screen.
     return PopScope(
       canPop: !_codeSent,
@@ -112,18 +181,58 @@ class _SignInScreenState extends State<SignInScreen> {
           Text(l.signInTitle, style: context.text.titleLarge),
           const SizedBox(height: RsSpacing.s4),
           if (!_codeSent) ...[
-            PhoneField(onChanged: (v) => setState(() => _phone = v)),
+            SegmentedButton<_Method>(
+              segments: [
+                ButtonSegment(
+                  value: _Method.phone,
+                  label: Text(l.signInWithPhone),
+                ),
+                ButtonSegment(
+                  value: _Method.email,
+                  label: Text(l.signInWithEmail),
+                ),
+              ],
+              selected: {_method},
+              onSelectionChanged: (s) => setState(() {
+                _method = s.first;
+                _error = null;
+              }),
+            ),
+            const SizedBox(height: RsSpacing.s4),
+            if (phone)
+              PhoneField(onChanged: (v) => setState(() => _phone = v))
+            else
+              TextField(
+                key: const Key('email'),
+                keyboardType: TextInputType.emailAddress,
+                autocorrect: false,
+                onChanged: (v) => setState(() => _email = v),
+                decoration: InputDecoration(labelText: l.emailLabel),
+              ),
             const SizedBox(height: RsSpacing.s2),
-            Text(l.sendCodeHelp, style: context.text.bodySmall),
+            Text(
+              phone ? l.sendCodeHelp : l.sendCodeHelpEmail,
+              style: context.text.bodySmall,
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: RsSpacing.s3),
+              Text(
+                _error!,
+                key: const Key('sign-in-error'),
+                style: context.text.bodyMedium?.copyWith(
+                  color: context.rs.overdue,
+                ),
+              ),
+            ],
             const SizedBox(height: RsSpacing.s5),
             RsButton(
               label: l.sendCode,
               variant: RsButtonVariant.primary,
               block: true,
-              onPressed: _phone == null
-                  ? null
-                  : () => setState(() => _codeSent = true),
-              disabledReason: l.sendCodeBlocked,
+              onPressed: _target == null || _busy ? null : _send,
+              disabledReason: phone
+                  ? l.sendCodeBlocked
+                  : l.sendCodeBlockedEmail,
             ),
           ] else ...[
             TextField(
@@ -134,21 +243,34 @@ class _SignInScreenState extends State<SignInScreen> {
               onChanged: (v) => setState(() => _code = v),
               decoration: InputDecoration(
                 labelText: l.codeLabel,
-                helperText: l.demoCodeHelp,
+                helperText: demo ? l.demoCodeHelp : l.codeSentTo(shown),
               ),
             ),
+            if (_error != null) ...[
+              const SizedBox(height: RsSpacing.s2),
+              Text(
+                _error!,
+                key: const Key('sign-in-error'),
+                style: context.text.bodyMedium?.copyWith(
+                  color: context.rs.overdue,
+                ),
+              ),
+            ],
             const SizedBox(height: RsSpacing.s5),
             RsButton(
               label: l.verifyCode,
               variant: RsButtonVariant.primary,
               block: true,
-              onPressed: codeOk ? () => context.go('/role') : null,
+              onPressed: codeOk && !_busy ? _verify : null,
               disabledReason: l.verifyBlocked,
             ),
             RsButton(
               label: l.back,
               variant: RsButtonVariant.text,
-              onPressed: () => setState(() => _codeSent = false),
+              onPressed: () => setState(() {
+                _codeSent = false;
+                _error = null;
+              }),
             ),
           ],
         ],

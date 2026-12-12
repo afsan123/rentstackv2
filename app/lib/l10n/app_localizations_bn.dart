@@ -746,4 +746,38 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get discard => 'বাতিল করুন';
+
+  @override
+  String get signInWithPhone => 'ফোন';
+
+  @override
+  String get signInWithEmail => 'ইমেইল';
+
+  @override
+  String get emailLabel => 'ইমেইল ঠিকানা';
+
+  @override
+  String get emailInvalid => 'সঠিক ইমেইল ঠিকানা দিন।';
+
+  @override
+  String get sendCodeHelpEmail => 'এই ঠিকানায় ইমেইলে ৬ সংখ্যার কোড যাবে।';
+
+  @override
+  String get sendCodeBlockedEmail => 'আগে আপনার ইমেইল ঠিকানা দিন।';
+
+  @override
+  String codeSentTo(String target) {
+    return 'কোড পাঠানো হয়েছে $target-এ।';
+  }
+
+  @override
+  String get codeTooSoon =>
+      'অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।';
+
+  @override
+  String get codeWrong => 'কোডটি ভুল বা মেয়াদ শেষ। ফিরে গিয়ে নতুন কোড পাঠান।';
+
+  @override
+  String get codeFailed =>
+      'সার্ভারে পৌঁছানো যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।';
 }

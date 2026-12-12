@@ -1,9 +1,37 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:supabase_flutter/supabase_flutter.dart' show Supabase;
+
 import '../core/clock.dart';
+import '../domain/auth.dart';
 import '../domain/models.dart';
 import '../domain/repositories.dart';
+import 'auth/demo_auth_repository.dart';
+import 'auth/supabase_auth_repository.dart';
 import 'demo/demo_store.dart';
+
+/// Demo keeps everything in memory and signs in with any code. Live signs in
+/// through Supabase. `main` chooses live; tests and `RENTSTACK_DEMO=true`
+/// stay on demo.
+enum AppMode { demo, live }
+
+final appModeProvider = Provider<AppMode>((ref) => AppMode.demo);
+
+final authRepoProvider = Provider<AuthRepository>((ref) {
+  if (ref.watch(appModeProvider) == AppMode.live) {
+    return SupabaseAuthRepository(Supabase.instance.client.auth);
+  }
+  final repo = DemoAuthRepository();
+  ref.onDispose(repo.dispose);
+  return repo;
+});
+
+/// The signed-in user, or null. Starts with whoever is signed in already.
+final sessionProvider = StreamProvider<AuthUser?>((ref) async* {
+  final repo = ref.watch(authRepoProvider);
+  yield repo.current;
+  yield* repo.watch();
+});
 
 final demoStoreProvider = Provider<DemoStore>((ref) {
   final store = DemoStore.seeded(ref.watch(clockProvider));

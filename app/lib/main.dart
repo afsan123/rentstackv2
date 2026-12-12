@@ -4,17 +4,27 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app/app.dart';
 import 'core/supabase_config.dart';
+import 'data/providers.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Nothing reads from Supabase yet, so a failure here must not stop the demo.
-  try {
-    await Supabase.initialize(
-      url: SupabaseConfig.url,
-      publishableKey: SupabaseConfig.publishableKey,
-    );
-  } catch (error) {
-    debugPrint('Supabase did not start: $error');
+  var live = false;
+  if (!SupabaseConfig.demo) {
+    try {
+      await Supabase.initialize(
+        url: SupabaseConfig.url,
+        publishableKey: SupabaseConfig.publishableKey,
+      );
+      live = true;
+    } catch (error) {
+      // Without Supabase the app still opens, on demo data.
+      debugPrint('Supabase did not start: $error');
+    }
   }
-  runApp(const ProviderScope(child: RentStackApp()));
+  runApp(
+    ProviderScope(
+      overrides: [if (live) appModeProvider.overrideWithValue(AppMode.live)],
+      child: const RentStackApp(),
+    ),
+  );
 }

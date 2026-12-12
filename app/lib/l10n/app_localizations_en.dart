@@ -750,4 +750,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get discard => 'Discard';
+
+  @override
+  String get signInWithPhone => 'Phone';
+
+  @override
+  String get signInWithEmail => 'Email';
+
+  @override
+  String get emailLabel => 'Email address';
+
+  @override
+  String get emailInvalid => 'Enter a valid email address.';
+
+  @override
+  String get sendCodeHelpEmail =>
+      'A 6-digit code goes to this address by email.';
+
+  @override
+  String get sendCodeBlockedEmail => 'Enter your email address first.';
+
+  @override
+  String codeSentTo(String target) {
+    return 'Code sent to $target.';
+  }
+
+  @override
+  String get codeTooSoon => 'Too many tries. Wait a little and try again.';
+
+  @override
+  String get codeWrong =>
+      'That code is wrong or has expired. Go back and send a new one.';
+
+  @override
+  String get codeFailed =>
+      'Could not reach the server. Check your connection and try again.';
 }
