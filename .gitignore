@@ -8,3 +8,8 @@ node_modules/
 .idea/
 .claude/
 graphify-out/
+
+# Supabase / node tooling
+supabase/.temp/
+supabase/.branches/
+node_modules/
