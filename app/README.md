@@ -87,8 +87,14 @@ flutter run --dart-define=SUPABASE_URL=http://127.0.0.1:54321 \
   --dart-define=SUPABASE_PUBLISHABLE_KEY=<publishable key from `pnpm exec supabase status`>
 ```
 
+To try each role by hand, run `pnpm db:reset && pnpm db:dev-users` from the
+repository root. It creates an owner, manager, caretaker and tenant who all sign
+in with code `123456` (numbers in `supabase/README.md`). The tenant's advance
+shown in the app comes from the ledger (`tenancy_balances`); bills, claims and
+receipts are still empty until Phases 4 and 5.
+
 The live test runs the whole round trip (sign in, build, read back, a stranger
-is refused, an invite) against that stack, and is skipped without the variables:
+is refused, an invite, a charge and an overpayment) against that stack, and is skipped without the variables:
 
 ```bash
 pnpm db:reset && pnpm db:start:api    # from the repository root
