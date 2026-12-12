@@ -9,10 +9,20 @@ records payments and never holds the money.
 
 **Phase 0 (UI demo) is complete.** Every MVP screen works in Bangla and English
 on in-memory demo data. Nothing is sent anywhere, and closing the app resets it.
+The design has since been reworked: flat buttons, a floating bottom bar with
+smooth tab switching, natural light and dark palettes, a month-bills row instead
+of a fixed send button, a back gesture that steps back and asks before leaving,
+and a layout that holds on tablets and wide windows.
 
 **Phase 1 (backend foundation) is complete:** the database schema, access rules
 and a test suite that proves every cross-organization access is denied
-([`supabase/`](supabase/README.md)). The app does not use it yet.
+([`supabase/`](supabase/README.md)), checked by CI on every pull request. The app
+starts Supabase but does not read from it yet. The tenant web pages read a bill
+or receipt from the Supabase project when it is configured, and fall back to
+demo data when it is not ([`web/`](web/README.md)).
+
+iOS: a CI workflow builds an unsigned iPhone IPA
+([`.github/workflows/ios-build.yml`](.github/workflows/ios-build.yml)).
 
 Next: Phase 2, sign-in and property, alongside owner interviews. See the
 [roadmap](docs/superpowers/plans/2026-12-09-rentstack-ui-demo.md).
@@ -31,7 +41,8 @@ Next: Phase 2, sign-in and property, alongside owner interviews. See the
 ## Requirements
 
 Flutter 3.47.7 (Dart 3.13.5), Node 26 and pnpm 12. These are the versions the
-project was built with.
+project was built with. The database tests also need Docker or rootless Podman;
+see [`supabase/README.md`](supabase/README.md).
 
 ## Run it
 
@@ -69,19 +80,28 @@ cd app && flutter test integration_test -d linux
 cd web && pnpm test && pnpm lint && pnpm build
 ```
 
+```bash
+pnpm install && pnpm db:start && pnpm db:reset && pnpm db:test && pnpm db:lint && pnpm db:advisors
+```
+
 ## Using the demo
 
 Sign in with any valid mobile number and any six digits, then pick a role.
 Caretaker PIN: `1234`. **More → Switch role** changes who you are, and
 **More → Reset demo data** starts over. The demo date is fixed at 9 December 2026.
 
+Back gesture: on a tab other than the first it returns to the first tab; on the
+first tab (and on Welcome) the first back shows "Press back again to exit"; a
+half-filled form asks before closing.
+
 ## Five-minute demo for owner interviews
 
 1. **Owner → Home.** "Who hasn't paid?" Two overdue units, two payments waiting.
 2. Tap **Confirm payment** on one. Point out Undo, and that the receipt only
    exists after the owner confirms.
-3. Tap **Send December 2026 bills → Send bills.** One tenant has no phone and is
-   named, with **Add now**.
+3. Tap the **December 2026 bills** row under the totals, then **Send bills**. One
+   tenant has no phone and is named, with **Add now**. Home then shows
+   "Sent to 9 · 1 without a phone number".
 4. **Switch role → Tenant.** The tenant sees what they owe and your bKash number.
    Tap **I've paid**, enter any TrxID.
 5. **Switch role → Owner.** The claim is waiting. Confirm it, then show the
@@ -101,7 +121,9 @@ Write down the time and where they hesitated.
 ## Not real yet
 
 - Sign-in, SMS sending and signed bill links
-- Saved data: the app and the web page each have their own demo data
+- Saved data: the app still uses demo data. The web pages read the Supabase
+  project only where it has the bill and receipt functions the pages call, which
+  are not yet in the repository's migrations
 - The camera and the offline queue (simulated by **More → Simulate offline**)
 - PDF receipts
 

@@ -24,7 +24,11 @@ That order also helps validation: the demo is the clickable prototype the archit
 
 Still open from "Verification": the manual walkthrough in Bangla at 130% font and the hand-off to one owner and one caretaker.
 
-**Phase 1 (backend foundation) is complete** (12 December 2026): schema, access rules, audit log and a pgTAP suite; see `docs/superpowers/plans/2026-12-12-phase-1-backend-foundation.md` and `supabase/README.md`.
+**UI redesign** (9–12 December 2026), on `feat/ui-redesign` (pull request 1): green-on-white tokens, natural light and dark palettes, flat buttons, floating bottom bar with crossfading tab pages, month-bills row, back-gesture flow, one centred column on wide screens. 297 app tests pass.
+
+**Phase 1 (backend foundation) is complete** (12 December 2026): schema, access rules, audit log and a pgTAP suite (613 tests, CI green); see `docs/superpowers/plans/2026-12-12-phase-1-backend-foundation.md` and `supabase/README.md`.
+
+Also on the branch: `supabase_flutter` initialised at startup (nothing reads from it), the tenant web pages calling Supabase functions when configured, and a teammate's iOS build workflow.
 
 **Next:** Phase 2 (sign-in and property), with owner interviews alongside.
 
@@ -42,13 +46,17 @@ The task text is kept as written. These decisions override it:
 - Owner home shows the latest billed month.
 - The staff PIN lock wraps every staff screen, not only the tabs.
 - Disabled buttons use muted colours, not 40% opacity, which was unreadable on a phone.
+- Sending bills: a "month bills" row on Home and Money (not sent yet · N ready, or sent to N) opens the billing run; there is no fixed Send button.
+- Back gesture: tab to first tab, then "press back again to exit"; forms with typed text ask before closing.
+- Tab pages crossfade with a 24 px slide (`RsTabPages`); the bottom bar animates first and tells the router one frame later.
 - Next.js `cacheComponents` is off; revisit in Phase 4.
 
 ### Deferred minor issues
 
 - Switching role does not re-lock caretaker mode or ask for the PIN.
 - Bangla dates use Bangla digits even when amounts are set to Latin digits.
-- The receipt screen has no own-tenant check; Phase 1 access rules must enforce it.
+- The receipt screen has no own-tenant check; Phase 1 enforces tenant isolation for tenancies, units and properties, and Phase 5's receipts table must carry the same check.
+- The web pages call Supabase functions (`get_bill_by_token`, `get_receipt_by_token`, `submit_payment_claim`) that are not in `supabase/migrations/`; bring them under migrations in Phases 4 and 5.
 
 ---
 

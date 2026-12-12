@@ -19,7 +19,7 @@ Done and green locally: 613 pgTAP tests, `db:lint` and `db:advisors` clean. How 
 - **Config file** is `supabase/config.jsonc` (CLI 3.6.0 writes JSONC, not TOML).
 - **Caretaker name directory is a function**, `public.tenancy_directory()`, not a view: the advisor flags SECURITY DEFINER views as errors. Policies were also merged to one SELECT policy per table (migration `20261212000700_advisor_fixes.sql`).
 - **Matrix** (`90_matrix.test.sql`) is data-driven: 9 personas (adds `staff_b`) × tables × 4 operations × both organizations, plus 8 named attacks and three guards (every table in the matrix, RLS on, `anon` holds no privilege). Deliberately granting `anon` read on `tenancies` makes it fail, as it should.
-- **Not yet done:** the GitHub workflow (`.github/workflows/db.yml`) is written but has not run on GitHub; no push has been made.
+- **CI:** `.github/workflows/db.yml` runs on pull requests and is green. Getting there needed `packageManager` pinned in the root `package.json` and an advisor check (`supabase/advisors-check.mjs`) that reads findings from stdout and treats empty output as clean.
 - **Note:** web commit `03dae53` calls Supabase RPCs (`get_bill_by_token`, `get_receipt_by_token`, `submit_payment_claim`) that exist on the hosted project but not in these migrations. Phases 4 and 5 must bring them under migrations.
 
 ## Global Constraints

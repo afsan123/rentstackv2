@@ -30,7 +30,15 @@ pnpm db:reset && pnpm db:test && pnpm db:lint && pnpm db:advisors   # see supaba
   `web/app/styles/tokens.css` in step by hand. `RentStack/` is the original
   design and no longer matches.
 - Lists are `RsGroup` rows, not a card per item.
-- One primary button per screen. At most four tabs per role.
+- One primary button per screen. At most four tabs per role. Buttons are
+  `RsButton`: flat, no icons, no shadow, the same corner radius as inputs.
+- Screens use `RsPage`. Wide screens get one centred column (`RsColumn`, 600);
+  keep content inside it.
+- Back handling: use `ExitOnDoubleBack` and `DiscardGuard` (`back_guards.dart`).
+  Several guards hear the same blocked back, so each must check its own
+  condition. Never change a widget's parent level when a flag flips (for
+  example returning the child directly in one case and wrapping it in another):
+  Flutter rebuilds it and its animation state is lost.
 - Status is always word + icon + colour.
 - No receipt before the owner confirms.
 - RentStack never holds or routes rent.
@@ -39,3 +47,7 @@ pnpm db:reset && pnpm db:test && pnpm db:lint && pnpm db:advisors   # see supaba
 - Don't `await stream.first` on a repository stream in UI code: it hangs under
   widget tests.
 - New routes go in `test/layout_sweep_test.dart`.
+- Database: never edit an applied migration; add a new one. A new table is not
+  done until it has a row in `supabase/tests/database/90_matrix.test.sql`.
+  `anon` holds no privilege on any table. Only the publishable key goes in the
+  app or the web pages, never the secret key.
