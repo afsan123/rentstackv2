@@ -18,6 +18,38 @@ That order also helps validation: the demo is the clickable prototype the archit
 
 ---
 
+## Status (9 December 2026)
+
+**Phase 0 is complete** on branch `feat/ui-demo`: 185 app tests and 10 web tests pass, the rent loop passes on a Linux build, and the release APK runs on a Samsung SM-A528B.
+
+Still open from "Verification": the manual walkthrough in Bangla at 130% font and the hand-off to one owner and one caretaker.
+
+**Next:** Phase 1 (backend foundation), with owner interviews alongside.
+
+### Where the build differs from the tasks below
+
+The task text is kept as written. These decisions override it:
+
+- `UiStatus` lives in `domain/status.dart`.
+- `ConfirmRow.onConfirm` is nullable; it also takes `disabledReason` and `primary`.
+- `BillItem` is `(kind, amount, note)` so labels can be translated.
+- `preview()` returns a `Future`; `watchTenancies()` and `watchUnits({buildingId})` were added; `createBuilding` takes per-unit rents.
+- Overpayment, including a discount on a paid bill, is held as an advance and applied to the next bill. Phase 3's ledger must match.
+- Auth screens share one file; onboarding is one screen with three steps; one More screen serves all roles.
+- Undo sits in the collapsed claim row, not a snackbar.
+- Owner home shows the latest billed month.
+- The staff PIN lock wraps every staff screen, not only the tabs.
+- Disabled buttons use muted colours, not 40% opacity, which was unreadable on a phone.
+- Next.js `cacheComponents` is off; revisit in Phase 4.
+
+### Deferred minor issues
+
+- Switching role does not re-lock caretaker mode or ask for the PIN.
+- Bangla dates use Bangla digits even when amounts are set to Latin digits.
+- The receipt screen has no own-tenant check; Phase 1 access rules must enforce it.
+
+---
+
 ## Part 1: Roadmap
 
 | Phase | Delivers | Replaces demo part | Exit gate | Est. (solo) |
@@ -101,10 +133,10 @@ Every task follows: write the failing test → run it, see it fail → implement
 
 **Files:** Create `.gitignore`, `app/` (`flutter create --platforms=android,web,linux app`), `docs/superpowers/plans/2026-12-09-rentstack-ui-demo.md` (copy of this plan).
 
-- [ ] `git init` at `rentstackv2/`
-- [ ] Create the Flutter project; `flutter pub add flutter_riverpod go_router intl` and `flutter_localizations` from the SDK
-- [ ] Replace the counter test with `testWidgets('app boots', ...)` asserting `find.text('RentStack')`
-- [ ] Verify `flutter test` passes and `flutter analyze` reports no issues; commit `chore: scaffold app`
+- [x] `git init` at `rentstackv2/`
+- [x] Create the Flutter project; `flutter pub add flutter_riverpod go_router intl` and `flutter_localizations` from the SDK
+- [x] Replace the counter test with `testWidgets('app boots', ...)` asserting `find.text('RentStack')`
+- [x] Verify `flutter test` passes and `flutter analyze` reports no issues; commit `chore: scaffold app`
 
 ### Task 2: Money, digits and phone
 
@@ -119,7 +151,7 @@ Every task follows: write the failing test → run it, see it fail → implement
 - `String? normalizePhone(String input)` returns E.164 or null; `String displayPhone(String e164)`
 - `final clockProvider = Provider<DateTime Function()>(...)`
 
-- [ ] Tests:
+- [x] Tests:
 ```dart
 expect(formatTaka(12500000).text, '৳ 1,25,000');
 expect(formatTaka(2250050).text, '৳ 22,500.50');
@@ -133,8 +165,8 @@ for (final s in ['01712-345678', '1712345678', '০১৭১২৩৪৫৬৭�
 expect(normalizePhone('0171234'), isNull);
 expect(displayPhone('+8801712345678'), '01712-345678');
 ```
-- [ ] Implement (mirror `formatTaka` in `RentStack/components/bundle.js`; mobile rule `^1[3-9]\d{8}$` after stripping `+880`/`0`)
-- [ ] Commit `feat: money, digit and phone utilities`
+- [x] Implement (mirror `formatTaka` in `RentStack/components/bundle.js`; mobile rule `^1[3-9]\d{8}$` after stripping `+880`/`0`)
+- [x] Commit `feat: money, digit and phone utilities`
 
 ### Task 3: Theme, fonts and localisation
 
@@ -142,11 +174,11 @@ expect(displayPhone('+8801712345678'), '01712-345678');
 
 **Produces:** `RsColors`, `RsSpacing`, `RsRadius` (`ThemeExtension`s, one field per token, camelCase); `ThemeData rsTheme({required Brightness brightness, required Locale locale})`; `context.rs` (colours) and `context.l10n` extensions.
 
-- [ ] Fonts: Flutter cannot load the bundled `.woff2`. Decompress them locally to TTF (`woff2_decompress`); declare Noto Sans Bengali with Inter as `fontFamilyFallback`. If the tool is missing, ask before installing or downloading.
-- [ ] Tests: light `action == Color(0xFFA84A22)`, dark `action == Color(0xFFF0936A)`; `bn` theme `bodyMedium` size 15 with height 24/15; `en` size 14 with height 20/14
-- [ ] Implement from `tokens.json`; seed ARB files with the vocabulary table in `writing-and-localisation.md`
-- [ ] Add a test that both ARB files have identical key sets
-- [ ] Commit `feat: design tokens, theme and localisation`
+- [x] Fonts: Flutter cannot load the bundled `.woff2`. Decompress them locally to TTF (`woff2_decompress`); declare Noto Sans Bengali with Inter as `fontFamilyFallback`. If the tool is missing, ask before installing or downloading.
+- [x] Tests: light `action == Color(0xFFA84A22)`, dark `action == Color(0xFFF0936A)`; `bn` theme `bodyMedium` size 15 with height 24/15; `en` size 14 with height 20/14
+- [x] Implement from `tokens.json`; seed ARB files with the vocabulary table in `writing-and-localisation.md`
+- [x] Add a test that both ARB files have identical key sets
+- [x] Commit `feat: design tokens, theme and localisation`
 
 ### Task 4: Display components
 
@@ -160,9 +192,9 @@ expect(displayPhone('+8801712345678'), '01712-345678');
 - `BillCard({required String unit, String? tenant, required String period, required Poisha amount, required UiStatus status, String? statusDetail, VoidCallback? onTap})`
 - `UnitGrid({required List<GridFloor> floors, required ValueChanged<String> onTapUnit})` with `GridFloor(String label, List<(String code, UiStatus status)> units)`
 
-- [ ] Tests: each `UiStatus` renders a non-empty label **and** an icon in both locales; `AmountText(-500000)` shows "অগ্রিম ৳ 5,000" in `bn`; `UnitGrid` tile semantics label is "4B, Paid"; a disabled button shows its reason; no overflow for `BillCard` and `UnitGrid` at 360 wide, `bn`, text scale 2.0
-- [ ] Implement to match each `components/<Name>/README.md`
-- [ ] Commit `feat: display components`
+- [x] Tests: each `UiStatus` renders a non-empty label **and** an icon in both locales; `AmountText(-500000)` shows "অগ্রিম ৳ 5,000" in `bn`; `UnitGrid` tile semantics label is "4B, Paid"; a disabled button shows its reason; no overflow for `BillCard` and `UnitGrid` at 360 wide, `bn`, text scale 2.0
+- [x] Implement to match each `components/<Name>/README.md`
+- [x] Commit `feat: display components`
 
 ### Task 5: Input and action components
 
@@ -179,9 +211,9 @@ The React versions of these are English-only with no handlers and no cash varian
 - `enum SyncState { offline, failed, synced }`
 - `SyncBanner({required SyncState state, int count, VoidCallback? onRetry})`
 
-- [ ] Tests: choosing Cash swaps the TrxID field for "Paid to"; Bangla digits in amount submit as poisha; TrxID is uppercased with digits normalised; empty TrxID on bKash blocks submit with an inline fix-it message; ConfirmRow with claim < bill shows the remaining amount; "Doesn't match" requires a reason; all five fit 360 wide, `bn`, scale 2.0
-- [ ] Implement
-- [ ] Commit `feat: input components`
+- [x] Tests: choosing Cash swaps the TrxID field for "Paid to"; Bangla digits in amount submit as poisha; TrxID is uppercased with digits normalised; empty TrxID on bKash blocks submit with an inline fix-it message; ConfirmRow with claim < bill shows the remaining amount; "Doesn't match" requires a reason; all five fit 360 wide, `bn`, scale 2.0
+- [x] Implement
+- [x] Commit `feat: input components`
 
 ### Task 6: Domain, repositories and demo data
 
@@ -200,7 +232,7 @@ The React versions of these are English-only with no handlers and no cash varian
 
 **Seed:** "Rahman Villa", Uttara Sector 7; floors 1–4 × units A–C; 10 occupied, 2 vacant; unit 4B bill total 2850000; one tenancy without a phone; November bills with 2 unpaid (overdue); December bills not yet sent; 2 claims waiting; 3 issues.
 
-- [ ] Tests:
+- [x] Tests:
   - confirm full claim → bill `paid`, receipt `remaining == 0`
   - confirm 2000000 of 2850000 → `partial`, `remaining == 850000`
   - confirm 3350000 of 2850000 → `paid`, `remaining == -500000`
@@ -209,8 +241,8 @@ The React versions of these are English-only with no handlers and no cash varian
   - no receipt exists for a submitted or rejected claim
   - submitted claim → status `waiting`, even past the due date
   - `send` returns the phoneless tenancy in `missingPhone`; sending twice creates no duplicate bills
-- [ ] Implement in memory with broadcast streams
-- [ ] Commit `feat: domain model and demo data`
+- [x] Implement in memory with broadcast streams
+- [x] Commit `feat: domain model and demo data`
 
 ### Task 7: App shell, demo sign-in and onboarding
 
@@ -220,9 +252,9 @@ The React versions of these are English-only with no handlers and no cash varian
 
 Demo sign-in accepts any valid phone and any 6-digit code, then offers a role picker. The More tab has "Switch role" and "Reset demo data".
 
-- [ ] Tests: first launch is Bangla; each role shows exactly its four tabs per `ux-guidelines.md`; onboarding with 4 floors × 3 units creates 12 units and lands on owner home
-- [ ] Implement (onboarding is 3 steps: building → floors × units grid → rent per unit)
-- [ ] Commit `feat: app shell, sign-in and onboarding`
+- [x] Tests: first launch is Bangla; each role shows exactly its four tabs per `ux-guidelines.md`; onboarding with 4 floors × 3 units creates 12 units and lands on owner home
+- [x] Implement (onboarding is 3 steps: building → floors × units grid → rent per unit)
+- [x] Commit `feat: app shell, sign-in and onboarding`
 
 ### Task 8: Owner home, confirmation and receipts
 
@@ -230,17 +262,17 @@ Demo sign-in accepts any valid phone and any 6-digit code, then offers a role pi
 
 Layout follows "Owner home" in `ux-guidelines.md`: period, collected vs billed with progress bar and freshness, "Needs you" claims, unpaid units (overdue first), one sticky primary action.
 
-- [ ] Tests: unpaid list orders overdue before due; confirming a claim shows an Undo snackbar for 10 s, and Undo leaves no receipt; after 10 s the receipt exists and the collected total rises; two quick taps create one receipt; "Everyone has paid for December." appears when nothing is unpaid
-- [ ] Implement; the confirm is committed when the 10 s window closes. Disable it when demo offline is on, with "Needs internet to confirm"
-- [ ] Commit `feat: owner home and payment confirmation`
+- [x] Tests: unpaid list orders overdue before due; confirming a claim shows an Undo snackbar for 10 s, and Undo leaves no receipt; after 10 s the receipt exists and the collected total rises; two quick taps create one receipt; "Everyone has paid for December." appears when nothing is unpaid
+- [x] Implement; the confirm is committed when the 10 s window closes. Disable it when demo offline is on, with "Needs internet to confirm"
+- [x] Commit `feat: owner home and payment confirmation`
 
 ### Task 9: Units, tenancy, billing run and reports
 
 **Files:** Create `features/owner/{units_screen,unit_sheet,tenancy_form,money_screen,report_screen,more_screen,payment_channels_screen,staff_list_screen}.dart`, `features/billing/{billing_run_screen,adjustment_sheet}.dart`.
 
-- [ ] Tests: units toggle switches Occupancy ↔ Payment tiles; tapping a tile opens the unit sheet; billing run shows a preview before anything sends; after send, summary names the tenant with no phone and offers "Add now"; an adjustment adds a second line and never edits the original; monthly report totals equal the sum of its rows
-- [ ] Implement
-- [ ] Commit `feat: units, billing run and reports`
+- [x] Tests: units toggle switches Occupancy ↔ Payment tiles; tapping a tile opens the unit sheet; billing run shows a preview before anything sends; after send, summary names the tenant with no phone and offers "Add now"; an adjustment adds a second line and never edits the original; monthly report totals equal the sum of its rows
+- [x] Implement
+- [x] Commit `feat: units, billing run and reports`
 
 ### Task 10: Staff mode
 
@@ -248,17 +280,17 @@ Layout follows "Owner home" in `ux-guidelines.md`: period, collected vs billed w
 
 Today has two large tiles (Record cash, Report issue) above a task list. The UX guide also shows a Visitor tile, but the MVP table cuts the visitor log, so it is left out.
 
-- [ ] Tests: 4-digit PIN gates staff mode and re-locks after 5 minutes idle (use the injected clock); recorded cash appears in the owner's "Needs you"; offline toggle shows `SyncBanner` with the queued count and clears on reconnect; issue form is photo → category → optional note
-- [ ] Implement (photo is a bundled placeholder in the demo; real camera arrives in Phase 7)
-- [ ] Commit `feat: staff mode and issues`
+- [x] Tests: 4-digit PIN gates staff mode and re-locks after 5 minutes idle (use the injected clock); recorded cash appears in the owner's "Needs you"; offline toggle shows `SyncBanner` with the queued count and clears on reconnect; issue form is photo → category → optional note
+- [x] Implement (photo is a bundled placeholder in the demo; real camera arrives in Phase 7)
+- [x] Commit `feat: staff mode and issues`
 
 ### Task 11: Tenant app screens
 
 **Files:** Create `features/tenant/{home_screen,bills_screen,more_screen}.dart`; reuse bill detail, receipt, issue screens and `ClaimSheet`.
 
-- [ ] Tests: home shows amount owed before any other text; submitting a claim changes the bill to "Waiting for owner" and shows no receipt; tenant sees only their own bills and issues; a rejected claim shows the owner's reason
-- [ ] Implement
-- [ ] Commit `feat: tenant screens`
+- [x] Tests: home shows amount owed before any other text; submitting a claim changes the bill to "Waiting for owner" and shows no receipt; tenant sees only their own bills and issues; a rejected claim shows the owner's reason
+- [x] Implement
+- [x] Commit `feat: tenant screens`
 
 ### Task 12: Tenant web bill page
 
@@ -268,10 +300,10 @@ Write typed TSX components using the existing `rs-*` classes; do not load `bundl
 
 **Produces:** `formatTaka(poisha: number, digits?: 'latin'|'bangla')`; `getBill(token: string): DemoBill | null`.
 
-- [ ] Vitest: same four `formatTaka` cases as Task 2; unknown token → "link expired" page; `/r/[token]` for an unconfirmed payment → not found
-- [ ] Implement in order: amount and due date → line items → owner's payment channels with copy buttons → "I've paid" sheet → "Waiting for owner". Bangla default with an English toggle
-- [ ] Verify `pnpm build` succeeds and `/b/demo` fits a 360 px viewport
-- [ ] Commit `feat: tenant web bill page`
+- [x] Vitest: same four `formatTaka` cases as Task 2; unknown token → "link expired" page; `/r/[token]` for an unconfirmed payment → not found
+- [x] Implement in order: amount and due date → line items → owner's payment channels with copy buttons → "I've paid" sheet → "Waiting for owner". Bangla default with an English toggle
+- [x] Verify `pnpm build` succeeds and `/b/demo` fits a 360 px viewport
+- [x] Commit `feat: tenant web bill page`
 
 The web page has its own demo data; it connects to the app in Phase 4.
 
@@ -279,11 +311,11 @@ The web page has its own demo data; it connects to the app in Phase 4.
 
 **Files:** Create `app/integration_test/rent_loop_test.dart`, `app/test/layout_sweep_test.dart`, `README.md`.
 
-- [ ] Layout sweep: pump every route at 360×640, text scale 2.0, in `bn` and `en`, light and dark; expect no exceptions
-- [ ] Rent loop test: owner sends December bills → switch to tenant → submit bKash claim → switch to owner → confirm → wait 10 s → tenant sees receipt
-- [ ] Add empty, loading (skeleton) and error states per the `ux-guidelines.md` table wherever the sweep or a walkthrough shows a blank screen
-- [ ] README: how to run app and web, a 5-minute demo script for owner interviews, and three timed caretaker tasks (target under 30 s each)
-- [ ] `flutter build apk --release` and `flutter build web` succeed; commit `feat: demo ready`
+- [x] Layout sweep: pump every route at 360×640, text scale 2.0, in `bn` and `en`, light and dark; expect no exceptions
+- [x] Rent loop test: owner sends December bills → switch to tenant → submit bKash claim → switch to owner → confirm → wait 10 s → tenant sees receipt
+- [x] Add empty, loading (skeleton) and error states per the `ux-guidelines.md` table wherever the sweep or a walkthrough shows a blank screen
+- [x] README: how to run app and web, a 5-minute demo script for owner interviews, and three timed caretaker tasks (target under 30 s each)
+- [x] `flutter build apk --release` and `flutter build web` succeed; commit `feat: demo ready`
 
 ---
 

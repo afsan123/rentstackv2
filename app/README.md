@@ -1,17 +1,58 @@
-# rentstack
+# RentStack app
 
-A new Flutter project.
+Flutter app for the three roles. Runs entirely on in-memory demo data.
+Setup and demo instructions are in the [root README](../README.md).
 
-## Getting Started
+## Layout
 
-This project is a starting point for a Flutter application.
+| Folder in `lib/` | Responsibility |
+| --- | --- |
+| `app/` | App widget, router, bottom-nav shells, settings, joined screen data |
+| `core/` | Money, digits, phone numbers, clock |
+| `design/` | Tokens, theme, shared widgets |
+| `domain/` | Models, bill status rules, repository interfaces |
+| `data/` | `demo/` in-memory backend, and the Riverpod providers |
+| `features/` | Screens: `auth`, `onboarding`, `owner`, `billing`, `issues`, `staff`, `tenant` |
+| `l10n/` | English and Bangla strings |
 
-A few resources to get you started if this is your first Flutter project:
+## Replacing the demo backend
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+Writes and streams go through the four interfaces in
+`lib/domain/repositories.dart`. `DemoStore` implements all of them, and
+`lib/data/providers.dart` binds each to a provider, so a real implementation can
+replace one at a time.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+A few places still read demo data directly and need a real source:
+
+- `demoTenancyId` and `demoStaffName` (who is signed in)
+- `data/demo/demo_profile.dart` (owner's payment accounts, staff list)
+- `demoStoreProvider` for the offline simulation and **Reset demo data**
+
+## Money rules
+
+These live in `DemoStore` and `domain/status.dart`, and the database must
+reproduce them. `test/data/demo_store_test.dart` is the reference.
+
+- A payment claim is not money until the owner confirms it. Cash recorded by the
+  caretaker is a claim too.
+- Confirming twice yields one receipt.
+- A TrxID cannot be reused on the same channel unless the earlier claim was
+  rejected.
+- Paying too much, or discounting an already-paid bill, creates an advance that
+  is applied to the next bill.
+- Posted bills are never edited; a correction is a new line.
+- Bill status order: paid, waiting, overdue, partly paid, upcoming, due.
+
+The 10-second Undo delays the confirm call; nothing is written until it ends.
+
+## Tests
+
+| Path | Covers |
+| --- | --- |
+| `test/core/`, `test/data/` | Formatting and money rules |
+| `test/design/` | Widgets, theme, matching translation keys |
+| `test/app/` | Screen behaviour for each role |
+| `test/layout_sweep_test.dart` | Every route at 200% text on 360×640, both languages and themes |
+| `integration_test/` | Bill → claim → confirm → receipt |
+
+Add new routes to the layout sweep.

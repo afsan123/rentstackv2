@@ -1,0 +1,39 @@
+# RentStack
+
+Rent and building operations for Bangladesh. Currently a UI demo on in-memory
+data; the backend is not built yet.
+
+- `app/` Flutter (Riverpod, go_router). See `app/README.md`.
+- `web/` Next.js tenant pages. See `web/README.md` and `web/AGENTS.md`.
+- `RentStack/` design system. Read-only source material.
+- Spec: `RentStack — Architecture, User Flow, Design System & UX Recommendations.md`
+- Roadmap: `docs/superpowers/plans/2026-12-09-rentstack-ui-demo.md`
+
+## Verify
+
+```bash
+cd app && flutter analyze && flutter test
+cd app && flutter test integration_test -d linux
+cd web && pnpm test && pnpm lint && pnpm build
+```
+
+## Rules
+
+- Money is `int` poisha. Never `double`.
+- Lakh grouping (৳ 1,25,000). A negative balance reads "Advance ৳ 5,000".
+- Every user-facing string goes in both `app_en.arb` and `app_bn.arb` (web:
+  `lib/strings.ts`), then run `flutter gen-l10n`. Bangla is the default; use আপনি.
+- Colours, spacing and radius come from the tokens. No hex values in features.
+  `app/lib/design/tokens.dart` is the source of truth; keep
+  `web/app/styles/tokens.css` in step by hand. `RentStack/` is the original
+  design and no longer matches.
+- Lists are `RsGroup` rows, not a card per item.
+- One primary button per screen. At most four tabs per role.
+- Status is always word + icon + colour.
+- No receipt before the owner confirms.
+- RentStack never holds or routes rent.
+- Features get the date from `clockProvider` (fixed in the demo), not
+  `DateTime.now()`.
+- Don't `await stream.first` on a repository stream in UI code: it hangs under
+  widget tests.
+- New routes go in `test/layout_sweep_test.dart`.
