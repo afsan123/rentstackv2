@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { validateClaim, type Channel, type ClaimField } from '@/lib/claim';
-import type { DemoBill } from '@/lib/demo-data';
+import type { BillData } from '@/lib/data';
 import { formatTaka } from '@/lib/money';
 import { formatDate, type Lang, type strings } from '@/lib/strings';
 import { Icon } from './Icon';
@@ -10,8 +10,10 @@ import { Page } from './Page';
 
 type T = (typeof strings)['en'];
 
-export function BillView({ bill }: { bill: DemoBill }) {
-  const [step, setStep] = useState<'bill' | 'claim' | 'waiting'>('bill');
+export function BillView({ bill }: { bill: BillData }) {
+  const [step, setStep] = useState<'bill' | 'claim' | 'waiting'>(
+    bill.hasPendingClaim ? 'waiting' : 'bill',
+  );
   return (
     <Page>
       {(lang, t) =>
@@ -25,7 +27,7 @@ export function BillView({ bill }: { bill: DemoBill }) {
   );
 }
 
-function Bill({ bill, lang, t, waiting, onPaid }: { bill: DemoBill; lang: Lang; t: T; waiting: boolean; onPaid: () => void }) {
+function Bill({ bill, lang, t, waiting, onPaid }: { bill: BillData; lang: Lang; t: T; waiting: boolean; onPaid: () => void }) {
   const [copied, setCopied] = useState('');
   const taka = (poisha: number) => formatTaka(poisha, lang === 'bn' ? 'bangla' : 'latin').text;
   const copy = async (account: string) => {
@@ -89,19 +91,43 @@ function Bill({ bill, lang, t, waiting, onPaid }: { bill: DemoBill; lang: Lang; 
   );
 }
 
-function ClaimForm({ bill, t, onBack, onSent }: { bill: DemoBill; t: T; onBack: () => void; onSent: () => void }) {
+function ClaimForm({ bill, t, onBack, onSent }: { bill: BillData; t: T; onBack: () => void; onSent: () => void }) {
   const [channel, setChannel] = useState<Channel>('bkash');
   const [trx, setTrx] = useState('');
   const [paidTo, setPaidTo] = useState('');
   const [amount, setAmount] = useState(formatTaka(bill.total).text.slice(2));
   const [errors, setErrors] = useState<ClaimField[]>([]);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const channels: Channel[] = [...bill.channels.map((c) => c.channel), 'cash'];
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const result = validateClaim(channel, trx, amount, paidTo);
-    if (result.ok) onSent();
-    else setErrors(result.errors);
+    if (!result.ok) {
+      setErrors(result.errors);
+      return;
+    }
+    setErrors([]);
+    setSubmitError(null);
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/claims', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: bill.token, channel, trx, amount, paidTo }),
+      });
+      if (!res.ok) {
+        const payload = await res.json().catch(() => ({}));
+        setSubmitError(typeof payload.error === 'string' ? payload.error : 'Failed to submit claim');
+        return;
+      }
+      onSent();
+    } catch {
+      setSubmitError('Network error. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const field = (id: ClaimField, label: string, value: string, set: (v: string) => void, error: string, numeric = false) => (
@@ -144,7 +170,8 @@ function ClaimForm({ bill, t, onBack, onSent }: { bill: DemoBill; t: T; onBack: 
         ? field('paidTo', t.paidTo, paidTo, setPaidTo, t.errPaidTo)
         : field('trx', t.trx, trx, setTrx, t.errTrx)}
       {field('amount', t.amount, amount, setAmount, t.errAmount, true)}
-      <button type="submit" className="rs-btn rs-btn-primary rs-btn-block">{t.submit}</button>
+      {submitError && <div className="rs-help rs-error" role="alert">{submitError}</div>}
+      <button type="submit" className="rs-btn rs-btn-primary rs-btn-block" disabled={submitting}>{t.submit}</button>
       <button type="button" className="rs-btn rs-btn-text" onClick={onBack}>{t.back}</button>
     </form>
   );

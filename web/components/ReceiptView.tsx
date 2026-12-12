@@ -1,12 +1,12 @@
 'use client';
 
-import type { DemoReceipt } from '@/lib/demo-data';
+import type { ReceiptData } from '@/lib/data';
 import { formatTaka } from '@/lib/money';
 import { formatDate } from '@/lib/strings';
 import { Icon } from './Icon';
 import { Page } from './Page';
 
-export function ReceiptView({ receipt }: { receipt: DemoReceipt }) {
+export function ReceiptView({ receipt }: { receipt: ReceiptData }) {
   return (
     <Page>
       {(lang, t) => (
