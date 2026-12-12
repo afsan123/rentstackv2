@@ -51,8 +51,20 @@ provider that delivers in Bangladesh.
 | `templates/code.html` | The sign-in email: a six digit code, not only a link |
 | `migrations/` | One file per change, applied in order. Never edit an applied migration; add a new one |
 | `tests/database/00000-test-helpers.sql` | Test helpers (`tests.seed_two_orgs()`, `tests.authenticate_as()`, `tests.as_try()`) |
-| `tests/database/10_helpers`, `12_identity`, `14_bootstrap`, `16_invites`, `18_create_property`, `20_integrity`, `30_audit` | Behaviour of each part |
+| `tests/database/10_helpers`, `12_identity`, `14_bootstrap`, `16_invites`, `18_create_property`, `20_integrity`, `22_ledger`, `30_audit` | Behaviour of each part |
 | `tests/database/90_matrix.test.sql` | Every persona against every table and operation, plus cross-organization attacks |
+
+## The ledger
+
+`journal_entries` and `journal_lines` hold double-entry books for each tenancy
+(debit positive, credit negative, bigint poisha). Nothing writes to them
+directly; `post_charges(tenancy, month)`, `post_adjustment(tenancy, month,
+reason, amount)` and `post_payment(tenancy, amount, ref)` do, for owners and
+managers only. Postings are safe to repeat (a month is charged once; a payment
+`ref` posts once). Every entry sums to zero, checked at commit. Rows cannot be
+updated or deleted, and a tenancy with entries cannot be deleted. Corrections are
+new entries. `tenancy_balances` shows what each tenancy owes and holds in
+advance. Tenants read their own tenancy's entries; caretakers read none.
 
 ## Rules
 

@@ -44,6 +44,9 @@ pnpm db:reset && pnpm db:test && pnpm db:lint && pnpm db:advisors   # see supaba
   Anything new that talks to Supabase goes behind a repository interface with a
   demo or empty implementation, and screens show only roles the database says
   the person has.
+- Money in the books moves only through the ledger posting functions
+  (`post_charges`, `post_adjustment`, `post_payment`). Never insert journal
+  rows directly; fix mistakes with a new entry.
 - No receipt before the owner confirms.
 - RentStack never holds or routes rent.
 - Features get the date from `clockProvider` (fixed in the demo), not

@@ -95,6 +95,19 @@ grant execute on function tests.try_sql(text), tests.as_try(text, text) to anon,
 create or replace function tests.id(p_label text) returns uuid
 language sql immutable set search_path = '' as $$ select md5('rentstack-test-id:' || p_label)::uuid $$;
 
+-- Inserts a balanced charge directly (as the superuser), bypassing the posting
+-- functions, so tests can read the ledger as each persona.
+create or replace function tests.post_seed_charge(p_tenancy uuid, p_org uuid, p_amount bigint)
+returns void language plpgsql set search_path = '' as $$
+declare v_id uuid := gen_random_uuid();
+begin
+  insert into public.journal_entries (id, org_id, tenancy_id, kind, period)
+  values (v_id, p_org, p_tenancy, 'charge', '2026-01-01');
+  insert into public.journal_lines (entry_id, org_id, account, amount) values
+    (v_id, p_org, 'receivable', p_amount), (v_id, p_org, 'income_rent', -p_amount);
+end $$;
+
+
 -- Two organizations and the personas every test uses:
 --   owner_a, manager_a, staff_a1, staff_a2 (org A); owner_b, staff_b (org B);
 --   tenant_a (a tenant, no membership); nobody (signed in, nothing).
@@ -147,6 +160,9 @@ begin
   insert into public.invites (id, org_id, role, phone, invited_by) values
     (tests.id('inv_a'), tests.id('org_a'), 'staff', '8801700000001', tests.uid('owner_a')),
     (tests.id('inv_b'), tests.id('org_b'), 'staff', '8801700000002', tests.uid('owner_b'));
+  -- A posted charge in each organization, so the ledger has rows to read.
+  perform tests.post_seed_charge(tests.id('ten_a1_101'), tests.id('org_a'), 1850000);
+  perform tests.post_seed_charge(tests.id('ten_b1_101'), tests.id('org_b'), 2200000);
 end $$;
 grant execute on function tests.seed_two_orgs() to anon, authenticated;
 

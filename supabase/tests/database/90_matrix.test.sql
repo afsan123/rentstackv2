@@ -6,6 +6,11 @@ begin;
 select no_plan();
 
 select tests.seed_two_orgs();
+-- An ended tenancy with no ledger entries in each organization: the books of a
+-- tenancy that has entries are kept, so only these can be deleted.
+insert into public.tenancies (org_id, unit_id, tenant_name, rent, started_on, ended_on) values
+  (tests.id('org_a'), tests.id('unit_a1_102'), 'Past A', 1, '2026-01-01', '2026-02-28'),
+  (tests.id('org_b'), tests.id('unit_b1_102'), 'Past B', 1, '2026-01-01', '2026-02-28');
 
 -- What each kind of persona may do on its own organization's rows.
 -- s = select, i = insert, u = update, d = delete. Anything not listed is denied,
@@ -67,6 +72,26 @@ insert into kind_expects values
   ('anon',    'audit_logs',            ''),
   ('anon',   'invites',                '');
 
+insert into kind_expects values
+  ('owner', 'journal_entries', 's'),
+  ('owner', 'journal_lines', 's'),
+  ('owner', 'tenancy_balances', 's'),
+  ('manager', 'journal_entries', 's'),
+  ('manager', 'journal_lines', 's'),
+  ('manager', 'tenancy_balances', 's'),
+  ('staff', 'journal_entries', ''),
+  ('staff', 'journal_lines', ''),
+  ('staff', 'tenancy_balances', ''),
+  ('tenant', 'journal_entries', 's'),
+  ('tenant', 'journal_lines', 's'),
+  ('tenant', 'tenancy_balances', 's'),
+  ('nobody', 'journal_entries', ''),
+  ('nobody', 'journal_lines', ''),
+  ('nobody', 'tenancy_balances', ''),
+  ('anon', 'journal_entries', ''),
+  ('anon', 'journal_lines', ''),
+  ('anon', 'tenancy_balances', '');
+
 -- Where a persona differs from their kind. staff_a2 is scoped to A2, which has
 -- no tenancy, so the name directory (A1's tenant) is empty for them.
 create temp table persona_overrides (persona text, tbl text, ops text);
@@ -81,6 +106,7 @@ declare
   prop uuid := tests.id('prop_' || t || '1');
   prop2 uuid := tests.id('prop_' || t || '2');
   unit102 uuid := tests.id('unit_' || t || '1_102');
+  ten uuid := tests.id('ten_' || t || '1_101');
   staff uuid := tests.uid(case t when 'a' then 'staff_a1' else 'staff_b' end);
 begin
   if p_op = 's' then
@@ -101,19 +127,28 @@ begin
     when 'memberships.d' then format($$delete from public.memberships where org_id = %L and role = 'staff'$$, org)
     when 'properties.i' then format($$insert into public.properties (org_id, name, area) values (%L, 'N', 'Z')$$, org)
     when 'properties.u' then format('update public.properties set name = name where org_id = %L', org)
-    when 'properties.d' then format('delete from public.properties where id = %L', prop)
+    when 'properties.d' then format('delete from public.properties where id = %L', prop2)
     when 'units.i' then format($$insert into public.units (org_id, property_id, code, floor, default_rent, occupancy) values (%L, %L, 'Z9', 1, 1, 'vacant')$$, org, prop)
     when 'units.u' then format('update public.units set floor = floor where org_id = %L', org)
-    when 'units.d' then format('delete from public.units where org_id = %L', org)
+    when 'units.d' then format('delete from public.units where org_id = %L and not exists (select 1 from public.tenancies t join public.journal_entries e on e.tenancy_id = t.id where t.unit_id = units.id)', org)
     when 'member_property_scopes.i' then format('insert into public.member_property_scopes (user_id, org_id, property_id) values (%L, %L, %L)', staff, org, prop2)
     when 'member_property_scopes.u' then format('update public.member_property_scopes set org_id = org_id where org_id = %L', org)
     when 'member_property_scopes.d' then format('delete from public.member_property_scopes where org_id = %L', org)
     when 'tenancies.i' then format($$insert into public.tenancies (org_id, unit_id, tenant_name, rent, started_on) values (%L, %L, 'N', 1, '2026-02-01')$$, org, unit102)
     when 'tenancies.u' then format('update public.tenancies set rent = rent where org_id = %L', org)
-    when 'tenancies.d' then format('delete from public.tenancies where org_id = %L', org)
+    when 'tenancies.d' then format('delete from public.tenancies where org_id = %L and not exists (select 1 from public.journal_entries e where e.tenancy_id = tenancies.id)', org)
     when 'invites.i' then format($$insert into public.invites (org_id, role, phone, invited_by) values (%L, 'staff', '8801700000099', %L)$$, org, staff)
     when 'invites.u' then format('update public.invites set phone = phone where org_id = %L', org)
     when 'invites.d' then format('delete from public.invites where org_id = %L', org)
+    when 'journal_entries.i' then format($$insert into public.journal_entries (org_id, tenancy_id, kind) values (%L, %L, 'charge')$$, org, ten)
+    when 'journal_entries.u' then format('update public.journal_entries set memo = memo where org_id = %L', org)
+    when 'journal_entries.d' then format('delete from public.journal_entries where org_id = %L', org)
+    when 'journal_lines.i' then format($$insert into public.journal_lines (entry_id, org_id, account, amount) values (%L, %L, 'received', 1)$$, tests.id('none'), org)
+    when 'journal_lines.u' then format('update public.journal_lines set amount = amount where org_id = %L', org)
+    when 'journal_lines.d' then format('delete from public.journal_lines where org_id = %L', org)
+    when 'tenancy_balances.i' then format('insert into public.tenancy_balances (org_id, tenancy_id) values (%L, %L)', org, ten)
+    when 'tenancy_balances.u' then format('update public.tenancy_balances set owed = owed where org_id = %L', org)
+    when 'tenancy_balances.d' then format('delete from public.tenancy_balances where org_id = %L', org)
     when 'audit_logs.i' then $$insert into public.audit_logs (table_name, action) values ('x', 'insert')$$
     when 'audit_logs.u' then format('update public.audit_logs set action = action where org_id = %L', org)
     when 'audit_logs.d' then format('delete from public.audit_logs where org_id = %L', org)
