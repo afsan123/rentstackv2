@@ -141,4 +141,33 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     }
   });
+
+  // iPhone 14 Pro (393x852) with Dynamic Island (top: 59) and Home Indicator (bottom: 34).
+  for (final theme in [ThemeMode.light, ThemeMode.dark]) {
+    for (final route in [
+      '/welcome',
+      '/owner/home',
+      '/owner/money',
+      '/staff/record',
+      '/tenant/home',
+      '/bill/bill-2026-11-1B',
+      '/receipt/RS-2026-0001',
+    ]) {
+      testWidgets('$route fits on iPhone 14 Pro (${theme.name})', (
+        tester,
+      ) async {
+        await pumpApp(
+          tester,
+          location: route,
+          lang: 'bn',
+          theme: theme,
+          size: const Size(393, 852),
+          viewPadding: const FakeViewPadding(top: 59, bottom: 34),
+        );
+        expect(tester.takeException(), isNull);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
 }

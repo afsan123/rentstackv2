@@ -47,9 +47,14 @@ Future<ProviderContainer> pumpApp(
   DateTime Function()? idleClock,
   Role? role,
   Size size = const Size(360, 640),
+  FakeViewPadding? viewPadding,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
+  if (viewPadding != null) {
+    tester.view.viewPadding = viewPadding;
+    tester.view.padding = viewPadding;
+  }
   tester.platformDispatcher.textScaleFactorTestValue = textScale;
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
