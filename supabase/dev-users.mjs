@@ -106,7 +106,7 @@ try {
 
   // The owner's own bKash number takes rent; the bill page shows it.
   await rpc('save_payment_channel', owner, {
-    p_org: org, p_channel: 'bkash', p_account: digits(people.owner),
+    p_org: org, p_channel: 'bkash', p_account: '01729530153',
   });
 
   // Bill this month through the real flow: charges posted, bill made, SMS queued.
