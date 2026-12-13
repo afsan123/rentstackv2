@@ -18,9 +18,18 @@ export type BillData = {
   dueDate: string;
   items: BillItem[];
   total: number;
+  /** Poisha already covered, from the ledger. */
+  paid: number;
+  /** Poisha still owed: total minus paid. Negative means paid ahead. */
+  owed: number;
   channels: { channel: Exclude<Channel, 'cash'>; account: string }[];
   hasPendingClaim: boolean;
 };
+
+export type BillStatus = 'due' | 'paid' | 'advance';
+
+export const billStatus = (bill: Pick<BillData, 'owed'>): BillStatus =>
+  bill.owed < 0 ? 'advance' : bill.owed === 0 ? 'paid' : 'due';
 
 export type ReceiptData = {
   number: string;
@@ -37,7 +46,7 @@ export async function getBill(token: string): Promise<BillData | null> {
   const supabase = getSupabaseClient();
   if (!supabase) {
     const demo = getDemoBill(token);
-    return demo ? { ...demo, token, hasPendingClaim: false } : null;
+    return demo ? { ...demo, token, paid: 0, owed: demo.total, hasPendingClaim: false } : null;
   }
 
   const { data, error } = await supabase.rpc('get_bill_by_token', { p_token: token });
@@ -58,6 +67,8 @@ export async function getBill(token: string): Promise<BillData | null> {
       note: i.note ?? null,
     })),
     total: Number(row.total),
+    paid: Number(row.paid),
+    owed: Number(row.owed),
     channels: row.channels ?? [],
     hasPendingClaim: Boolean(row.has_pending_claim),
   };

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { getBill } from './data';
+import { billStatus, getBill, type BillData } from './data';
 import { billItemLabel, strings } from './strings';
 import { getSupabaseClient } from './supabase';
 
@@ -18,6 +18,8 @@ const row = {
     { kind: 'adjustment', amount: 20000, note: null },
   ],
   total: '2770000',
+  paid: '770000',
+  owed: '2000000',
   channels: [
     { channel: 'rocket', account: '01912-000333' },
     { channel: 'bank', account: 'City Bank 1102' },
@@ -45,6 +47,16 @@ describe('getBill with Supabase', () => {
     rpc.mockResolvedValue({ data: [row], error: null });
     expect((await getBill(row.token))?.total).toBe(2770000);
   });
+  it('maps paid and owed to numbers, from bigint strings or numbers', async () => {
+    rpc.mockResolvedValue({ data: [row], error: null });
+    const bill = await getBill(row.token);
+    expect(bill?.paid).toBe(770000);
+    expect(bill?.owed).toBe(2000000);
+    rpc.mockResolvedValue({ data: [{ ...row, paid: 0, owed: -5000 }], error: null });
+    const adv = await getBill(row.token);
+    expect(adv?.paid).toBe(0);
+    expect(adv?.owed).toBe(-5000);
+  });
   it('accepts a single row that is not wrapped in an array', async () => {
     rpc.mockResolvedValue({ data: row, error: null });
     expect((await getBill(row.token))?.unit).toBe('4B');
@@ -65,6 +77,10 @@ describe('getBill demo path', () => {
   it('uses demo data when there is no Supabase client', async () => {
     vi.mocked(getSupabaseClient).mockReturnValue(null);
     expect((await getBill('demo'))?.total).toBe(2850000);
+    const demo = await getBill('demo');
+    expect(demo?.paid).toBe(0);
+    expect(demo?.owed).toBe(2850000);
+    expect(demo && billStatus(demo)).toBe('due');
     expect(await getBill('nope')).toBeNull();
     expect(rpc).not.toHaveBeenCalled();
   });
@@ -83,5 +99,15 @@ describe('billItemLabel', () => {
   });
   it('labels rent plainly', () => {
     expect(billItemLabel({ kind: 'rent', amount: 1 }, strings.en)).toEqual({ label: 'Rent', note: null });
+  });
+});
+
+describe('billStatus', () => {
+  const bill = (owed: number) => ({ total: 100000, paid: 100000 - owed, owed }) as BillData;
+  it('is paid when nothing is owed', () => expect(billStatus(bill(0))).toBe('paid'));
+  it('is advance when owed is negative', () => expect(billStatus(bill(-5000))).toBe('advance'));
+  it('is due when owed is positive, including a part-paid bill', () => {
+    expect(billStatus(bill(100000))).toBe('due');
+    expect(billStatus(bill(40000))).toBe('due');
   });
 });

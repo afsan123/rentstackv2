@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { validateClaim, type Channel, type ClaimField } from '@/lib/claim';
-import type { BillData } from '@/lib/data';
+import { billStatus, type BillData } from '@/lib/data';
 import { formatTaka } from '@/lib/money';
 import { billItemLabel, formatDate, type Lang, type strings } from '@/lib/strings';
 import { Icon } from './Icon';
@@ -30,6 +30,7 @@ export function BillView({ bill }: { bill: BillData }) {
 function Bill({ bill, lang, t, waiting, onPaid }: { bill: BillData; lang: Lang; t: T; waiting: boolean; onPaid: () => void }) {
   const [copied, setCopied] = useState('');
   const taka = (poisha: number) => formatTaka(poisha, lang === 'bn' ? 'bangla' : 'latin').text;
+  const status = billStatus(bill);
   const copy = async (account: string) => {
     try {
       await navigator.clipboard.writeText(account);
@@ -42,15 +43,15 @@ function Bill({ bill, lang, t, waiting, onPaid }: { bill: BillData; lang: Lang; 
     <>
       {/* Amount and due date come first. */}
       <section>
-        <h1 className="rs-amount rs-amount-hero">{taka(bill.total)}</h1>
-        <p>{bill.total < 0 ? t.advance : t.youOwe}</p>
+        <h1 className="rs-amount rs-amount-hero">{status === 'paid' ? t.paid : taka(bill.owed)}</h1>
+        {status !== 'paid' && <p>{status === 'advance' ? t.advance : t.youOwe}</p>}
         <p className="rs-muted">
           {t.unit} {bill.unit} · {bill.building} · {t.dueBy} {formatDate(bill.dueDate, lang)}
         </p>
       </section>
-      <span className="rs-chip rs-tone-due chip-start">
-        <Icon name={waiting ? 'hourglass' : 'clock'} />
-        {waiting ? t.waiting : t.due}
+      <span className={`rs-chip ${status === 'due' || waiting ? 'rs-tone-due' : 'rs-tone-paid'} chip-start`}>
+        <Icon name={waiting ? 'hourglass' : status === 'due' ? 'clock' : 'check'} />
+        {waiting ? t.waiting : status === 'due' ? t.due : status === 'paid' ? t.paid : t.advance}
       </span>
       <section className="rs-card rs-stack">
         {bill.items.map((item, i) => {
@@ -69,6 +70,12 @@ function Bill({ bill, lang, t, waiting, onPaid }: { bill: BillData; lang: Lang; 
           <span>{bill.total < 0 ? t.advance : t.total}</span>
           <span className="rs-amount">{taka(bill.total)}</span>
         </div>
+        {bill.paid > 0 && (
+          <div className="line">
+            <span>{t.paid}</span>
+            <span className="rs-amount">{taka(bill.paid)}</span>
+          </div>
+        )}
       </section>
       {waiting ? (
         <p role="status">{t.waitingNote}</p>
@@ -101,7 +108,7 @@ function ClaimForm({ bill, t, onBack, onSent }: { bill: BillData; t: T; onBack: 
   const [channel, setChannel] = useState<Channel>('bkash');
   const [trx, setTrx] = useState('');
   const [paidTo, setPaidTo] = useState('');
-  const [amount, setAmount] = useState(formatTaka(bill.total).text.slice(2));
+  const [amount, setAmount] = useState(formatTaka(bill.owed > 0 ? bill.owed : bill.total).text.slice(2));
   const [errors, setErrors] = useState<ClaimField[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
