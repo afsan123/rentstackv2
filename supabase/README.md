@@ -74,11 +74,19 @@ A bill is the ledger charge for one tenancy and month, plus what the ledger does
 not hold: due date, sent time and links. Amounts are always read from the ledger
 (`bill_summaries`), never stored on the bill.
 
-- `run_billing(org, period, base_url)` (owner, manager): posts the charges through `post_charges`, makes a bill and a link per tenancy, and queues one SMS each in `sms_outbox`. Rent-free tenancies are skipped. Calling it again for the same month is idempotent (no second charge or bill). `resend_bill` and `revoke_bill_link` do what they say.
-- Bill links: the token is 64 hex characters; only its sha256 is stored (`bill_links`). The plain link exists only in `sms_outbox.body`, which only the service role can read, and is cleared once the message is delivered. Base URL: the `base_url` argument, else the database setting `app.bill_base_url`, else `https://rentstack.example/b`.
+- `run_billing(org, period)` (owner, manager): posts the charges through `post_charges`, makes a bill and a link per tenancy, and queues an SMS in `sms_outbox` for each tenancy that has a phone. Rent-free tenancies are skipped. Calling it again for the same month is idempotent (no second charge or bill). `resend_bill(bill)` and `revoke_bill_link(bill)` cut off the old links and close the bill's unsent messages (text dropped, `last_error` set to `superseded` or `revoked`); resend then queues a new message.
+- Bill links: the token is 64 hex characters; only its sha256 is stored (`bill_links`). The plain link exists only in `sms_outbox.body`, which only the service role can read, and is cleared once the message is sent or its row is closed (resent, revoked, or failed five times). Base URL: only the database setting `app.bill_base_url`, else `https://rentstack.example/b`; no caller can choose it, so nobody can text their own URL under RentStack's sender.
 - `get_bill_by_token(token)`: what the web bill page reads (unexpired, not revoked), including the payment channels.
 - `payment_channels`: `save_payment_channel(org, channel, account)`, owner only (bkash, nagad, rocket, bank, ...).
-- Delivery: the Edge Function `functions/deliver-sms` claims up to 50 queued messages (`claim_sms_batch`, service role only, 5-minute lease), sends them through the provider and records the result (`finish_sms`). It is at least once: a crash after sending can send the same SMS again. Callers: the service key or a signed-in owner or manager. `SMS_PROVIDER` must be set explicitly; there is no default.
+- Delivery: the Edge Function `functions/deliver-sms` claims up to 50 queued messages (`claim_sms_batch`, service role only, 5-minute lease), sends them through the provider and records the result (`finish_sms`). It is at least once: a crash after sending can send the same SMS again. A failed send keeps its 5-minute lease, which is the wait before the next try; the fifth failure closes the row. Callers: the service key or a signed-in owner or manager. `SMS_PROVIDER` must be set explicitly; there is no default.
+
+Known gaps (Phase 4):
+
+- No scheduled retry exists: `deliver-sms` runs only when something calls it (the app after a billing run). The hosted project needs a schedule.
+- One `deliver-sms` call drains at most 50 messages, from every organization's queue.
+- `bill_links.opened_at` can be set by an SMS link-preview fetcher, not only by the tenant.
+- The web bill's "You owe" shows the month's total: `get_bill_by_token` returns no owed amount, so paid and advance are ignored. This must be settled before Phase 5 payments.
+- `bill_summaries` allocates payments oldest bill first and ignores charges that have no bill row.
 
 Run it locally (the app calls this function after `run_billing`):
 

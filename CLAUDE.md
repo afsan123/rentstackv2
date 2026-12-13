@@ -49,7 +49,7 @@ pnpm db:reset && pnpm db:test && pnpm db:lint && pnpm db:advisors   # see supaba
   rows directly; fix mistakes with a new entry.
 - No receipt before the owner confirms.
 - Money in a bill is read from the ledger (`bill_summaries`), never stored on the bill.
-- Bill-link tokens are stored hashed. The plain link exists only in `sms_outbox.body` (service role) until delivered.
+- Bill-link tokens are stored hashed. The plain link is kept in `sms_outbox` only until the message is sent or its row is closed.
 - The SMS provider must be set explicitly (`SMS_PROVIDER`, `log` locally); there is no default. `deliver-sms` is at least once.
 - RentStack never holds or routes rent.
 - Features get the date from `clockProvider` (fixed in the demo), not
