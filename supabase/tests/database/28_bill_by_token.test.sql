@@ -3,7 +3,7 @@
 -- channels); every unusable token returns nothing, the same way, without
 -- raising; opened_at is set once; anon still holds no table privilege.
 begin;
-select plan(39);
+select plan(42);
 
 select tests.seed_two_orgs();
 insert into public.tenancies (id, org_id, unit_id, tenant_name, phone, rent, service_charge, due_day, started_on)
@@ -99,6 +99,18 @@ select tests.authenticate_as('owner_a');
 select is((select total from public.bill_summaries where bill_id = tests.id('bill_f')),
   2070000::bigint, 'the ledger summary agrees with the total');
 select tests.authenticate_as_anon();
+
+-- owed is what is still unpaid on the bill: payments and advances reduce it,
+-- the total does not move.
+select is((select owed from public.get_bill_by_token((select token from tok where k = 'f'))),
+  2070000::bigint, 'owed is the whole total before any payment');
+select tests.authenticate_as('owner_a');
+select public.post_payment(tests.id('ten_f'), 500000, 'owed-test-1', '2026-03-05');
+select tests.authenticate_as_anon();
+select is((select owed from public.get_bill_by_token((select token from tok where k = 'f'))),
+  1570000::bigint, 'a payment of 5,000 taka lowers owed');
+select is((select total from public.get_bill_by_token((select token from tok where k = 'f'))),
+  2070000::bigint, 'but the total stays what was billed');
 
 -- opened_at is set once
 select tests.clear_authentication();

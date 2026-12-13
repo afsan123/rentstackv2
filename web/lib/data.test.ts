@@ -18,6 +18,7 @@ const row = {
     { kind: 'adjustment', amount: 20000, note: null },
   ],
   total: '2770000',
+  owed: '1770000',
   channels: [
     { channel: 'rocket', account: '01912-000333' },
     { channel: 'bank', account: 'City Bank 1102' },
@@ -44,6 +45,12 @@ describe('getBill with Supabase', () => {
   it('returns the total as a number', async () => {
     rpc.mockResolvedValue({ data: [row], error: null });
     expect((await getBill(row.token))?.total).toBe(2770000);
+  });
+  it('returns what is still owed, not the month total', async () => {
+    rpc.mockResolvedValue({ data: [row], error: null });
+    const bill = await getBill(row.token);
+    expect(bill?.owed).toBe(1770000);
+    expect(bill?.total).toBe(2770000);
   });
   it('accepts a single row that is not wrapped in an array', async () => {
     rpc.mockResolvedValue({ data: row, error: null });

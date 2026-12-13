@@ -1,5 +1,5 @@
 const en = {
-  bill: 'Bill', receipt: 'Receipt', unit: 'Unit', due: 'Due', youOwe: 'You owe', advance: 'Advance',
+  bill: 'Bill', receipt: 'Receipt', unit: 'Unit', due: 'Due', youOwe: 'You owe', paidUp: 'Paid in full', advance: 'Advance',
   dueBy: 'Pay by', rent: 'Rent', serviceCharge: 'Service charge', discount: 'Discount', adjustment: 'Adjustment', total: 'Total',
   howToPay: 'How to pay', copy: 'Copy', copied: 'Copied', iHavePaid: "I've paid",
   claimIntro: 'Tell the owner how you paid. Your receipt comes after they confirm.',
@@ -14,7 +14,7 @@ const en = {
 };
 
 const bn: typeof en = {
-  bill: 'বিল', receipt: 'রসিদ', unit: 'ইউনিট', due: 'পরিশোধযোগ্য', youOwe: 'আপনার বাকি', advance: 'অগ্রিম',
+  bill: 'বিল', receipt: 'রসিদ', unit: 'ইউনিট', due: 'পরিশোধযোগ্য', youOwe: 'আপনার বাকি', paidUp: 'সম্পূর্ণ পরিশোধিত', advance: 'অগ্রিম',
   dueBy: 'শেষ তারিখ', rent: 'ভাড়া', serviceCharge: 'সার্ভিস চার্জ', discount: 'ছাড়', adjustment: 'সমন্বয়', total: 'মোট',
   howToPay: 'যেভাবে টাকা দেবেন', copy: 'কপি করুন', copied: 'কপি হয়েছে', iHavePaid: 'আমি পরিশোধ করেছি',
   claimIntro: 'কীভাবে পরিশোধ করেছেন তা মালিককে জানান। মালিক নিশ্চিত করার পর রসিদ পাবেন।',
