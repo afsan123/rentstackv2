@@ -50,13 +50,14 @@ class MoreScreen extends ConsumerWidget {
           selected: {s.locale.languageCode},
           onSelectionChanged: (v) => set.setLanguage(v.first),
         ),
-        RsGroup(children: [
-          toggle(l.banglaDigits, s.digits == DigitStyle.bangla,
-              set.setBanglaDigits),
-          toggle(l.darkTheme, s.theme == ThemeMode.dark,
-              (v) => set.setTheme(v ? ThemeMode.dark : ThemeMode.light)),
-          toggle(l.simulateOffline, s.offline, set.setOffline),
-        ]),
+          RsGroup(children: [
+            toggle(l.banglaDigits, s.digits == DigitStyle.bangla,
+                set.setBanglaDigits),
+            toggle(l.darkTheme, s.theme == ThemeMode.dark,
+                (v) => set.setTheme(v ? ThemeMode.dark : ThemeMode.light)),
+            if (ref.watch(appModeProvider) != AppMode.live)
+              toggle(l.simulateOffline, s.offline, set.setOffline),
+          ]),
         RsButton(
             label: l.switchRole,
             block: true,

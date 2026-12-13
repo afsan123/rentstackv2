@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/app_data.dart';
 import '../../app/page.dart';
 import '../../app/settings.dart';
-import '../../data/demo/demo_seed.dart';
+import '../../data/providers.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/rs_button.dart';
 import '../../design/widgets/rs_group.dart';
@@ -17,12 +17,16 @@ class IssueListScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final role = ref.watch(settingsProvider).role;
+    final mode = ref.watch(appModeProvider);
     return DataView((context, data) {
       final l = context.l10n;
       // A tenant sees only their own unit.
       final ownUnit = role == Role.tenant
-          ? data.tenancy(demoTenancyId).unitId
+          ? data.activeTenancy(mode)?.unitId
           : null;
+      if (role == Role.tenant && ownUnit == null) {
+        return RsPage(title: l.issuesTitle, children: [Note(l.noIssues)]);
+      }
       final issues = data.issues
           .where((i) => ownUnit == null || i.unitId == ownUnit)
           .toList()

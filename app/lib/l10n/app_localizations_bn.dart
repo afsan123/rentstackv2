@@ -822,4 +822,19 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get inviteFailed => 'আমন্ত্রণ সংরক্ষণ করা যায়নি।';
+
+  @override
+  String get editChannels => 'পেমেন্টের তথ্য সম্পাদনা করুন';
+
+  @override
+  String get saveChannel => 'সংরক্ষণ করুন';
+
+  @override
+  String get channelAccount => 'অ্যাকাউন্ট বা নম্বর';
+
+  @override
+  String get continueWithGoogle => 'গুগল দিয়ে চালিয়ে যান';
+
+  @override
+  String get orDivider => 'অথবা';
 }

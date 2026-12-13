@@ -6,7 +6,6 @@ import '../../app/app_data.dart';
 import '../../app/page.dart';
 import '../../app/router.dart';
 import '../../app/settings.dart';
-import '../../data/demo/demo_seed.dart';
 import '../../data/providers.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/back_guards.dart';
@@ -58,11 +57,15 @@ class _ReportIssueScreenState extends ConsumerState<ReportIssueScreen> {
   @override
   Widget build(BuildContext context) {
     final tenant = ref.watch(settingsProvider).role == Role.tenant;
+    final mode = ref.watch(appModeProvider);
     return DataView((context, data) {
       final l = context.l10n;
       final unitId = tenant
-          ? data.tenancy(demoTenancyId).unitId
-          : _unitId ?? data.units.first.id;
+          ? data.activeTenancy(mode)?.unitId
+          : _unitId ?? data.units.firstOrNull?.id;
+      if (unitId == null) {
+        return RsPage(title: l.reportIssue, children: [Note(l.loadError)]);
+      }
       return DiscardGuard(
         dirty: _photo || _category != null || _note.text.trim().isNotEmpty,
         fallback: homeOf(ref.read(settingsProvider).role),

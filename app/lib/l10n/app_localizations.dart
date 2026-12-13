@@ -1582,6 +1582,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not save the invitation.'**
   String get inviteFailed;
+
+  /// No description provided for @editChannels.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit payment details'**
+  String get editChannels;
+
+  /// No description provided for @saveChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get saveChannel;
+
+  /// No description provided for @channelAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account or number'**
+  String get channelAccount;
+
+  /// No description provided for @continueWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get continueWithGoogle;
+
+  /// No description provided for @orDivider.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get orDivider;
 }
 
 class _AppLocalizationsDelegate

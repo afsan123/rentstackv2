@@ -11,9 +11,13 @@ import 'auth/demo_account_repository.dart';
 import 'auth/demo_auth_repository.dart';
 import 'auth/supabase_account_repository.dart';
 import 'auth/supabase_auth_repository.dart';
+import 'demo/demo_profile.dart';
 import 'demo/demo_store.dart';
 import 'supabase/empty_repositories.dart';
 import 'supabase/supabase_billing_repository.dart';
+import 'supabase/supabase_issue_repository.dart';
+import 'supabase/supabase_org_extras.dart';
+import 'supabase/supabase_payment_repository.dart';
 import 'supabase/supabase_property_repository.dart';
 
 /// Demo keeps everything in memory and signs in with any code. Live signs in
@@ -101,14 +105,78 @@ final billingRepoProvider = Provider<BillingRepository>((ref) {
   ref.onDispose(repo.dispose);
   return repo;
 });
-final paymentRepoProvider = Provider<PaymentRepository>((ref) =>
-    ref.watch(appModeProvider) == AppMode.live
-        ? EmptyPaymentRepository()
-        : ref.watch(demoStoreProvider));
-final issueRepoProvider = Provider<IssueRepository>((ref) =>
-    ref.watch(appModeProvider) == AppMode.live
-        ? EmptyIssueRepository()
-        : ref.watch(demoStoreProvider));
+final paymentRepoProvider = Provider<PaymentRepository>((ref) {
+  if (ref.watch(appModeProvider) != AppMode.live) {
+    return ref.watch(demoStoreProvider);
+  }
+  final org = ref.watch(activeOrgProvider);
+  if (org == null) return EmptyPaymentRepository();
+  final propRepo = ref.watch(propertyRepoProvider);
+  final billRepo = ref.watch(billingRepoProvider);
+  final repo = SupabasePaymentRepository(
+    Supabase.instance.client,
+    org,
+    onLedgerChanged: () {
+      if (propRepo is SupabasePropertyRepository) propRepo.refresh();
+      if (billRepo is SupabaseBillingRepository) billRepo.refresh();
+    },
+  );
+  ref.onDispose(repo.dispose);
+  return repo;
+});
+
+final issueRepoProvider = Provider<IssueRepository>((ref) {
+  if (ref.watch(appModeProvider) != AppMode.live) {
+    return ref.watch(demoStoreProvider);
+  }
+  final org = ref.watch(activeOrgProvider);
+  if (org == null) return EmptyIssueRepository();
+  final repo = SupabaseIssueRepository(Supabase.instance.client, org);
+  ref.onDispose(repo.dispose);
+  return repo;
+});
+
+final orgExtrasProvider = Provider<SupabaseOrgExtras?>(
+  (ref) => ref.watch(appModeProvider) == AppMode.live
+      ? SupabaseOrgExtras(Supabase.instance.client)
+      : null,
+);
+
+final paymentChannelsProvider = FutureProvider<Map<PayChannel, String>>((ref) async {
+  if (ref.watch(appModeProvider) != AppMode.live) {
+    return demoOwnerChannels;
+  }
+  final org = ref.watch(activeOrgProvider);
+  if (org == null) return const {};
+  return ref.watch(orgExtrasProvider)!.fetchPaymentChannels(org);
+});
+
+final orgMembersProvider = FutureProvider<List<OrgMember>>((ref) async {
+  if (ref.watch(appModeProvider) != AppMode.live) {
+    return [
+      for (final (name, phone) in demoStaff)
+        OrgMember(userId: name, role: AccountRole.staff, displayName: name, phone: phone),
+    ];
+  }
+  final org = ref.watch(activeOrgProvider);
+  if (org == null) return const [];
+  return ref.watch(orgExtrasProvider)!.fetchMembers(org);
+});
+
+final orgPendingInvitesProvider = FutureProvider<List<OrgPendingInvite>>((ref) async {
+  if (ref.watch(appModeProvider) != AppMode.live) return const [];
+  final org = ref.watch(activeOrgProvider);
+  if (org == null) return const [];
+  return ref.watch(orgExtrasProvider)!.fetchPendingInvites(org);
+});
+
+final staffCollectibleBillsProvider =
+    FutureProvider<List<StaffCollectibleBill>>((ref) async {
+  if (ref.watch(appModeProvider) != AppMode.live) return const [];
+  final org = ref.watch(activeOrgProvider);
+  if (org == null) return const [];
+  return ref.watch(orgExtrasProvider)!.fetchStaffCollectibleBills(org);
+});
 
 final buildingsProvider = StreamProvider<List<Building>>(
     (ref) => ref.watch(propertyRepoProvider).watchBuildings());
@@ -124,5 +192,7 @@ final receiptsProvider = StreamProvider<List<Receipt>>(
     (ref) => ref.watch(paymentRepoProvider).watchReceipts());
 final issuesProvider = StreamProvider<List<Issue>>(
     (ref) => ref.watch(issueRepoProvider).watchIssues());
-final queuedProvider =
-    StreamProvider<int>((ref) => ref.watch(demoStoreProvider).watchQueued());
+final queuedProvider = StreamProvider<int>((ref) =>
+    ref.watch(appModeProvider) == AppMode.live
+        ? Stream.value(0)
+        : ref.watch(demoStoreProvider).watchQueued());

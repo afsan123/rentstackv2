@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/app_data.dart';
 import '../../app/page.dart';
-import '../../data/demo/demo_seed.dart';
+import '../../data/providers.dart';
 import '../../design/format.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/amount_text.dart';
@@ -18,13 +19,18 @@ import '../billing/pay_channels_list.dart';
 import '../issues/issue_text.dart';
 
 /// "What do I owe and is my issue being fixed?"
-class TenantHomeScreen extends StatelessWidget {
+class TenantHomeScreen extends ConsumerWidget {
   const TenantHomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context) => DataView((context, data) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final mode = ref.watch(appModeProvider);
+    return DataView((context, data) {
         final l = context.l10n;
-        final tenancy = data.tenancy(demoTenancyId);
+        final tenancy = data.activeTenancy(mode);
+        if (tenancy == null) {
+          return RsPage(title: l.tabHome, children: [Note(l.noBills)]);
+        }
         final unit = data.unit(tenancy.unitId);
         final bills = data.billsOf(tenancy.id);
         // Oldest first: pay that one before newer ones.
@@ -131,4 +137,5 @@ class TenantHomeScreen extends StatelessWidget {
           ],
         );
       });
+  }
 }

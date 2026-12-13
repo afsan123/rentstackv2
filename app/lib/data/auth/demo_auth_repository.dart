@@ -31,6 +31,14 @@ class DemoAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<AuthUser?> signInWithGoogle() async {
+    const user = AuthUser(id: 'demo', email: 'demo@rentstack.example');
+    _user = user;
+    _changes.add(user);
+    return user;
+  }
+
+  @override
   Future<void> signOut() async {
     _user = null;
     _changes.add(null);

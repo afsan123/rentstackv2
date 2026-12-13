@@ -6,6 +6,7 @@ import '../../app/page.dart';
 import '../../app/settings.dart';
 import '../../data/demo/demo_seed.dart';
 import '../../data/providers.dart';
+import '../../data/supabase/supabase_org_extras.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/amount_text.dart';
 import '../../design/widgets/rs_button.dart';
@@ -39,10 +40,15 @@ class _RecordCashScreenState extends ConsumerState<RecordCashScreen> {
       return;
     }
     setState(() => _saving = true);
+    final user = ref.read(sessionProvider).value;
+    final collector = ref.read(appModeProvider) == AppMode.demo
+        ? demoStaffName
+        : user?.phone ?? user?.email ?? 'Staff';
     await ref
         .read(paymentRepoProvider)
-        .recordCash(_billId!, amount, demoStaffName);
+        .recordCash(_billId!, amount, collector);
     if (!mounted) return;
+    ref.invalidate(staffCollectibleBillsProvider);
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(context.l10n.cashSent)));
     setState(() {
@@ -56,16 +62,26 @@ class _RecordCashScreenState extends ConsumerState<RecordCashScreen> {
   Widget build(BuildContext context) {
     final offline = ref.watch(settingsProvider).offline;
     final queued = ref.watch(queuedProvider).value ?? 0;
+    final live = ref.watch(appModeProvider) == AppMode.live;
+    final staffBills = live
+        ? ref.watch(staffCollectibleBillsProvider).value ?? const []
+        : const <StaffCollectibleBill>[];
+
     return DataView((context, data) {
       final l = context.l10n;
       final unpaid = data.unpaid();
+      final useStaffRpc = live && unpaid.isEmpty && staffBills.isNotEmpty;
       final selected = unpaid.where((b) => b.id == _billId).firstOrNull;
+      final selectedStaff =
+          staffBills.where((b) => b.billId == _billId).firstOrNull;
+      final hasSelection = selected != null || selectedStaff != null;
+
       return RsPage(
         title: l.recordCash,
         banner: offline
             ? SyncBanner(state: SyncState.offline, count: queued)
             : null,
-        action: selected == null
+        action: !hasSelection
             ? null
             : RsButton(
                 label: l.recordCash,
@@ -74,9 +90,9 @@ class _RecordCashScreenState extends ConsumerState<RecordCashScreen> {
                 onPressed: _saving ? null : _record,
               ),
         children: [
-          if (selected == null) ...[
+          if (!hasSelection) ...[
             SectionLabel(l.chooseBill),
-            if (unpaid.isEmpty) Note(l.nothingToCollect),
+            if (unpaid.isEmpty && !useStaffRpc) Note(l.nothingToCollect),
             if (unpaid.isNotEmpty)
               RsGroup(children: [
                 for (final bill in unpaid)
@@ -86,8 +102,58 @@ class _RecordCashScreenState extends ConsumerState<RecordCashScreen> {
                     setState(() => _billId = bill.id);
                   }),
               ]),
+            if (useStaffRpc)
+              RsGroup(children: [
+                for (final sb in staffBills)
+                  RsRow(
+                    onTap: () {
+                      _amount.text = formatTaka(sb.owed).text.substring(2);
+                      setState(() => _billId = sb.billId);
+                    },
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l.unitCode(data.unit(sb.unitId).code),
+                                style: context.text.titleMedium,
+                              ),
+                              Note(sb.tenantName),
+                            ],
+                          ),
+                        ),
+                        AmountText(sb.owed),
+                      ],
+                    ),
+                  ),
+              ]),
           ] else ...[
-            RsGroup(children: [billCardFor(context, data, selected)]),
+            if (selected != null)
+              RsGroup(children: [billCardFor(context, data, selected)]),
+            if (selectedStaff != null)
+              RsGroup(children: [
+                RsRow(
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l.unitCode(data.unit(selectedStaff.unitId).code),
+                              style: context.text.titleMedium,
+                            ),
+                            Note(selectedStaff.tenantName),
+                          ],
+                        ),
+                      ),
+                      AmountText(selectedStaff.owed),
+                    ],
+                  ),
+                ),
+              ]),
             TextField(
               key: const Key('cash'),
               controller: _amount,

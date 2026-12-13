@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../data/demo/demo_profile.dart';
 import '../../data/providers.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/claim_sheet.dart';
@@ -47,16 +46,19 @@ class _ClaimFlowState extends ConsumerState<_ClaimFlow> {
   }
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding:
-            EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-        child: SingleChildScrollView(
-          child: ClaimSheet(
-            amountDue: widget.bill.owed,
-            channels: [...demoOwnerChannels.keys, PayChannel.cash],
-            onSubmit: _submit,
-            error: _error,
-          ),
+  Widget build(BuildContext context) {
+    final channels = ref.watch(paymentChannelsProvider).value ?? const {};
+    return Padding(
+      padding:
+          EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SingleChildScrollView(
+        child: ClaimSheet(
+          amountDue: widget.bill.owed,
+          channels: [...channels.keys, PayChannel.cash],
+          onSubmit: _submit,
+          error: _error,
         ),
-      );
+      ),
+    );
+  }
 }

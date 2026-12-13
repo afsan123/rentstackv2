@@ -828,4 +828,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inviteFailed => 'Could not save the invitation.';
+
+  @override
+  String get editChannels => 'Edit payment details';
+
+  @override
+  String get saveChannel => 'Save';
+
+  @override
+  String get channelAccount => 'Account or number';
+
+  @override
+  String get continueWithGoogle => 'Continue with Google';
+
+  @override
+  String get orDivider => 'or';
 }

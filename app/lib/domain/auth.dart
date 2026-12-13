@@ -54,5 +54,9 @@ abstract interface class AuthRepository {
   /// Checks the code and signs in. Throws [SignInException].
   Future<AuthUser> verifyCode(SignInTarget target, String code);
 
+  /// Signs in with Google. Returns `null` if the user cancels or when an
+  /// external OAuth browser flow is launched. Throws [SignInException].
+  Future<AuthUser?> signInWithGoogle();
+
   Future<void> signOut();
 }

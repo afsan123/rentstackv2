@@ -142,6 +142,22 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     }
   }
 
+  Future<void> _googleSignIn() async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final user = await ref.read(authRepoProvider).signInWithGoogle();
+      if (user != null && mounted) context.go('/role');
+    } on SignInException catch (e) {
+      if (mounted) setState(() => _error = _failure(e.kind));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _verify() async {
     final target = _target;
     if (target == null || _busy) return;
@@ -235,6 +251,25 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               disabledReason: phone
                   ? l.sendCodeBlocked
                   : l.sendCodeBlockedEmail,
+            ),
+            const SizedBox(height: RsSpacing.s4),
+            Row(
+              children: [
+                const Expanded(child: Divider()),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: RsSpacing.s3),
+                  child: Note(l.orDivider),
+                ),
+                const Expanded(child: Divider()),
+              ],
+            ),
+            const SizedBox(height: RsSpacing.s4),
+            RsButton(
+              key: const Key('google-signin'),
+              label: l.continueWithGoogle,
+              variant: RsButtonVariant.tonal,
+              block: true,
+              onPressed: _busy ? null : _googleSignIn,
             ),
           ] else ...[
             TextField(

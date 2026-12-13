@@ -132,10 +132,32 @@ insert into kind_expects values
   ('anon', 'sms_outbox', ''),
   ('anon', 'payment_channels', '');
 
+insert into kind_expects values
+  ('owner',   'payment_claims', 's'),
+  ('owner',   'receipts',       's'),
+  ('owner',   'issues',         's'),
+  ('manager', 'payment_claims', 's'),
+  ('manager', 'receipts',       's'),
+  ('manager', 'issues',         's'),
+  ('staff',   'payment_claims', ''),
+  ('staff',   'receipts',       ''),
+  ('staff',   'issues',         's'),
+  ('tenant',  'payment_claims', 's'),
+  ('tenant',  'receipts',       's'),
+  ('tenant',  'issues',         's'),
+  ('nobody',  'payment_claims', ''),
+  ('nobody',  'receipts',       ''),
+  ('nobody',  'issues',         ''),
+  ('anon',    'payment_claims', ''),
+  ('anon',    'receipts',       ''),
+  ('anon',    'issues',         '');
+
 -- Where a persona differs from their kind. staff_a2 is scoped to A2, which has
 -- no tenancy, so the name directory (A1's tenant) is empty for them.
 create temp table persona_overrides (persona text, tbl text, ops text);
-insert into persona_overrides values ('staff_a2', 'tenancy_directory', '');
+insert into persona_overrides values
+  ('staff_a2', 'tenancy_directory', ''),
+  ('staff_a2', 'issues', '');
 
 -- The statement that exercises one operation on one table, aimed at one
 -- organization ('a' or 'b'). The same statement is run by every persona.
@@ -207,6 +229,15 @@ begin
     when 'audit_logs.i' then $$insert into public.audit_logs (table_name, action) values ('x', 'insert')$$
     when 'audit_logs.u' then format('update public.audit_logs set action = action where org_id = %L', org)
     when 'audit_logs.d' then format('delete from public.audit_logs where org_id = %L', org)
+    when 'payment_claims.i' then format($$insert into public.payment_claims (org_id, bill_id, channel, amount) values (%L, %L, 'bkash', 1)$$, org, tests.id('none'))
+    when 'payment_claims.u' then format('update public.payment_claims set amount = amount where org_id = %L', org)
+    when 'payment_claims.d' then format('delete from public.payment_claims where org_id = %L', org)
+    when 'receipts.i' then format($$insert into public.receipts (org_id, number, bill_id, claim_id, amount, channel, remaining) values (%L, 'R-1', %L, %L, 1, 'bkash', 0)$$, org, tests.id('none'), tests.id('none'))
+    when 'receipts.u' then format('update public.receipts set amount = amount where org_id = %L', org)
+    when 'receipts.d' then format('delete from public.receipts where org_id = %L', org)
+    when 'issues.i' then format($$insert into public.issues (org_id, unit_id, category) values (%L, %L, 'water')$$, org, unit102)
+    when 'issues.u' then format('update public.issues set state = state where org_id = %L', org)
+    when 'issues.d' then format('delete from public.issues where org_id = %L', org)
   end;
 end $f$;
 

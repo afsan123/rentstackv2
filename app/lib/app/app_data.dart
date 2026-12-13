@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/clock.dart';
+import '../data/demo/demo_seed.dart';
 import '../data/providers.dart';
 import '../design/theme.dart';
 import '../domain/models.dart';
@@ -46,6 +47,12 @@ class AppData {
   Unit unitOfBill(Bill b) => unit(tenancyOfBill(b).unitId);
   Building buildingOf(Unit u) =>
       buildings.firstWhere((b) => b.id == u.buildingId);
+
+  /// The signed-in tenant's tenancy: fixed in demo, or the single tenancy RLS
+  /// returns in live mode.
+  Tenancy? activeTenancy(AppMode mode) => mode == AppMode.demo
+      ? tenancies.where((t) => t.id == demoTenancyId).firstOrNull
+      : tenancies.firstOrNull;
 
   UiStatus status(Bill b) => billStatus(b, claims, today);
 

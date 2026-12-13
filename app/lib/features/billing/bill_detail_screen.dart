@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/app_data.dart';
 import '../../app/page.dart';
 import '../../app/settings.dart';
-import '../../data/demo/demo_seed.dart';
+import '../../data/providers.dart';
 import '../../design/format.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/amount_text.dart';
@@ -29,12 +29,14 @@ class BillDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final role = ref.watch(settingsProvider).role;
+    final mode = ref.watch(appModeProvider);
     return DataView((context, data) {
       final l = context.l10n;
       final bill = data.bills.where((b) => b.id == billId).firstOrNull;
+      final ownTenancyId = data.activeTenancy(mode)?.id;
       // A tenant can only open their own bills.
       if (bill == null ||
-          (role == Role.tenant && bill.tenancyId != demoTenancyId)) {
+          (role == Role.tenant && bill.tenancyId != ownTenancyId)) {
         return RsPage(title: l.bill, children: [Note(l.loadError)]);
       }
       final unit = data.unitOfBill(bill);

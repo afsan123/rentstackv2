@@ -468,5 +468,10 @@
   "inviteHelp": "They join when they sign in with this phone number or email.",
   "inviteSaved": "Invitation saved.",
   "inviteSend": "Save invitation",
-  "inviteFailed": "Could not save the invitation."
+  "inviteFailed": "Could not save the invitation.",
+  "editChannels": "Edit payment details",
+  "saveChannel": "Save",
+  "channelAccount": "Account or number",
+  "continueWithGoogle": "Continue with Google",
+  "orDivider": "or"
 }

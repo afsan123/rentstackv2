@@ -15,6 +15,8 @@ class FakeAuth implements AuthRepository {
   final sent = <SignInTarget>[];
   SignInFailure? failSend;
   SignInFailure? failVerify;
+  SignInFailure? failGoogle;
+  bool cancelGoogle = false;
   AuthUser? _user;
   final _changes = StreamController<AuthUser?>.broadcast();
 
@@ -39,6 +41,15 @@ class FakeAuth implements AuthRepository {
     _user = const AuthUser(id: 'u1');
     _changes.add(_user);
     return _user!;
+  }
+
+  @override
+  Future<AuthUser?> signInWithGoogle() async {
+    if (failGoogle != null) throw SignInException(failGoogle!);
+    if (cancelGoogle) return null;
+    _user = const AuthUser(id: 'u-google', email: 'g@example.com');
+    _changes.add(_user);
+    return _user;
   }
 
   @override
@@ -141,5 +152,30 @@ void main() {
   testWidgets('demo never redirects', (tester) async {
     final c = await pumpApp(tester, location: '/owner/home');
     expect(where(c), '/owner/home');
+  });
+
+  testWidgets('google sign-in moves to /role on success', (tester) async {
+    final auth = FakeAuth();
+    final c = await pumpApp(tester, location: '/signin', overrides: live(auth));
+    await tapOn(tester, find.byKey(const Key('google-signin')));
+    expect(where(c), '/role');
+  });
+
+  testWidgets('google sign-in cancel stays on /signin without error', (
+    tester,
+  ) async {
+    final auth = FakeAuth()..cancelGoogle = true;
+    final c = await pumpApp(tester, location: '/signin', overrides: live(auth));
+    await tapOn(tester, find.byKey(const Key('google-signin')));
+    expect(where(c), '/signin');
+    expect(find.byKey(const Key('sign-in-error')), findsNothing);
+  });
+
+  testWidgets('google sign-in failure shows error on /signin', (tester) async {
+    final auth = FakeAuth()..failGoogle = SignInFailure.failed;
+    final c = await pumpApp(tester, location: '/signin', overrides: live(auth));
+    await tapOn(tester, find.byKey(const Key('google-signin')));
+    expect(where(c), '/signin');
+    expect(find.byKey(const Key('sign-in-error')), findsOneWidget);
   });
 }

@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/app_data.dart';
 import '../../app/page.dart';
 import '../../app/settings.dart';
-import '../../data/demo/demo_seed.dart';
 import '../../data/providers.dart';
 import '../../design/format.dart';
 import '../../design/theme.dart';
@@ -20,12 +19,13 @@ class IssueDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final role = ref.watch(settingsProvider).role;
+    final mode = ref.watch(appModeProvider);
     return DataView((context, data) {
       final l = context.l10n;
       final issue = data.issues.where((i) => i.id == issueId).firstOrNull;
+      final ownUnitId = data.activeTenancy(mode)?.unitId;
       final allowed = issue != null &&
-          (role != Role.tenant ||
-              issue.unitId == data.tenancy(demoTenancyId).unitId);
+          (role != Role.tenant || issue.unitId == ownUnitId);
       if (!allowed) {
         return RsPage(title: l.issueTitle, children: [Note(l.loadError)]);
       }
