@@ -44,7 +44,7 @@ app's own flows (sign-in, invites). Run it once per reset; it refuses otherwise.
 | Owner | 01729530153 | everything |
 | Manager | 01334567890 | everything except owner-only settings |
 | Caretaker | 01334567891 | the one building, no rent or phone numbers |
-| Tenant | 01645879128 | their own unit (1A) and this month's bill |
+| Tenant | 01645879128 | their own unit (1A) and this month's bill (sent as a link in the SMS outbox) |
 
 `01970279556` also takes the code, and is used by the live test. These numbers
 work only on the local stack.
@@ -65,8 +65,44 @@ provider that delivers in Bangladesh.
 | `templates/code.html` | The sign-in email: a six digit code, not only a link |
 | `migrations/` | One file per change, applied in order. Never edit an applied migration; add a new one |
 | `tests/database/00000-test-helpers.sql` | Test helpers (`tests.seed_two_orgs()`, `tests.authenticate_as()`, `tests.as_try()`) |
-| `tests/database/10_helpers`, `12_identity`, `14_bootstrap`, `16_invites`, `18_create_property`, `20_integrity`, `22_ledger`, `30_audit` | Behaviour of each part |
+| `tests/database/10_helpers`, `12_identity`, `14_bootstrap`, `16_invites`, `18_create_property`, `20_integrity`, `22_ledger`, `24_billing`, `26_billing_run`, `28_bill_by_token`, `29_sms_delivery`, `30_audit` | Behaviour of each part |
 | `tests/database/90_matrix.test.sql` | Every persona against every table and operation, plus cross-organization attacks |
+
+## Billing and SMS (Phase 4)
+
+A bill is the ledger charge for one tenancy and month, plus what the ledger does
+not hold: due date, sent time and links. Amounts are always read from the ledger
+(`bill_summaries`), never stored on the bill.
+
+- `run_billing(org, period, base_url)` (owner, manager): posts the charges through `post_charges`, makes a bill and a link per tenancy, and queues one SMS each in `sms_outbox`. Rent-free tenancies are skipped. Safe to repeat. `resend_bill` and `revoke_bill_link` do what they say.
+- Bill links: the token is 64 hex characters; only its sha256 is stored (`bill_links`). The plain link exists only in `sms_outbox.body`, which only the service role can read, and is cleared once the message is delivered. Base URL: the `base_url` argument, else the database setting `app.bill_base_url`, else `https://rentstack.example/b`.
+- `get_bill_by_token(token)`: what the web bill page reads (unexpired, not revoked), including the payment channels.
+- `payment_channels`: `save_payment_channel(org, channel, account)`, owner only (bkash, nagad, rocket, bank, ...).
+- Delivery: the Edge Function `functions/deliver-sms` claims up to 50 queued messages (`claim_sms_batch`, service role only, 5-minute lease), sends them through the provider and records the result (`finish_sms`). It is at least once: a crash after sending can send the same SMS again. Callers: the service key or a signed-in owner or manager. `SMS_PROVIDER` must be set explicitly; there is no default.
+
+Run it locally (the app calls this function after `run_billing`):
+
+```bash
+pnpm db:reset && pnpm db:start:api
+SMS_PROVIDER=log pnpm exec supabase functions serve deliver-sms
+```
+
+`log` prints the message in the function's output and sends nothing. For a quick
+check without the edge runtime, `deno run -A --config supabase/functions/deno.json
+supabase/functions/deliver-sms/index.ts` with `SUPABASE_URL`,
+`SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_ANON_KEY` and `SMS_PROVIDER=log` set
+serves it on port 8000. `pnpm functions:test` type-checks it and runs its Deno tests.
+
+`pnpm db:dev-users` bills the tenant's month and, with `SUPABASE_SERVICE_ROLE_KEY`
+(local key from `pnpm exec supabase status`) in the environment, prints the bill
+link; without it, it prints a `psql` line that reads the link from the outbox.
+The link can be read only until `deliver-sms` sends the message, which clears it.
+
+Hosted project, still to do by the person who owns it: apply the migrations,
+set `SMS_PROVIDER` as a function secret (and add a real provider adapter in
+`functions/_shared/sms.ts` once one that delivers in Bangladesh is chosen), set
+`app.bill_base_url` to the real web address (ending in `/b`), deploy the
+function (`supabase functions deploy deliver-sms`), and call it on a schedule.
 
 ## The ledger
 

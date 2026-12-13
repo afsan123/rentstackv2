@@ -1,5 +1,7 @@
 # Phase 4: billing and SMS Implementation Plan
 
+**Status:** built (14 December 2026). The exit gate needs an SMS provider and the hosted project; see the roadmap.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** An owner sends a month's bills from the app; each tenant gets an SMS with a link and opens a real bill page backed by the ledger.
@@ -199,3 +201,22 @@
 - Review Focus 1 → T3; 2, 3 → T2 (and T5 for the app result); 4 → T4; 5 → T2 and T3.
 - Names used across tasks: `run_billing`, `resend_bill`, `revoke_bill_link`, `get_bill_by_token`, `bill_summaries`, `claim_sms_batch`, `finish_sms`, `deliverBatch`, `SmsProvider`.
 - Open items the implementer must settle and write into Decisions: where the bill link base URL lives (T2 Step 3).
+
+## What was built / decisions that differ from the plan
+
+- Migrations: `20261214000100` (bills, bill links, outbox, payment channels, `bill_summaries`), then separate files `000200` (`run_billing`, `resend_bill`, `revoke_bill_link`), `000300` (skip rent-free tenancies), `000400` (`get_bill_by_token`), `000500` (outbox delivery), `000600` (claim lease), instead of editing one file; an applied migration is never edited.
+- Token: 64 hex characters; only the sha256 of the hex text is stored. Link is `<base>/<token>`; the default base ends in `/b` (`https://rentstack.example/b`). `run_billing(p_org, p_period, p_base_url default null)` uses the argument, else the database setting `app.bill_base_url`.
+- Tenancies with zero rent and charges are skipped (no bill, no SMS) instead of aborting the run.
+- `claim_sms_batch` and `finish_sms` are `service_role` only. A claimed row is held by a 5-minute lease, so a second worker does not double-send; delivery is at least once.
+- The SMS provider has no default: `SMS_PROVIDER` must be set (`log` for local). An unset or unknown value returns 500 before anything is claimed.
+- `BillingResult` gained `deliveryFailed`; the owner-facing message for it is deferred (needs both ARB strings).
+- Payment channel `rocket` is allowed in `payment_channels`, and the web bill page and claim form offer it.
+- `dev-users.mjs` now bills through `run_billing`, saves a bKash channel, and prints the tenant's link when `SUPABASE_SERVICE_ROLE_KEY` is set.
+
+Known gaps:
+
+- A negative adjustment larger than the charge gives a negative bill total (not handled, not tested).
+- Partial delivery (`failed > 0` on a 200 response) is not flagged in `deliveryFailed`.
+- No screen to set payment channels (`save_payment_channel` exists, owner only).
+- No tenant-invite UI.
+- Failed sends burn an attempt with no backoff; the delivery batch is global across organizations.

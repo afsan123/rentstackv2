@@ -2,7 +2,7 @@
 
 Flutter app for the three roles. Demo mode runs on in-memory data; live mode
 signs in through Supabase and reads buildings, units and tenancies from it (see
-[Demo and live](#demo-and-live)). Bills, payments and issues are demo-only.
+[Demo and live](#demo-and-live)). Payments and issues are demo-only; billing runs on Supabase in live mode.
 Setup and demo instructions are in the [root README](../README.md).
 
 ## Layout
@@ -75,8 +75,10 @@ so they stay on demo (any six digits sign in; the three roles are listed).
 
 In live mode: sign-in is `SupabaseAuthRepository` (phone or email code), roles and
 invites are `SupabaseAccountRepository`, and buildings, units and tenancies are
-`SupabasePropertyRepository`. Bills, payments and issues use the `Empty*`
-repositories until Phases 4 and 5, so a real account never sees demo data. The
+`SupabasePropertyRepository`. Billing is `SupabaseBillingRepository`: preview,
+send (`run_billing`, then the `deliver-sms` function so the outbox is retried
+on every send), and reading bills back from the ledger. Payments and issues use
+the `Empty*` repositories until Phase 5, so a real account never sees demo data. The
 router sends a signed-out person to welcome.
 
 Run against a local stack (see `supabase/README.md`), with the phone on USB:
@@ -90,11 +92,11 @@ flutter run --dart-define=SUPABASE_URL=http://127.0.0.1:54321 \
 To try each role by hand, run `pnpm db:reset && pnpm db:dev-users` from the
 repository root. It creates an owner, manager, caretaker and tenant who all sign
 in with code `123456` (numbers in `supabase/README.md`). The tenant's advance
-shown in the app comes from the ledger (`tenancy_balances`); bills, claims and
-receipts are still empty until Phases 4 and 5.
+shown in the app comes from the ledger (`tenancy_balances`); its bill is made by the script; claims and
+receipts are still empty until Phase 5.
 
 The live test runs the whole round trip (sign in, build, read back, a stranger
-is refused, an invite, a charge and an overpayment) against that stack, and is skipped without the variables:
+is refused, an invite, billing a month, a charge and an overpayment) against that stack, and is skipped without the variables:
 
 ```bash
 pnpm db:reset && pnpm db:start:api    # from the repository root

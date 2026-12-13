@@ -49,8 +49,10 @@ token, and nothing becomes the 404 page. A discount is a negative adjustment and
 reads "Discount ৳ 500". The page stays `force-dynamic` and `cacheComponents`
 stays off in `next.config.ts`, so a bill is never served stale.
 
-Those three functions exist on the hosted project but are not in the repository's
-migrations yet; Phases 4 and 5 must bring them under `supabase/migrations/`.
+`get_bill_by_token` is in `supabase/migrations/` (Phase 4). `get_receipt_by_token`
+and `submit_payment_claim` exist on the hosted project but not in the migrations
+yet; Phase 5 must bring them under `supabase/migrations/`, and
+`submit_payment_claim` must accept channel `rocket`.
 
 ## Demo limits
 
