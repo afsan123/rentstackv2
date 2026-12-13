@@ -32,7 +32,9 @@ Also on the branch: `supabase_flutter` initialised at startup (nothing reads fro
 
 **Phase 2 (sign-in and property) is built** (12 December 2026), on `feat/phase-2-sign-in`: phone or email code sign-in, roles and invites from the database, buildings, units and tenancies on Supabase; see `docs/superpowers/plans/2026-12-12-phase-2-sign-in-and-property.md`.
 
-**Next:** the hosted project (apply migrations, choose an SMS provider), then Phase 3 (the ledger), with owner interviews alongside.
+**Phase 3 (the ledger) is built** (13 December 2026), on `feat/phase-3-ledger`; see `docs/superpowers/plans/2026-12-13-phase-3-ledger.md`.
+
+**Next:** the hosted project (apply migrations, choose an SMS provider), then Phase 4 (billing and SMS), with owner interviews alongside.
 
 ### Where the build differs from the tasks below
 

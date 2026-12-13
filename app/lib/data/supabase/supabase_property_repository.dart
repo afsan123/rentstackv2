@@ -61,7 +61,7 @@ class SupabasePropertyRepository implements PropertyRepository {
     Occupancy.underRepair => 'under_repair',
   };
 
-  Tenancy _tenancy(Map<String, dynamic> r) => Tenancy(
+  Tenancy _tenancy(Map<String, dynamic> r, Poisha advance) => Tenancy(
     id: r['id'] as String,
     unitId: r['unit_id'] as String,
     tenantName: r['tenant_name'] as String,
@@ -69,6 +69,7 @@ class SupabasePropertyRepository implements PropertyRepository {
     rent: (r['rent'] as num).toInt(),
     serviceCharge: (r['service_charge'] as num).toInt(),
     dueDay: (r['due_day'] as num).toInt(),
+    advance: advance,
   );
 
   static const _tenancyColumns =
@@ -82,7 +83,17 @@ class SupabasePropertyRepository implements PropertyRepository {
         .isFilter('ended_on', null);
     if (unitId != null) q = q.eq('unit_id', unitId);
     final rows = await q.order('created_at', ascending: true);
-    return [for (final r in rows) _tenancy(r)];
+    // Money held for each tenant comes from the ledger. People who may not
+    // read the ledger get no rows, so their tenancies show no advance.
+    final balances = await _db
+        .from('tenancy_balances')
+        .select('tenancy_id, advance')
+        .eq('org_id', orgId);
+    final advance = {
+      for (final b in balances)
+        b['tenancy_id'] as String: (b['advance'] as num).toInt(),
+    };
+    return [for (final r in rows) _tenancy(r, advance[r['id']] ?? 0)];
   }
 
   @override
@@ -109,7 +120,9 @@ class SupabasePropertyRepository implements PropertyRepository {
         .select('id, property_id, code, floor, default_rent, occupancy')
         .eq('org_id', orgId);
     if (buildingId != null) q = q.eq('property_id', buildingId);
-    final rows = await q.order('floor', ascending: true).order('code', ascending: true);
+    final rows = await q
+        .order('floor', ascending: true)
+        .order('code', ascending: true);
     return [
       for (final r in rows)
         Unit(
@@ -151,7 +164,12 @@ class SupabasePropertyRepository implements PropertyRepository {
     ];
     final id = await _db.rpc(
       'create_property',
-      params: {'p_org': orgId, 'p_name': name, 'p_area': area, 'p_units': units},
+      params: {
+        'p_org': orgId,
+        'p_name': name,
+        'p_area': area,
+        'p_units': units,
+      },
     );
     refresh();
     return id as String;

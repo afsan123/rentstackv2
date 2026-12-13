@@ -321,11 +321,14 @@
 
       // Use pre-defined map of phone number to OTP for testing.
       // Keys are the phone number with country code and without the + prefix.
-      // Local only: these two numbers always get code 123456 and send no SMS.
+      // Local only: these numbers always get code 123456 and send no SMS.
       // A real provider (Bangladesh delivery) is chosen later; email codes work meanwhile.
       "test_otp": {
         "8801729530153": "123456",
-        "8801970279556": "123456"
+        "8801970279556": "123456",
+        "8801334567890": "123456",
+        "8801334567891": "123456",
+        "8801645879128": "123456"
       },
 
       // Configure one of the supported SMS providers: `twilio`, `twilio_verify`, `messagebird`, `textlocal`, `vonage`.

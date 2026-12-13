@@ -29,11 +29,25 @@ and a mail inbox):
 pnpm db:stop && pnpm db:start:api
 ```
 
-Locally the sign-in codes are free: the numbers `+8801729530153` and
-`+8801970279556` always take code `123456`, and email codes land in the inbox at
+Locally the sign-in codes are free: the numbers below always take code
+`123456`, and email codes land in the inbox at
 <http://127.0.0.1:54324>. This is set in `config.jsonc` (`auth.sms.test_otp`, and
 `templates/code.html` puts the six digits in the email). Real SMS needs a
 provider, which is set on the hosted project, never in this file.
+
+To try every role on a phone, reset the database and run `pnpm db:dev-users`.
+It sets up one organization with a building and creates these people through the
+app's own flows (sign-in, invites). Run it once per reset; it refuses otherwise.
+
+| Role | Number | Sees |
+|---|---|---|
+| Owner | 01729530153 | everything |
+| Manager | 01334567890 | everything except owner-only settings |
+| Caretaker | 01334567891 | the one building, no rent or phone numbers |
+| Tenant | 01645879128 | their own unit (1A) and this month's bill |
+
+`01970279556` also takes the code, and is used by the live test. These numbers
+work only on the local stack.
 
 ### Hosted project (the person who owns it does this)
 
@@ -51,8 +65,20 @@ provider that delivers in Bangladesh.
 | `templates/code.html` | The sign-in email: a six digit code, not only a link |
 | `migrations/` | One file per change, applied in order. Never edit an applied migration; add a new one |
 | `tests/database/00000-test-helpers.sql` | Test helpers (`tests.seed_two_orgs()`, `tests.authenticate_as()`, `tests.as_try()`) |
-| `tests/database/10_helpers`, `12_identity`, `14_bootstrap`, `16_invites`, `18_create_property`, `20_integrity`, `30_audit` | Behaviour of each part |
+| `tests/database/10_helpers`, `12_identity`, `14_bootstrap`, `16_invites`, `18_create_property`, `20_integrity`, `22_ledger`, `30_audit` | Behaviour of each part |
 | `tests/database/90_matrix.test.sql` | Every persona against every table and operation, plus cross-organization attacks |
+
+## The ledger
+
+`journal_entries` and `journal_lines` hold double-entry books for each tenancy
+(debit positive, credit negative, bigint poisha). Nothing writes to them
+directly; `post_charges(tenancy, month)`, `post_adjustment(tenancy, month,
+reason, amount)` and `post_payment(tenancy, amount, ref)` do, for owners and
+managers only. Postings are safe to repeat (a month is charged once; a payment
+`ref` posts once). Every entry sums to zero, checked at commit. Rows cannot be
+updated or deleted, and a tenancy with entries cannot be deleted. Corrections are
+new entries. `tenancy_balances` shows what each tenancy owes and holds in
+advance. Tenants read their own tenancy's entries; caretakers read none.
 
 ## Rules
 

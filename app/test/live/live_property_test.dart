@@ -114,6 +114,22 @@ void main() {
     expect(all.single.tenantName, 'Rahim Uddin');
     expect(all.single.rent, 1950000);
 
+    // The ledger: an overpayment shows up as the tenant's advance.
+    final client = owner;
+    await client.rpc(
+      'post_charges',
+      params: {'p_tenancy': all.single.id, 'p_period': '2026-12-01'},
+    );
+    await client.rpc(
+      'post_payment',
+      params: {
+        'p_tenancy': all.single.id,
+        'p_amount': 2000000,
+        'p_ref': 'live-test-1',
+      },
+    );
+    expect((await repo.watchTenancies().first).single.advance, 50000);
+
     // Someone else, signed in, asking for the same organization gets nothing.
     final stranger = _client();
     final strangerAuth = SupabaseAuthRepository(stranger.auth);

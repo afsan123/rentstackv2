@@ -32,7 +32,15 @@ mode is unchanged and is what every test uses
 iOS: a CI workflow builds an unsigned iPhone IPA
 ([`.github/workflows/ios-build.yml`](.github/workflows/ios-build.yml)).
 
-Next: Phase 3, the ledger, alongside owner interviews. See the
+**Phase 3 (the ledger) is built, on `feat/phase-3-ledger`:** double-entry
+books per tenancy in Postgres. Charges, adjustments and payments are posted by
+functions only, every entry sums to zero, the books are append-only, and an
+overpayment is held as an advance and used by the next charge. A tenant's
+advance in the app now comes from the ledger. Bills, claims and receipts that
+use it arrive in Phases 4 and 5
+([`docs`](docs/superpowers/plans/2026-12-13-phase-3-ledger.md)).
+
+Next: Phase 4, billing and SMS, alongside owner interviews. See the
 [roadmap](docs/superpowers/plans/2026-12-09-rentstack-ui-demo.md).
 
 ## What's here
