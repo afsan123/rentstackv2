@@ -2,7 +2,7 @@
 -- safe to repeat; only owners and managers run it; a bill keeps the charge it
 -- was posted with; resend and revoke leave exactly the links they should.
 begin;
-select plan(59);
+select plan(63);
 
 select tests.seed_two_orgs();
 -- A tenant with no phone, and one who moved out before this month.
@@ -12,6 +12,10 @@ insert into public.tenancies (id, org_id, unit_id, tenant_name, phone, rent, sta
 values (tests.id('ten_end'), tests.id('org_a'), tests.id('unit_a2_101'), 'Moved Out', '+8801911111111',
   500000, '2025-06-01', '2026-02-28');
 
+insert into public.units (id, org_id, property_id, code, floor, default_rent, occupancy)
+values (tests.id('unit_free'), tests.id('org_a'), tests.id('prop_a1'), '103', 1, 0, 'occupied');
+insert into public.tenancies (id, org_id, unit_id, tenant_name, phone, rent, service_charge, started_on)
+values (tests.id('ten_free'), tests.id('org_a'), tests.id('unit_free'), 'Rent Free', '+8801922222222', 0, 0, '2026-01-01');
 create temp table per on commit drop as
   select date_trunc('month', current_date)::date as p;
 grant select on per to authenticated;
@@ -113,6 +117,10 @@ select is((select count(*)::int from public.journal_entries
   where tenancy_id = tests.id('ten_a1_101') and kind = 'charge' and period = (select p from per)), 1,
   'and posts no second charge');
 
+select is((select count(*)::int from public.bills where tenancy_id = tests.id('ten_free')), 0,
+  'a rent-free tenancy is left out, and the run still succeeds for the others');
+select is((select count(*)::int from run1 where tenancy_id = tests.id('ten_free')), 0, 'and is not returned');
+
 -- Earlier months, and who is included
 select is((select count(*)::int from public.run_billing(tests.id('org_a'), '2026-02-01')), 3,
   'a month before the move-out bills the tenancy that was still there');
@@ -177,6 +185,22 @@ select throws_ok($$ select public.revoke_bill_link(tests.id('no_such_bill')) $$,
   'an unknown bill is refused');
 select tests.authenticate_as_anon();
 select throws_ok($$ select public.resend_bill((select bill_id from b1)) $$, '42501', null, 'anon cannot resend');
+
+-- The SMS amount is lakh-grouped
+select tests.clear_authentication();
+insert into public.units (id, org_id, property_id, code, floor, default_rent, occupancy)
+values (tests.id('unit_big'), tests.id('org_a'), tests.id('prop_a1'), '104', 1, 0, 'occupied');
+insert into public.tenancies (id, org_id, unit_id, tenant_name, phone, rent, started_on)
+values (tests.id('ten_big'), tests.id('org_a'), tests.id('unit_big'), 'Big', '+8801933333333', 12500000, '2026-01-01');
+
+select tests.authenticate_as('owner_a');
+select count(*) into temp junk2 from public.run_billing(tests.id('org_a'), '2026-04-01');
+select tests.clear_authentication();
+select matches((select o.body from public.sms_outbox o join public.bills b on b.id = o.bill_id
+  where b.tenancy_id = tests.id('ten_big') and b.period = '2026-04-01'),
+  '৳ 1,25,000।', 'the amount is lakh-grouped');
+select is((select count(*)::int from public.sms_outbox o join public.bills b on b.id = o.bill_id
+  where b.tenancy_id = tests.id('ten_free')), 0, 'a rent-free tenancy never gets an SMS');
 
 -- Another organization bills its own
 select tests.authenticate_as('owner_b');
