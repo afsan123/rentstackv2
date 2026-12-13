@@ -13,6 +13,7 @@ import 'auth/supabase_account_repository.dart';
 import 'auth/supabase_auth_repository.dart';
 import 'demo/demo_store.dart';
 import 'supabase/empty_repositories.dart';
+import 'supabase/supabase_billing_repository.dart';
 import 'supabase/supabase_property_repository.dart';
 
 /// Demo keeps everything in memory and signs in with any code. Live signs in
@@ -74,7 +75,7 @@ final demoStoreProvider = Provider<DemoStore>((ref) {
 });
 
 // Later phases replace these one at a time. Live mode already reads
-// properties from Supabase; bills, payments and issues stay empty there
+// properties and bills from Supabase; payments and issues stay empty there
 // until their phases land, so nobody sees demo data next to real buildings.
 final propertyRepoProvider = Provider<PropertyRepository>((ref) {
   if (ref.watch(appModeProvider) != AppMode.live) {
@@ -90,10 +91,16 @@ final propertyRepoProvider = Provider<PropertyRepository>((ref) {
   ref.onDispose(repo.dispose);
   return repo;
 });
-final billingRepoProvider = Provider<BillingRepository>((ref) =>
-    ref.watch(appModeProvider) == AppMode.live
-        ? EmptyBillingRepository()
-        : ref.watch(demoStoreProvider));
+final billingRepoProvider = Provider<BillingRepository>((ref) {
+  if (ref.watch(appModeProvider) != AppMode.live) {
+    return ref.watch(demoStoreProvider);
+  }
+  final org = ref.watch(activeOrgProvider);
+  if (org == null) return EmptyBillingRepository();
+  final repo = SupabaseBillingRepository(Supabase.instance.client, org);
+  ref.onDispose(repo.dispose);
+  return repo;
+});
 final paymentRepoProvider = Provider<PaymentRepository>((ref) =>
     ref.watch(appModeProvider) == AppMode.live
         ? EmptyPaymentRepository()
