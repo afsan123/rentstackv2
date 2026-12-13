@@ -59,6 +59,7 @@ class _BillingRunScreenState extends ConsumerState<BillingRunScreen> {
                 onPressed: () => context.go('/owner/home')),
             children: [
               Text(l.sentTo(result.sent), style: context.text.titleLarge),
+              if (result.deliveryFailed) Note(l.deliveryFailedNote),
               for (final t in result.missingPhone)
                 RsCard(
                   child: Column(

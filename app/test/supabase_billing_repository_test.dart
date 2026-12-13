@@ -9,6 +9,16 @@ class FakeSource implements BillingSource {
   final billed = <String>{};
   Map<String, dynamic>? billRow;
   bool deliveryFails = false;
+
+  /// What deliver-sms reports as failed (it counts every organization).
+  int reportedFailed = 0;
+
+  /// What it reports as sent: global, so it may be far more than this org's.
+  int? reportedSent;
+
+  /// Tenancies whose bill has a sent_at (set when delivery sends it).
+  final sentTenancies = <String>{};
+  final queuedTenancies = <String>{};
   int deliverCalls = 0;
   final adjustments = <List<Object>>[];
 
@@ -23,23 +33,41 @@ class FakeSource implements BillingSource {
       final id = t['id'] as String;
       final isNew = billed.add(id);
       final queued = isNew && t['phone'] != null;
-      if (queued) pending++;
+      if (queued) {
+        pending++;
+        queuedTenancies.add(id);
+      }
       rows.add({'tenancy_id': id, 'bill_id': 'bill-$id', 'queued': queued});
     }
     return rows;
   }
 
   @override
-  Future<int> deliverSms() async {
+  Future<({int sent, int failed})> deliverSms() async {
     deliverCalls++;
     if (deliveryFails) throw StateError('sms provider not configured');
     final n = pending;
     pending = 0;
-    return n;
+    sentTenancies.addAll(queuedTenancies);
+    return (sent: reportedSent ?? n, failed: reportedFailed);
   }
 
   @override
-  Future<List<Map<String, dynamic>>> billSummaries(String o) async => summaries;
+  Future<List<Map<String, dynamic>>> billSummaries(String o) async => [
+    ...summaries,
+    for (final id in billed)
+      {
+        'bill_id': 'bill-$id',
+        'tenancy_id': id,
+        'period': '2026-12-01',
+        'due_date': '2027-01-05',
+        'sent_at': sentTenancies.contains(id)
+            ? '2026-12-09T04:30:00+00:00'
+            : null,
+        'total': 1000000,
+        'paid': 0,
+      },
+  ];
   @override
   Future<List<Map<String, dynamic>>> ledgerEntries(String o) async => entries;
   @override
@@ -196,16 +224,54 @@ void main() {
     src.tenants = [tenant('t1', phone: '+8801712345678'), tenant('t2')];
     await repo.send(period);
     final again = await repo.send(period);
-    expect(again.sent, 0);
+    expect(again.sent, 1, reason: 'this month still has one sent bill');
     expect(again.missingPhone, isEmpty);
     expect(again.deliveryFailed, isFalse);
   });
+
+  test(
+    'sent counts this organization\'s sent bills, not the function\'s total',
+    () async {
+      src.tenants = [tenant('t1', phone: '+8801712345678'), tenant('t2')];
+      src.reportedSent = 40; // other organizations and retries are in there
+      final r = await repo.send(period);
+      expect(r.sent, 1);
+    },
+  );
+
+  test('a delivery that reports failures is flagged', () async {
+    src.tenants = [tenant('t1', phone: '+8801712345678')];
+    src.reportedFailed = 2;
+    final r = await repo.send(period);
+    expect(r.deliveryFailed, isTrue);
+  });
+
+  test('missingPhone lists only tenancies with no phone number', () async {
+    src.tenants = [
+      tenant('t1', phone: '+8801712345678'),
+      tenant('t2', phone: ''),
+      tenant('t3', phone: '  '),
+      tenant('t4'),
+    ];
+    final r = await repo.send(period);
+    expect(r.missingPhone.map((t) => t.id), ['t2', 't3', 't4']);
+  });
+
+  test(
+    'a tenancy with a phone is not listed missing even if unqueued',
+    () async {
+      src.tenants = [tenant('t1', phone: '+8801712345678')];
+      src.billed.add('t1'); // billed earlier: nothing new, so nothing listed
+      final r = await repo.send(period);
+      expect(r.missingPhone, isEmpty);
+    },
+  );
 
   test('a failed delivery does not fail the billing', () async {
     src.tenants = [tenant('t1', phone: '+8801712345678'), tenant('t2')];
     src.deliveryFails = true;
     final r = await repo.send(period);
-    expect(r.sent, 0);
+    expect(r.sent, 0, reason: 'nothing was delivered');
     expect(r.deliveryFailed, isTrue);
     expect(r.missingPhone.map((t) => t.id), ['t2']);
     expect(src.billed, {'t1', 't2'});

@@ -6,10 +6,17 @@ export interface SmsProvider {
   send(to: string, text: string): Promise<void>;
 }
 
-// Local development only: prints the message instead of sending it.
+// The last path segment of a URL is a bill link's token, a bearer secret.
+// Logs must not keep it.
+export function redactLinks(text: string): string {
+  return text.replace(/(https?:\/\/\S*\/)[^\/\s]+/g, '$1<redacted>');
+}
+
+// Local development only: prints the message instead of sending it. The link
+// token is left out of the log.
 export class LogSmsProvider implements SmsProvider {
   send(to: string, text: string): Promise<void> {
-    console.log(`[sms] to ${to}: ${text}`);
+    console.log(`[sms] to ${to}: ${redactLinks(text)}`);
     return Promise.resolve();
   }
 }

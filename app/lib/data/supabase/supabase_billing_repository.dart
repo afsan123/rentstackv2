@@ -28,8 +28,10 @@ abstract interface class BillingSource {
 
   Future<List<Map<String, dynamic>>> runBilling(String orgId, String period);
 
-  /// Sends the queued SMS; returns how many went out. Throws on failure.
-  Future<int> deliverSms();
+  /// Asks for the queued SMS to be sent. The counts are the function's own
+  /// and cover every organization's queue, so they say only whether anything
+  /// failed. Throws when the function cannot be reached or reports an error.
+  Future<({int sent, int failed})> deliverSms();
 
   Future<void> postAdjustment(
     String tenancyId,
@@ -111,7 +113,7 @@ class SupabaseBillingSource implements BillingSource {
   );
 
   @override
-  Future<int> deliverSms() async {
+  Future<({int sent, int failed})> deliverSms() async {
     final res = await _db.functions.invoke(
       'deliver-sms',
       method: sb.HttpMethod.post,
@@ -120,7 +122,11 @@ class SupabaseBillingSource implements BillingSource {
     if (data is Map && data['error'] != null) {
       throw StateError('deliver-sms: ${data['error']}');
     }
-    return data is Map ? (data['sent'] as num?)?.toInt() ?? 0 : 0;
+    if (data is! Map) return (sent: 0, failed: 0);
+    return (
+      sent: (data['sent'] as num?)?.toInt() ?? 0,
+      failed: (data['failed'] as num?)?.toInt() ?? 0,
+    );
   }
 
   @override
@@ -302,34 +308,46 @@ class SupabaseBillingRepository implements BillingRepository {
   /// outbox is what retries, so delivery is asked for on every send, even
   /// when nothing new was queued. A failed delivery never undoes the bills:
   /// it sets [BillingResult.deliveryFailed] and the messages stay queued.
+  /// [BillingResult.sent] is read back from this organization's bills of the
+  /// month (those with a sent time), not from the function's own count, which
+  /// covers every organization and every retry.
   @override
   Future<BillingResult> send(DateTime period) async {
     final p = _date(period);
     final before = await _source.billedTenancies(orgId, p);
     final rows = await _source.runBilling(orgId, p);
     refresh();
-    final fresh = [
+    final freshIds = {
       for (final r in rows)
-        if (!before.contains(r['tenancy_id'])) r,
-    ];
-    var sent = 0;
+        if (!before.contains(r['tenancy_id'])) r['tenancy_id'] as String,
+    };
     var failed = false;
     try {
-      sent = await _source.deliverSms();
+      final out = await _source.deliverSms();
+      failed = out.failed > 0;
     } catch (error) {
       // Log the cause only, never message bodies or links.
       debugPrint('deliver-sms failed: ${error.runtimeType}: $error');
       failed = true;
     }
+    var sent = 0;
+    try {
+      sent = [
+        for (final r in await _source.billSummaries(orgId))
+          if (r['sent_at'] != null && _parseDate(r['period']) == period) r,
+      ].length;
+    } catch (error) {
+      debugPrint('bill read failed: ${error.runtimeType}: $error');
+    }
     refresh();
-    final unqueued = {
-      for (final r in fresh)
-        if (r['queued'] != true) r['tenancy_id'] as String,
-    };
     final missing = <Tenancy>[];
-    if (unqueued.isNotEmpty) {
+    if (freshIds.isNotEmpty) {
       for (final r in await _source.tenancies(orgId)) {
-        if (unqueued.contains(r['id'])) missing.add(_tenancy(r));
+        final phone = r['phone'] as String?;
+        if (freshIds.contains(r['id']) &&
+            (phone == null || phone.trim().isEmpty)) {
+          missing.add(_tenancy(r));
+        }
       }
     }
     return BillingResult(sent, missing, deliveryFailed: failed);

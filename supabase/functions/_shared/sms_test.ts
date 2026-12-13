@@ -53,13 +53,15 @@ Deno.test('LogSmsProvider does not throw and logs the number and text', async ()
   const original = console.log;
   console.log = (...args: unknown[]) => void logged.push(args);
   try {
-    await new LogSmsProvider().send('+8801711111111', 'hello');
+    await new LogSmsProvider().send('+8801711111111', 'hello https://x.example/b/abc123def। শেষ');
   } finally {
     console.log = original;
   }
   assertEquals(logged.length, 1);
   const line = logged[0].join(' ');
   assertEquals(line.includes('+8801711111111') && line.includes('hello'), true);
+  assertEquals(line.includes('abc123def'), false);
+  assertEquals(line.includes('https://x.example/b/<redacted>'), true);
 });
 
 Deno.test('providerFromEnv: log is explicit, unset and unknown throw', () => {

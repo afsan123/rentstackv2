@@ -489,6 +489,10 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
+  String get deliveryFailedNote =>
+      'বিল তৈরি হয়েছে, কিন্তু কিছু বার্তা পাঠানো যায়নি। সেগুলো আবার পাঠানোর চেষ্টা করা হবে।';
+
+  @override
   String noPhoneFor(String name, String unit) {
     return '$name (ইউনিট $unit)-এর মোবাইল নম্বর নেই।';
   }
