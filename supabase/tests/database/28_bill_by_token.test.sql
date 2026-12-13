@@ -3,7 +3,7 @@
 -- channels); every unusable token returns nothing, the same way, without
 -- raising; opened_at is set once; anon still holds no table privilege.
 begin;
-select plan(39);
+select plan(51);
 
 select tests.seed_two_orgs();
 insert into public.tenancies (id, org_id, unit_id, tenant_name, phone, rent, service_charge, due_day, started_on)
@@ -165,6 +165,65 @@ select is((select array_agg(building) from public.get_bill_by_token((select toke
 select is((select channels from public.get_bill_by_token((select token from tok where k = 'b'))),
   '[{"channel":"nagad","account":"01999999999"}]'::jsonb,
   'with org B''s channels, none of org A''s');
+
+-- Paid and owed come from the ledger's own view, not from the bill
+select tests.authenticate_as_anon();
+select is((select paid from public.get_bill_by_token((select token from tok where k = 'r'))),
+  0::bigint, 'an unpaid bill has paid 0');
+select is((select owed from public.get_bill_by_token((select token from tok where k = 'r'))),
+  1000000::bigint, 'and owes its total');
+
+select tests.authenticate_as('owner_a');
+select public.post_payment(tests.id('ten_r'), 400000, 'part-1');
+select is((select (g.paid, g.owed) from public.get_bill_by_token((select token from tok where k = 'r')) g),
+  (select (s.paid, s.owed) from public.bill_summaries s where s.bill_id = tests.id('bill_r')),
+  'paid and owed match bill_summaries');
+select tests.clear_authentication();
+select tests.authenticate_as_anon();
+select is((select paid from public.get_bill_by_token((select token from tok where k = 'r'))),
+  400000::bigint, 'a partly paid bill shows what was paid');
+select is((select owed from public.get_bill_by_token((select token from tok where k = 'r'))),
+  600000::bigint, 'and what is left');
+select is((select total from public.get_bill_by_token((select token from tok where k = 'r'))),
+  1000000::bigint, 'the month''s total is still the total');
+
+select tests.authenticate_as('owner_a');
+select public.post_payment(tests.id('ten_r'), 600000, 'part-2');
+select tests.clear_authentication();
+select tests.authenticate_as_anon();
+select is((select paid from public.get_bill_by_token((select token from tok where k = 'r'))),
+  1000000::bigint, 'a fully paid bill has paid = total');
+select is((select owed from public.get_bill_by_token((select token from tok where k = 'r'))),
+  0::bigint, 'and owes nothing');
+
+-- An advance paid before billing covers the first bill, not the next
+select tests.clear_authentication();
+insert into public.units (id, org_id, property_id, code, floor, default_rent, occupancy)
+values (tests.id('unit_adv'), tests.id('org_a'), tests.id('prop_a1'), '103', 1, 1000000, 'occupied');
+insert into public.tenancies (id, org_id, unit_id, tenant_name, rent, started_on)
+values (tests.id('ten_adv'), tests.id('org_a'), tests.id('unit_adv'), 'Ahead', 1000000, '2026-01-01');
+select tests.authenticate_as('owner_a');
+select public.post_payment(tests.id('ten_adv'), 1000000, 'ahead-1');
+select public.post_charges(tests.id('ten_adv'), '2026-03-01');
+select public.post_charges(tests.id('ten_adv'), '2026-04-01');
+select tests.clear_authentication();
+insert into public.bills (id, org_id, tenancy_id, period, due_date, charge_entry_id)
+select tests.id('bill_adv' || to_char(e.period, 'MM')), e.org_id, e.tenancy_id, e.period,
+  e.period + 9, e.id
+from public.journal_entries e
+where e.tenancy_id = tests.id('ten_adv') and e.kind = 'charge';
+insert into tok values
+  ('adv3', private.new_bill_link(tests.id('org_a'), tests.id('bill_adv03'))),
+  ('adv4', private.new_bill_link(tests.id('org_a'), tests.id('bill_adv04')));
+select tests.authenticate_as_anon();
+select is((select paid from public.get_bill_by_token((select token from tok where k = 'adv3'))),
+  1000000::bigint, 'the advance pays the first bill');
+select is((select owed from public.get_bill_by_token((select token from tok where k = 'adv3'))),
+  0::bigint, 'which owes nothing');
+select is((select paid from public.get_bill_by_token((select token from tok where k = 'adv4'))),
+  0::bigint, 'the next bill has nothing paid');
+select is((select owed from public.get_bill_by_token((select token from tok where k = 'adv4'))),
+  1000000::bigint, 'and owes its full total');
 
 select * from finish();
 rollback;
