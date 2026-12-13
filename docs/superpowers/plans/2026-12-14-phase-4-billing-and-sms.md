@@ -197,7 +197,7 @@
 
 ## Self-review
 
-- Spec coverage: billing run (T2), SMS adapter (T4), hashed/expiring/revocable tokens (T1–T3), web page (T6), `BillingRepository` (T5), roadmap exit gate "a real tenant opens a bill from an SMS" is exercised locally in T7 and for real once a provider and the hosted project exist.
+- Spec coverage: billing run (T2), SMS adapter (T4), hashed/expiring/revocable tokens (T1–T3), web page (T6), `BillingRepository` (T5), roadmap exit gate "a real tenant opens a bill from an SMS" is only partly exercised locally in T7 (see "Not verified" below) and for real once a provider and the hosted project exist.
 - Review Focus 1 → T3; 2, 3 → T2 (and T5 for the app result); 4 → T4; 5 → T2 and T3.
 - Names used across tasks: `run_billing`, `resend_bill`, `revoke_bill_link`, `get_bill_by_token`, `bill_summaries`, `claim_sms_batch`, `finish_sms`, `deliverBatch`, `SmsProvider`.
 - Open items the implementer must settle and write into Decisions: where the bill link base URL lives (T2 Step 3).
@@ -212,6 +212,13 @@
 - `BillingResult` gained `deliveryFailed`; the owner-facing message for it is deferred (needs both ARB strings).
 - Payment channel `rocket` is allowed in `payment_channels`, and the web bill page and claim form offer it.
 - `dev-users.mjs` now bills through `run_billing`, saves a bKash channel, and prints the tenant's link when `SUPABASE_SERVICE_ROLE_KEY` is set.
+
+Not verified (run locally in T7 was DB, REST, web build and the log provider only):
+
+- The printed link was not opened in the web app, and the tenant did not sign in to the app to see the same total.
+- `flutter test integration_test -d linux` and the app's live test were not run.
+- `supabase functions serve deliver-sms` was not run (the function was run with `deno run`); the live path through the gateway is untested.
+- No real SMS provider or hosted project was involved.
 
 Known gaps:
 

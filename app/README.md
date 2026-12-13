@@ -91,7 +91,10 @@ flutter run --dart-define=SUPABASE_URL=http://127.0.0.1:54321 \
 
 To try each role by hand, run `pnpm db:reset && pnpm db:dev-users` from the
 repository root. It creates an owner, manager, caretaker and tenant who all sign
-in with code `123456` (numbers in `supabase/README.md`). The tenant's advance
+in with code `123456` (numbers in `supabase/README.md`). The script itself refuses
+a second run until the next reset. The bill link it prints uses the default host
+`rentstack.example/b`, which does not open the local web app unless that host is
+swapped for the local web URL (`/b/<token>`) or `app.bill_base_url` is set. The tenant's advance
 shown in the app comes from the ledger (`tenancy_balances`); its bill is made by the script; claims and
 receipts are still empty until Phase 5.
 

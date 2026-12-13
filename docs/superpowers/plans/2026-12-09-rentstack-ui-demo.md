@@ -34,7 +34,7 @@ Also on the branch: `supabase_flutter` initialised at startup (nothing reads fro
 
 **Phase 3 (the ledger) is built** (13 December 2026), on `feat/phase-3-ledger`; see `docs/superpowers/plans/2026-12-13-phase-3-ledger.md`.
 
-**Phase 4 (billing and SMS) is built** (14 December 2026), on `feat/phase-3-ledger-hbprka`; see `docs/superpowers/plans/2026-12-14-phase-4-billing-and-sms.md`. The exit gate, "a real tenant opens a bill from an SMS", is not met yet: it needs an SMS provider that delivers in Bangladesh and the hosted project (migrations applied, `app.bill_base_url` set, `deliver-sms` deployed). Everything up to the provider is built and was run locally with the log-only provider.
+**Phase 4 (billing and SMS) is built** (14 December 2026), on `feat/phase-3-ledger-hbprka`; see `docs/superpowers/plans/2026-12-14-phase-4-billing-and-sms.md`. The exit gate, "a real tenant opens a bill from an SMS", is not met yet: it needs an SMS provider that delivers in Bangladesh and the hosted project (migrations applied, `app.bill_base_url` set, `deliver-sms` deployed). Everything up to the provider is built and was run locally with the log-only provider; not verified: the link opened in the web app, tenant sign-in in the app, integration and live app tests, and `supabase functions serve` (see the Phase 4 plan).
 
 **Next:** the hosted project (apply migrations, choose an SMS provider), then Phase 5 (payments and receipts), with owner interviews alongside.
 

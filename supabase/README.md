@@ -74,7 +74,7 @@ A bill is the ledger charge for one tenancy and month, plus what the ledger does
 not hold: due date, sent time and links. Amounts are always read from the ledger
 (`bill_summaries`), never stored on the bill.
 
-- `run_billing(org, period, base_url)` (owner, manager): posts the charges through `post_charges`, makes a bill and a link per tenancy, and queues one SMS each in `sms_outbox`. Rent-free tenancies are skipped. Safe to repeat. `resend_bill` and `revoke_bill_link` do what they say.
+- `run_billing(org, period, base_url)` (owner, manager): posts the charges through `post_charges`, makes a bill and a link per tenancy, and queues one SMS each in `sms_outbox`. Rent-free tenancies are skipped. Calling it again for the same month is idempotent (no second charge or bill). `resend_bill` and `revoke_bill_link` do what they say.
 - Bill links: the token is 64 hex characters; only its sha256 is stored (`bill_links`). The plain link exists only in `sms_outbox.body`, which only the service role can read, and is cleared once the message is delivered. Base URL: the `base_url` argument, else the database setting `app.bill_base_url`, else `https://rentstack.example/b`.
 - `get_bill_by_token(token)`: what the web bill page reads (unexpired, not revoked), including the payment channels.
 - `payment_channels`: `save_payment_channel(org, channel, account)`, owner only (bkash, nagad, rocket, bank, ...).
@@ -96,6 +96,7 @@ serves it on port 8000. `pnpm functions:test` type-checks it and runs its Deno t
 `pnpm db:dev-users` bills the tenant's month and, with `SUPABASE_SERVICE_ROLE_KEY`
 (local key from `pnpm exec supabase status`) in the environment, prints the bill
 link; without it, it prints a `psql` line that reads the link from the outbox.
+The link uses the default host `rentstack.example/b`, which does not open the local web app unless that host is swapped for the local web URL (`/b/<token>`) or `app.bill_base_url` is set.
 The link can be read only until `deliver-sms` sends the message, which clears it.
 
 Hosted project, still to do by the person who owns it: apply the migrations,
