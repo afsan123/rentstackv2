@@ -67,11 +67,23 @@ class DuplicateTrxException implements Exception {
   String toString() => 'DuplicateTrxException($trxId)';
 }
 
+/// Why the database refused a claim. The screen shows a sentence for each.
+enum ClaimRefusal { pending, nothingOwed, exceedsOwed, invalid, notFound }
+
+class ClaimRefusedException implements Exception {
+  const ClaimRefusedException(this.reason);
+  final ClaimRefusal reason;
+
+  @override
+  String toString() => 'ClaimRefusedException($reason)';
+}
+
 abstract interface class PaymentRepository {
   Stream<List<Claim>> watchClaims({ClaimState? state});
   Stream<List<Receipt>> watchReceipts({String? billId});
 
-  /// Throws [DuplicateTrxException] if the TrxID is already claimed.
+  /// Throws [DuplicateTrxException] if the TrxID is already claimed, and
+  /// [ClaimRefusedException] for any other refusal.
   Future<Claim> submitClaim(String billId, ClaimInput input);
 
   /// Safe to call twice: returns the same receipt.

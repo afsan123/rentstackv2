@@ -14,6 +14,7 @@ import 'auth/supabase_auth_repository.dart';
 import 'demo/demo_store.dart';
 import 'supabase/empty_repositories.dart';
 import 'supabase/supabase_billing_repository.dart';
+import 'supabase/supabase_payment_repository.dart';
 import 'supabase/supabase_property_repository.dart';
 
 /// Demo keeps everything in memory and signs in with any code. Live signs in
@@ -101,10 +102,16 @@ final billingRepoProvider = Provider<BillingRepository>((ref) {
   ref.onDispose(repo.dispose);
   return repo;
 });
-final paymentRepoProvider = Provider<PaymentRepository>((ref) =>
-    ref.watch(appModeProvider) == AppMode.live
-        ? EmptyPaymentRepository()
-        : ref.watch(demoStoreProvider));
+final paymentRepoProvider = Provider<PaymentRepository>((ref) {
+  if (ref.watch(appModeProvider) != AppMode.live) {
+    return ref.watch(demoStoreProvider);
+  }
+  final org = ref.watch(activeOrgProvider);
+  if (org == null) return EmptyPaymentRepository();
+  final repo = SupabasePaymentRepository(Supabase.instance.client, org);
+  ref.onDispose(repo.dispose);
+  return repo;
+});
 final issueRepoProvider = Provider<IssueRepository>((ref) =>
     ref.watch(appModeProvider) == AppMode.live
         ? EmptyIssueRepository()

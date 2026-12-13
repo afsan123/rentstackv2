@@ -7,6 +7,7 @@ import '../../design/theme.dart';
 import '../../design/widgets/claim_sheet.dart';
 import '../../domain/models.dart';
 import '../../domain/repositories.dart';
+import '../../l10n/app_localizations.dart';
 
 /// Opens the "I've paid" sheet for [bill] and submits the claim.
 Future<void> showClaimSheet(BuildContext context, Bill bill) =>
@@ -41,10 +42,22 @@ class _ClaimFlowState extends ConsumerState<_ClaimFlow> {
       messenger.showSnackBar(SnackBar(content: Text(sent)));
     } on DuplicateTrxException {
       if (mounted) setState(() => _error = context.l10n.trxDuplicate);
+    } on ClaimRefusedException catch (e) {
+      if (mounted) setState(() => _error = _refusal(context.l10n, e.reason));
+    } catch (_) {
+      if (mounted) setState(() => _error = context.l10n.claimFailed);
     } finally {
       _sending = false;
     }
   }
+
+  String _refusal(AppLocalizations l, ClaimRefusal r) => switch (r) {
+        ClaimRefusal.pending => l.claimPending,
+        ClaimRefusal.nothingOwed => l.claimNothingOwed,
+        ClaimRefusal.exceedsOwed => l.claimExceedsOwed,
+        ClaimRefusal.invalid => l.claimInvalid,
+        ClaimRefusal.notFound => l.claimNotFound,
+      };
 
   @override
   Widget build(BuildContext context) => Padding(

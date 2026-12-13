@@ -287,6 +287,42 @@ abstract class AppLocalizations {
   /// **'This TrxID was already submitted. Check the number.'**
   String get trxDuplicate;
 
+  /// No description provided for @claimPending.
+  ///
+  /// In en, this message translates to:
+  /// **'You have already told the owner about a payment. Wait for them to confirm it.'**
+  String get claimPending;
+
+  /// No description provided for @claimNothingOwed.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is due on this bill.'**
+  String get claimNothingOwed;
+
+  /// No description provided for @claimExceedsOwed.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount is more than what is due.'**
+  String get claimExceedsOwed;
+
+  /// No description provided for @claimInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check what you entered.'**
+  String get claimInvalid;
+
+  /// No description provided for @claimNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This bill could not be found.'**
+  String get claimNotFound;
+
+  /// No description provided for @claimFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send. Please try again.'**
+  String get claimFailed;
+
   /// No description provided for @paidTo.
   ///
   /// In en, this message translates to:
