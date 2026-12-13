@@ -111,6 +111,25 @@ class AppLocalizationsEn extends AppLocalizations {
       'This TrxID was already submitted. Check the number.';
 
   @override
+  String get claimPending =>
+      'You have already told the owner about a payment. Wait for them to confirm it.';
+
+  @override
+  String get claimNothingOwed => 'Nothing is due on this bill.';
+
+  @override
+  String get claimExceedsOwed => 'The amount is more than what is due.';
+
+  @override
+  String get claimInvalid => 'Please check what you entered.';
+
+  @override
+  String get claimNotFound => 'This bill could not be found.';
+
+  @override
+  String get claimFailed => 'Could not send. Please try again.';
+
+  @override
   String get paidTo => 'Paid to';
 
   @override

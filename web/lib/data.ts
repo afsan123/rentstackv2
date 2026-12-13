@@ -18,6 +18,8 @@ export type BillData = {
   dueDate: string;
   items: BillItem[];
   total: number;
+  /** Poisha still unpaid on this bill. Negative reads as an advance. */
+  owed: number;
   channels: { channel: Exclude<Channel, 'cash'>; account: string }[];
   hasPendingClaim: boolean;
 };
@@ -37,7 +39,7 @@ export async function getBill(token: string): Promise<BillData | null> {
   const supabase = getSupabaseClient();
   if (!supabase) {
     const demo = getDemoBill(token);
-    return demo ? { ...demo, token, hasPendingClaim: false } : null;
+    return demo ? { ...demo, token, owed: demo.total, hasPendingClaim: false } : null;
   }
 
   const { data, error } = await supabase.rpc('get_bill_by_token', { p_token: token });
@@ -58,6 +60,7 @@ export async function getBill(token: string): Promise<BillData | null> {
       note: i.note ?? null,
     })),
     total: Number(row.total),
+    owed: Number(row.owed ?? row.total),
     channels: row.channels ?? [],
     hasPendingClaim: Boolean(row.has_pending_claim),
   };

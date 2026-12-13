@@ -109,6 +109,25 @@ class AppLocalizationsBn extends AppLocalizations {
   String get trxDuplicate => 'এই TrxID আগেই জমা হয়েছে। নম্বরটি মিলিয়ে দেখুন।';
 
   @override
+  String get claimPending =>
+      'আপনি আগেই মালিককে পেমেন্টের কথা জানিয়েছেন। মালিক নিশ্চিত করা পর্যন্ত অপেক্ষা করুন।';
+
+  @override
+  String get claimNothingOwed => 'এই বিলে কিছু বাকি নেই।';
+
+  @override
+  String get claimExceedsOwed => 'পরিমাণ বাকির চেয়ে বেশি।';
+
+  @override
+  String get claimInvalid => 'যা লিখেছেন তা আবার দেখুন।';
+
+  @override
+  String get claimNotFound => 'এই বিলটি পাওয়া যায়নি।';
+
+  @override
+  String get claimFailed => 'পাঠানো যায়নি। আবার চেষ্টা করুন।';
+
+  @override
   String get paidTo => 'কাকে দিয়েছেন';
 
   @override

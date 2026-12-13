@@ -49,10 +49,11 @@ token, and nothing becomes the 404 page. A discount is a negative adjustment and
 reads "Discount ৳ 500". The page stays `force-dynamic` and `cacheComponents`
 stays off in `next.config.ts`, so a bill is never served stale.
 
-`get_bill_by_token` is in `supabase/migrations/` (Phase 4). `get_receipt_by_token`
-and `submit_payment_claim` exist on the hosted project but not in the migrations
-yet; Phase 5 must bring them under `supabase/migrations/`, and
-`submit_payment_claim` must accept channel `rocket`.
+`get_bill_by_token`, `submit_payment_claim` and `get_receipt_by_token` are in
+`supabase/migrations/` (Phases 4 and 5). The bill page shows what is still owed
+(`owed`), a claim error is a word from the database shown as a sentence in both
+languages (`claimError` in `lib/strings.ts`), and the receipt page links to the
+PDF served by the `receipt-pdf` function.
 
 ## Demo limits
 

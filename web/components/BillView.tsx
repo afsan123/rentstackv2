@@ -42,8 +42,8 @@ function Bill({ bill, lang, t, waiting, onPaid }: { bill: BillData; lang: Lang; 
     <>
       {/* Amount and due date come first. */}
       <section>
-        <h1 className="rs-amount rs-amount-hero">{taka(bill.total)}</h1>
-        <p>{bill.total < 0 ? t.advance : t.youOwe}</p>
+        <h1 className="rs-amount rs-amount-hero">{taka(Math.abs(bill.owed))}</h1>
+        <p>{bill.owed < 0 ? t.advance : bill.owed === 0 ? t.paidUp : t.youOwe}</p>
         <p className="rs-muted">
           {t.unit} {bill.unit} · {bill.building} · {t.dueBy} {formatDate(bill.dueDate, lang)}
         </p>
@@ -101,7 +101,7 @@ function ClaimForm({ bill, t, onBack, onSent }: { bill: BillData; t: T; onBack: 
   const [channel, setChannel] = useState<Channel>('bkash');
   const [trx, setTrx] = useState('');
   const [paidTo, setPaidTo] = useState('');
-  const [amount, setAmount] = useState(formatTaka(bill.total).text.slice(2));
+  const [amount, setAmount] = useState(formatTaka(Math.max(bill.owed, 0)).text.slice(2));
   const [errors, setErrors] = useState<ClaimField[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -125,12 +125,13 @@ function ClaimForm({ bill, t, onBack, onSent }: { bill: BillData; t: T; onBack: 
       });
       if (!res.ok) {
         const payload = await res.json().catch(() => ({}));
-        setSubmitError(typeof payload.error === 'string' ? payload.error : 'Failed to submit claim');
+        const code = typeof payload.error === 'string' && payload.error in t.claimError ? payload.error : 'failed';
+        setSubmitError(t.claimError[code as keyof typeof t.claimError]);
         return;
       }
       onSent();
     } catch {
-      setSubmitError('Network error. Please try again.');
+      setSubmitError(t.claimError.network);
     } finally {
       setSubmitting(false);
     }
