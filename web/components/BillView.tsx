@@ -43,7 +43,7 @@ function Bill({ bill, lang, t, waiting, onPaid }: { bill: BillData; lang: Lang; 
       {/* Amount and due date come first. */}
       <section>
         <h1 className="rs-amount rs-amount-hero">{taka(bill.total)}</h1>
-        <p>{t.youOwe}</p>
+        <p>{bill.total < 0 ? t.advance : t.youOwe}</p>
         <p className="rs-muted">
           {t.unit} {bill.unit} · {bill.building} · {t.dueBy} {formatDate(bill.dueDate, lang)}
         </p>
@@ -66,7 +66,7 @@ function Bill({ bill, lang, t, waiting, onPaid }: { bill: BillData; lang: Lang; 
           );
         })}
         <div className="line line-total">
-          <span>{t.total}</span>
+          <span>{bill.total < 0 ? t.advance : t.total}</span>
           <span className="rs-amount">{taka(bill.total)}</span>
         </div>
       </section>
