@@ -2,7 +2,7 @@
 -- except functions, the owner-only payment channels, and the bill summary
 -- (total, paid, owed) derived from the ledger with oldest-first allocation.
 begin;
-select plan(31);
+select plan(34);
 
 select tests.seed_two_orgs();
 -- A second tenancy in A (not tenant_a's) with a seeded charge for 2026-01.
@@ -113,6 +113,44 @@ select results_eq(
             ('2026-04-01', 2150000::bigint, 950000::bigint, 1200000::bigint),
             ('2026-05-01', 2050000::bigint, 0::bigint, 2050000::bigint) $$,
   'a payment settles the oldest bill first, an adjustment adds to its month');
+
+-- Money paid before billing is held as an advance and applied to the bills as
+-- they come; it must be counted once, not once as the payment and again as the
+-- applied advance.
+insert into public.units (id, org_id, property_id, code, floor, default_rent, occupancy)
+values (tests.id('unit_g'), tests.id('org_a'), tests.id('prop_a1'), '201', 2, 0, 'occupied'),
+       (tests.id('unit_h'), tests.id('org_a'), tests.id('prop_a1'), '202', 2, 0, 'occupied');
+insert into public.tenancies (id, org_id, unit_id, tenant_name, rent, started_on)
+values (tests.id('ten_g'), tests.id('org_a'), tests.id('unit_g'), 'Advance One', 1000000, '2026-01-01'),
+       (tests.id('ten_h'), tests.id('org_a'), tests.id('unit_h'), 'Advance Two', 1000000, '2026-01-01');
+select count(public.post_payment(tests.id('ten_g'), 1000000, 'g-1'));
+select count(public.post_charges(tests.id('ten_g'), m::date))
+from unnest(array['2026-01-01', '2026-02-01']) as m;
+select count(public.post_payment(tests.id('ten_h'), 2500000, 'h-1'));
+select count(public.post_charges(tests.id('ten_h'), m::date))
+from unnest(array['2026-01-01', '2026-02-01', '2026-03-01']) as m;
+select tests.clear_authentication();
+insert into public.bills (org_id, tenancy_id, period, due_date, charge_entry_id)
+select e.org_id, e.tenancy_id, e.period, e.period + 9, e.id
+from public.journal_entries e
+where e.tenancy_id in (tests.id('ten_g'), tests.id('ten_h')) and e.kind = 'charge';
+select tests.authenticate_as('owner_a');
+select results_eq(
+  $$ select period::text, total, paid, owed from public.bill_summaries
+     where tenancy_id = tests.id('ten_g') order by period $$,
+  $$ values ('2026-01-01', 1000000::bigint, 1000000::bigint, 0::bigint),
+            ('2026-02-01', 1000000::bigint, 0::bigint, 1000000::bigint) $$,
+  'a payment made before billing settles only the first bill');
+select is((select sum(owed)::bigint from public.bill_summaries where tenancy_id = tests.id('ten_g')),
+  (select owed from public.tenancy_balances where tenancy_id = tests.id('ten_g')),
+  'and the bills'' owed matches the tenancy balance');
+select results_eq(
+  $$ select period::text, paid, owed from public.bill_summaries
+     where tenancy_id = tests.id('ten_h') order by period $$,
+  $$ values ('2026-01-01', 1000000::bigint, 0::bigint),
+            ('2026-02-01', 1000000::bigint, 0::bigint),
+            ('2026-03-01', 500000::bigint, 500000::bigint) $$,
+  'an advance applied across several bills is counted once');
 
 select * from finish();
 rollback;
