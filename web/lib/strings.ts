@@ -10,7 +10,17 @@ const en = {
   remaining: 'Remaining balance', expiredTitle: 'This link has expired',
   expiredBody: 'Ask your building owner to send a new one.',
   errTrx: 'Enter the TrxID from your payment SMS.', errPaidTo: 'Enter who received the cash.',
-  errAmount: 'Enter an amount above zero.', bkash: 'bKash', nagad: 'Nagad', rocket: 'Rocket', bank: 'Bank', cash: 'Cash',
+  errAmount: 'Enter an amount above zero.',
+  claimError: {
+    duplicate_trx: 'This TrxID has already been used. Check it and try again.',
+    nothing_owed: 'Nothing is due on this bill.',
+    amount_exceeds_owed: 'The amount is more than what is due.',
+    claim_pending: 'You have already told the owner about a payment. Wait for them to confirm it.',
+    not_found: 'This link is no longer valid. Ask the owner for a new one.',
+    invalid_claim: 'Please check what you entered.',
+    failed: 'Could not send. Please try again.',
+    network: 'No connection. Please try again.',
+  }, bkash: 'bKash', nagad: 'Nagad', rocket: 'Rocket', bank: 'Bank', cash: 'Cash',
 };
 
 const bn: typeof en = {
@@ -25,7 +35,17 @@ const bn: typeof en = {
   remaining: 'অবশিষ্ট বাকি', expiredTitle: 'এই লিংকের মেয়াদ শেষ',
   expiredBody: 'আপনার ভবনের মালিককে নতুন লিংক পাঠাতে বলুন।',
   errTrx: 'পেমেন্টের SMS থেকে TrxID লিখুন।', errPaidTo: 'যিনি টাকা নিয়েছেন তার নাম লিখুন।',
-  errAmount: 'শূন্যের বেশি পরিমাণ লিখুন।', bkash: 'bKash', nagad: 'Nagad', rocket: 'Rocket', bank: 'ব্যাংক', cash: 'নগদ টাকা',
+  errAmount: 'শূন্যের বেশি পরিমাণ লিখুন।',
+  claimError: {
+    duplicate_trx: 'এই TrxID আগে ব্যবহার করা হয়েছে। দেখে আবার চেষ্টা করুন।',
+    nothing_owed: 'এই বিলে কিছু বাকি নেই।',
+    amount_exceeds_owed: 'পরিমাণ বাকির চেয়ে বেশি।',
+    claim_pending: 'আপনি আগেই মালিককে পেমেন্টের কথা জানিয়েছেন। মালিক নিশ্চিত করা পর্যন্ত অপেক্ষা করুন।',
+    not_found: 'এই লিংকটি আর কাজ করছে না। মালিকের কাছে নতুন লিংক চান।',
+    invalid_claim: 'যা লিখেছেন তা আবার দেখুন।',
+    failed: 'পাঠানো যায়নি। আবার চেষ্টা করুন।',
+    network: 'ইন্টারনেট নেই। আবার চেষ্টা করুন।',
+  }, bkash: 'bKash', nagad: 'Nagad', rocket: 'Rocket', bank: 'ব্যাংক', cash: 'নগদ টাকা',
 };
 
 export const strings = { en, bn };

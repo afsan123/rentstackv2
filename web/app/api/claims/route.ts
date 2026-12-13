@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { validateClaim, type Channel } from '@/lib/claim';
+import { CLAIM_ERROR_STATUS, claimErrorCode, validateClaim, type Channel } from '@/lib/claim';
 import { getSupabaseClient } from '@/lib/supabase';
 
 const CHANNELS = new Set<Channel>(['bkash', 'nagad', 'rocket', 'bank', 'cash']);
@@ -52,8 +52,8 @@ export async function POST(request: Request) {
   });
 
   if (error) {
-    const status = error.message.includes('not_found') ? 404 : 500;
-    return NextResponse.json({ error: error.message }, { status });
+    const code = claimErrorCode(error.message);
+    return NextResponse.json({ error: code }, { status: CLAIM_ERROR_STATUS[code] });
   }
 
   return NextResponse.json({ ok: true, claimId: data }, { status: 201 });

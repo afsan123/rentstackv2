@@ -19,6 +19,9 @@ select e.org_id, e.tenancy_id, e.period, e.period + 9, e.id
 from public.journal_entries e where e.kind = 'charge';
 insert into public.payment_channels (org_id, channel, account) values
   (tests.id('org_a'), 'bkash', '01711111111'), (tests.id('org_b'), 'bkash', '01822222222');
+-- A submitted claim on each bill, so the claims table has rows to read.
+insert into public.payment_claims (org_id, bill_id, tenancy_id, channel, amount, trx_id)
+select b.org_id, b.id, b.tenancy_id, 'bkash', 100, 'SEED' || b.org_id::text from public.bills b;
 
 -- What each kind of persona may do on its own organization's rows.
 -- s = select, i = insert, u = update, d = delete. Anything not listed is denied,
@@ -130,7 +133,13 @@ insert into kind_expects values
   ('anon', 'bill_summaries', ''),
   ('anon', 'bill_links', ''),
   ('anon', 'sms_outbox', ''),
-  ('anon', 'payment_channels', '');
+  ('anon', 'payment_channels', ''),
+  ('owner', 'payment_claims', 's'),
+  ('manager', 'payment_claims', 's'),
+  ('staff', 'payment_claims', ''),
+  ('tenant', 'payment_claims', 's'),
+  ('nobody', 'payment_claims', ''),
+  ('anon', 'payment_claims', '');
 
 -- Where a persona differs from their kind. staff_a2 is scoped to A2, which has
 -- no tenancy, so the name directory (A1's tenant) is empty for them.
@@ -201,6 +210,9 @@ begin
     when 'sms_outbox.i' then format($$insert into public.sms_outbox (org_id, bill_id, to_phone) values (%L, %L, '1')$$, org, tests.id('none'))
     when 'sms_outbox.u' then format('update public.sms_outbox set attempts = attempts where org_id = %L', org)
     when 'sms_outbox.d' then format('delete from public.sms_outbox where org_id = %L', org)
+    when 'payment_claims.i' then format($$insert into public.payment_claims (org_id, bill_id, tenancy_id, channel, amount, trx_id) values (%L, %L, %L, 'bkash', 1, 'X')$$, org, tests.id('none'), ten)
+    when 'payment_claims.u' then format('update public.payment_claims set amount = amount where org_id = %L', org)
+    when 'payment_claims.d' then format('delete from public.payment_claims where org_id = %L', org)
     when 'payment_channels.i' then format($$insert into public.payment_channels (org_id, channel, account) values (%L, 'rocket', '1')$$, org)
     when 'payment_channels.u' then format('update public.payment_channels set account = account where org_id = %L', org)
     when 'payment_channels.d' then format('delete from public.payment_channels where org_id = %L', org)

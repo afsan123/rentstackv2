@@ -125,12 +125,13 @@ function ClaimForm({ bill, t, onBack, onSent }: { bill: BillData; t: T; onBack: 
       });
       if (!res.ok) {
         const payload = await res.json().catch(() => ({}));
-        setSubmitError(typeof payload.error === 'string' ? payload.error : 'Failed to submit claim');
+        const code = typeof payload.error === 'string' && payload.error in t.claimError ? payload.error : 'failed';
+        setSubmitError(t.claimError[code as keyof typeof t.claimError]);
         return;
       }
       onSent();
     } catch {
-      setSubmitError('Network error. Please try again.');
+      setSubmitError(t.claimError.network);
     } finally {
       setSubmitting(false);
     }
