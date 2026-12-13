@@ -2,7 +2,7 @@
 -- safe to repeat; only owners and managers run it; a bill keeps the charge it
 -- was posted with; resend and revoke leave exactly the links they should.
 begin;
-select plan(63);
+select plan(72);
 
 select tests.seed_two_orgs();
 -- A tenant with no phone, and one who moved out before this month.
@@ -21,8 +21,18 @@ create temp table per on commit drop as
 grant select on per to authenticated;
 
 -- Callers who may not
-select is(has_function_privilege('anon', 'public.run_billing(uuid, date, text)', 'execute'), false,
+select is(has_function_privilege('anon', 'public.run_billing(uuid, date)', 'execute'), false,
   'anon has no execute on run_billing');
+select is(has_function_privilege('authenticated', 'public.run_billing(uuid, date)', 'execute'), true,
+  'authenticated can run billing');
+select is(has_function_privilege('anon', 'public.resend_bill(uuid)', 'execute'), false,
+  'anon has no execute on resend_bill');
+select is(has_function_privilege('authenticated', 'public.resend_bill(uuid)', 'execute'), true,
+  'authenticated can resend');
+select is((select count(*)::int from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'public' and p.proname in ('run_billing', 'resend_bill')
+    and 'p_base_url' = any (p.proargnames)), 0,
+  'no caller can choose the link''s base address');
 select is(has_function_privilege('authenticated', 'private.new_bill_link(uuid, uuid)', 'execute'), false,
   'authenticated cannot call new_bill_link');
 select tests.authenticate_as('staff_a1');
@@ -147,8 +157,11 @@ select is((select count(*)::int from public.bill_links where bill_id = (select b
   'and it lasts 90 days');
 select is((select count(*)::int from public.sms_outbox where bill_id = (select bill_id from b1)), 2,
   'a second SMS is queued');
-select is((select count(distinct body)::int from public.sms_outbox where bill_id = (select bill_id from b1)), 2,
-  'with the new link');
+select is((select count(*)::int from public.sms_outbox where bill_id = (select bill_id from b1)
+  and body is not null), 1, 'only the new one still carries a link');
+select results_eq($$ select body is null, last_error from public.sms_outbox
+  where bill_id = (select bill_id from b1) and body is null $$,
+  $$ values (true, 'superseded'::text) $$, 'the older unsent one is closed as superseded');
 select tests.authenticate_as('owner_a');
 select public.resend_bill((select bill_id from b1));
 select tests.clear_authentication();
@@ -170,6 +183,24 @@ select is((select count(*)::int from public.bill_links where bill_id = (select b
   and revoked_at is null), 0, 'no live link is left');
 select is((select count(*)::int from public.bill_links where bill_id = (select bill_id from b1)), 3,
   'the links are kept');
+select is((select count(*)::int from public.sms_outbox where bill_id = (select bill_id from b1)
+  and body is not null), 0, 'revoking closes the unsent message too');
+select is((select last_error from public.sms_outbox where bill_id = (select bill_id from b1)
+  and last_error = 'revoked' limit 1), 'revoked', 'as revoked');
+
+-- A message already sent is left as it is
+update public.sms_outbox set sent_at = now(), last_error = null
+where id = (select id from public.sms_outbox where bill_id = (select bill_id from b1) order by created_at limit 1);
+select tests.authenticate_as('owner_a');
+select public.resend_bill((select bill_id from b1));
+select tests.clear_authentication();
+select is((select count(*)::int from public.sms_outbox where bill_id = (select bill_id from b1)
+  and sent_at is not null and last_error is null), 1, 'a sent message keeps no error');
+select is((select count(*)::int from public.sms_outbox where bill_id = (select bill_id from b1)
+  and body is not null), 1, 'and the fresh resend is the only live one');
+select tests.authenticate_as('owner_a');
+select public.revoke_bill_link((select bill_id from b1));
+select tests.clear_authentication();
 
 -- Who may resend and revoke
 select tests.authenticate_as('staff_a1');

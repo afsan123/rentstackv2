@@ -147,7 +147,7 @@ select tests.authenticate_as_anon();
 
 -- Resend: the old link dies, the new one works
 select tests.authenticate_as('owner_a');
-select public.resend_bill(tests.id('bill_f'), 'https://x.example/b');
+select public.resend_bill(tests.id('bill_f'));
 select tests.clear_authentication();
 create temp table newtok on commit drop as
   select substring(body from '[0-9a-f]{64}') as token from public.sms_outbox
