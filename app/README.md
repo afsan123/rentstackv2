@@ -77,8 +77,9 @@ In live mode: sign-in is `SupabaseAuthRepository` (phone or email code), roles a
 invites are `SupabaseAccountRepository`, and buildings, units and tenancies are
 `SupabasePropertyRepository`. Billing is `SupabaseBillingRepository`: preview,
 send (`run_billing`, then the `deliver-sms` function so the outbox is retried
-on every send), and reading bills back from the ledger. Payments and issues use
-the `Empty*` repositories until Phase 5, so a real account never sees demo data. The
+on every send), and reading bills back from the ledger. Payments are
+`SupabasePaymentRepository` (claims, confirm, reject, cash, receipts); issues use
+`EmptyIssueRepository` until Phase 7, so a real account never sees demo data. The
 router sends a signed-out person to welcome.
 
 Run against a local stack (see `supabase/README.md`), with the phone on USB:
@@ -96,7 +97,7 @@ a second run until the next reset. The bill link it prints uses the default host
 `rentstack.example/b`, which does not open the local web app unless that host is
 swapped for the local web URL (`/b/<token>`) or `app.bill_base_url` is set. The tenant's advance
 shown in the app comes from the ledger (`tenancy_balances`); its bill is made by the script; claims and
-receipts are still empty until Phase 5.
+receipts are real but nothing seeds them; submit one from the bill page or the claim sheet.
 
 The live test runs the whole round trip (sign in, build, read back, a stranger
 is refused, an invite, billing a month, a charge and an overpayment) against that stack, and is skipped without the variables:

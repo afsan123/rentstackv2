@@ -65,7 +65,7 @@ provider that delivers in Bangladesh.
 | `templates/code.html` | The sign-in email: a six digit code, not only a link |
 | `migrations/` | One file per change, applied in order. Never edit an applied migration; add a new one |
 | `tests/database/00000-test-helpers.sql` | Test helpers (`tests.seed_two_orgs()`, `tests.authenticate_as()`, `tests.as_try()`) |
-| `tests/database/10_helpers`, `12_identity`, `14_bootstrap`, `16_invites`, `18_create_property`, `20_integrity`, `22_ledger`, `24_billing`, `26_billing_run`, `28_bill_by_token`, `29_sms_delivery`, `30_audit` | Behaviour of each part |
+| `tests/database/10_helpers`, `12_identity`, `14_bootstrap`, `16_invites`, `18_create_property`, `20_integrity`, `22_ledger`, `24_billing`, `26_billing_run`, `28_bill_by_token`, `29_sms_delivery`, `30_audit`, `32_claims`, `33_claim_decisions`, `34_receipts`, `35_payment_reversal` | Behaviour of each part |
 | `tests/database/90_matrix.test.sql` | Every persona against every table and operation, plus cross-organization attacks |
 
 ## Billing and SMS (Phase 4)
@@ -85,8 +85,28 @@ Known gaps (Phase 4):
 - No scheduled retry exists: `deliver-sms` runs only when something calls it (the app after a billing run). The hosted project needs a schedule.
 - One `deliver-sms` call drains at most 50 messages, from every organization's queue.
 - `bill_links.opened_at` can be set by an SMS link-preview fetcher, not only by the tenant.
-- The web bill's "You owe" shows the month's total: `get_bill_by_token` returns no owed amount, so paid and advance are ignored. This must be settled before Phase 5 payments.
 - `bill_summaries` allocates payments oldest bill first and ignores charges that have no bill row.
+
+## Claims and receipts (Phase 5)
+
+A tenant says "I paid"; the owner confirms; only then does money reach the books
+and a receipt exist.
+
+- `get_bill_by_token` now returns `owed` (what is still unpaid on that bill, from `bill_summaries`; negative reads as an advance) and a real `has_pending_claim`.
+- `payment_claims`: written only by functions. `submit_payment_claim(token, channel, amount, trx_id, paid_to)` is the bill link's door (anon); `submit_my_claim(bill, ...)` is the signed-in tenant's. Both share `private.create_tenant_claim`. Refusals are words in the error message: `duplicate_trx`, `claim_pending`, `nothing_owed`, `amount_exceeds_owed`, `invalid_claim`, `not_found`. One pending claim per bill; a claim cannot exceed what is owed.
+- The TrxID rule is a partial unique index on `(org_id, channel, trx_norm)` for claims that are not rejected; `trx_norm` is the TrxID with spaces removed and upper-cased. A rejected claim frees its TrxID.
+- `confirm_claim(claim)` (owner, manager): `post_payment` with ref `claim:<id>` and the receipt, in one transaction; confirming twice returns the same receipt. `reject_claim(claim, reason)` needs a reason. `record_cash(bill, amount, collected_by, idem)`: an owner or manager's entry is confirmed at once; a caretaker's (within their buildings) waits for the owner; the same `idem` key returns the same claim.
+- `receipts`: numbered `R-000001` per organization without gaps (`receipt_counters`, locked by the update). A tenant reads only receipts of their own tenancy. `get_receipt_by_token(token)` takes the bill's link token and returns that bill's receipts (never a void one); `get_receipt(id)` serves a signed-in owner, manager or tenant.
+- `post_payment_reversal(tenancy, payment_entry, reason)` (owner only): a new `payment_reversal` entry mirrors the payment, once per payment; the receipt is kept and marked void. "Undo for 10 seconds" in the app is a delayed commit and never reaches this.
+- PDF: the Edge Function `functions/receipt-pdf` (`?token=` for the link, `?receipt=` with a user's token; `?lang=bn|en`). Text is shaped with HarfBuzz (`harfbuzzjs`) and every glyph is drawn as an outline, because PDF libraries that embed the font write plain advances and get Bangla conjuncts, vowel signs and the nukta wrong. Fonts (Noto, OFL) are in `functions/_shared/fonts/` and listed in `config.jsonc` as `static_files`. Not selectable text. `deno test` includes shaping checks against HarfBuzz's own output for ক্ষ, কি, শ্রী, পেয়েছেন.
+
+Known gaps (Phase 5):
+
+- The app has no screen for reversing a payment; `PaymentRepository` has no method for it yet.
+- There is no payment-channel screen: the app's claim sheet still lists the demo channel kinds, and a tenant cannot read `payment_channels` (the web bill page gets them from `get_bill_by_token`).
+- Nothing in the app tells the owner a bill SMS failed beyond a note.
+- A bill link expires after 90 days, and the receipt link is the same link, so an old receipt is then reached by signing in.
+- `receipt-pdf` has not been run under `supabase functions serve` (the handler and PDF code are tested under `deno test`).
 
 Run it locally (the app calls this function after `run_billing`):
 
