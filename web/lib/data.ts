@@ -2,6 +2,13 @@ import type { Channel } from './claim';
 import { getBill as getDemoBill, getReceipt as getDemoReceipt } from './demo-data';
 import { getSupabaseClient } from './supabase';
 
+export type BillItem = {
+  kind: 'rent' | 'serviceCharge' | 'adjustment';
+  /** Poisha. A discount is a negative adjustment. */
+  amount: number;
+  note?: string | null;
+};
+
 export type BillData = {
   token: string;
   unit: string;
@@ -9,7 +16,7 @@ export type BillData = {
   /** First day of the billed month, ISO date. */
   period: string;
   dueDate: string;
-  items: { kind: 'rent' | 'serviceCharge'; amount: number }[];
+  items: BillItem[];
   total: number;
   channels: { channel: Exclude<Channel, 'cash'>; account: string }[];
   hasPendingClaim: boolean;
@@ -45,9 +52,13 @@ export async function getBill(token: string): Promise<BillData | null> {
     building: row.building,
     period: row.period,
     dueDate: row.due_date,
-    items: row.items,
+    items: (row.items ?? []).map((i: BillItem) => ({
+      kind: i.kind,
+      amount: Number(i.amount),
+      note: i.note ?? null,
+    })),
     total: Number(row.total),
-    channels: row.channels,
+    channels: row.channels ?? [],
     hasPendingClaim: Boolean(row.has_pending_claim),
   };
 }

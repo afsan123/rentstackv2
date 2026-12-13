@@ -332,6 +332,7 @@
       }
     }
   },
+  "deliveryFailedNote": "The bills were created, but some messages could not be sent. They will be tried again.",
   "noPhoneFor": "{name} (unit {unit}) has no phone number.",
   "@noPhoneFor": {
     "placeholders": {

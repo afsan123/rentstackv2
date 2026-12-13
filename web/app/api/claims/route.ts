@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { validateClaim, type Channel } from '@/lib/claim';
 import { getSupabaseClient } from '@/lib/supabase';
 
-const CHANNELS = new Set<Channel>(['bkash', 'nagad', 'bank', 'cash']);
+const CHANNELS = new Set<Channel>(['bkash', 'nagad', 'rocket', 'bank', 'cash']);
 
 export async function POST(request: Request) {
   let body: {

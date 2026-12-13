@@ -1,0 +1,4 @@
+# Build scripts pnpm may run during install.
+allowBuilds:
+  supabase: true
+  deno: true

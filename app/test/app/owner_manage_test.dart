@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rentstack/core/money.dart';
 import 'package:rentstack/data/providers.dart';
 import 'package:rentstack/design/widgets/unit_grid.dart';
+import 'package:rentstack/domain/models.dart';
+import 'package:rentstack/domain/repositories.dart';
 import 'package:rentstack/domain/status.dart';
 
 import '../helpers.dart';
@@ -53,6 +55,21 @@ void main() {
     expect(find.textContaining('Abdul Mannan'), findsOneWidget);
     await tapOn(tester, find.text('Add now'));
     expect(find.byKey(const Key('tenantName')), findsOneWidget);
+  });
+
+  testWidgets('billing run says when some messages could not be sent',
+      (tester) async {
+    await pumpApp(tester, location: '/billing-run', overrides: [
+      billingRepoProvider.overrideWith(
+          (ref) => _FailedDelivery(ref.watch(demoStoreProvider))),
+    ]);
+    tester.view.physicalSize = const Size(360, 4000);
+    await tester.pumpAndSettle();
+    await tapOn(tester, find.text('Send bills'));
+    expect(
+        find.text(
+            'The bills were created, but some messages could not be sent. They will be tried again.'),
+        findsOneWidget);
   });
 
   testWidgets('an adjustment adds a line without editing the others',
@@ -109,4 +126,25 @@ void main() {
     await tapOn(tester, find.text('বাংলা'));
     expect(find.text('ভাষা'), findsOneWidget);
   });
+}
+
+/// The demo repository, except that delivery always reports a failure.
+class _FailedDelivery implements BillingRepository {
+  _FailedDelivery(this._inner);
+  final BillingRepository _inner;
+
+  @override
+  Stream<List<Bill>> watchBills({DateTime? period, String? tenancyId}) =>
+      _inner.watchBills(period: period, tenancyId: tenancyId);
+  @override
+  Future<BillingPreview> preview(DateTime period) => _inner.preview(period);
+  @override
+  Future<BillingResult> send(DateTime period) async {
+    final r = await _inner.send(period);
+    return BillingResult(r.sent, r.missingPhone, deliveryFailed: true);
+  }
+
+  @override
+  Future<void> addAdjustment(String billId, String label, Poisha amount) =>
+      _inner.addAdjustment(billId, label, amount);
 }

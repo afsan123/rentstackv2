@@ -1,5 +1,8 @@
 // Runs against a local Supabase stack, and is skipped otherwise:
 //   pnpm db:reset && pnpm db:start:api
+//   SMS_PROVIDER=log supabase functions serve deliver-sms   (or --env-file with it)
+// Without SMS_PROVIDER=log the billing step still bills, but sentAt stays
+// null and the sentAt assertion below fails.
 //   LIVE_SUPABASE_URL=http://127.0.0.1:54321 LIVE_SUPABASE_KEY=<publishable key> \
 //     flutter test test/live
 import 'dart:io';
@@ -7,6 +10,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rentstack/data/auth/supabase_account_repository.dart';
 import 'package:rentstack/data/auth/supabase_auth_repository.dart';
+import 'package:rentstack/data/supabase/supabase_billing_repository.dart';
 import 'package:rentstack/data/supabase/supabase_property_repository.dart';
 import 'package:rentstack/domain/account.dart';
 import 'package:rentstack/domain/auth.dart';
@@ -129,6 +133,34 @@ void main() {
       },
     );
     expect((await repo.watchTenancies().first).single.advance, 50000);
+
+    // Billing: send this month's bills, read them back, then adjust one.
+    final billing = SupabaseBillingRepository(owner, org);
+    final now = DateTime.now();
+    final month = DateTime(now.year, now.month);
+    final preview = await billing.preview(month);
+    // post_charges above may have billed this month already; send is safe.
+    final result = await billing.send(month);
+    expect(result.missingPhone, isEmpty);
+    final billed = await billing.watchBills(period: month).first;
+    expect(billed, isNotEmpty);
+    expect(
+      preview.lines.length,
+      lessThanOrEqualTo(billed.length),
+    );
+    final bill = billed.first;
+    expect(bill.items.first.kind, BillItemKind.rent);
+    expect(bill.sentAt, isNotNull);
+    final again = await billing.send(month);
+    expect(again.sent, 0);
+    expect(again.missingPhone, isEmpty);
+    await billing.addAdjustment(bill.id, 'Late fee', 50000);
+    final adjusted = (await billing.watchBills(period: month).first)
+        .firstWhere((b) => b.id == bill.id);
+    expect(adjusted.items.last.kind, BillItemKind.adjustment);
+    expect(adjusted.items.last.note, 'Late fee');
+    expect(adjusted.total, bill.total + 50000);
+    billing.dispose();
 
     // Someone else, signed in, asking for the same organization gets nothing.
     final stranger = _client();

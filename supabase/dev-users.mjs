@@ -104,14 +104,37 @@ try {
     await rpc('accept_invite', await signIn(people[who]), { p_invite: invite });
   }
 
+  // The owner's own bKash number takes rent; the bill page shows it.
+  await rpc('save_payment_channel', owner, {
+    p_org: org, p_channel: 'bkash', p_account: '01729530153',
+  });
+
+  // Bill this month through the real flow: charges posted, bill made, SMS queued.
   const month = new Date().toISOString().slice(0, 8) + '01';
-  await rpc('post_charges', owner, { p_tenancy: tenancy, p_period: month });
+  await rpc('run_billing', owner, { p_org: org, p_period: month });
 
   console.log('Ready. Every number signs in with code 123456:');
   console.log(`  owner      ${people.owner}   Demo Properties, building Green View`);
   console.log(`  manager    ${people.manager}`);
   console.log(`  caretaker  ${people.caretaker}   sees Green View only`);
-  console.log(`  tenant     ${people.tenant}   unit 1A, this month charged`);
+  console.log(`  tenant     ${people.tenant}   unit 1A, this month billed (bKash ${digits(people.owner)})`);
+
+  // The plain link exists only in the SMS queue, which only the service role
+  // can read, and deliver-sms clears it once sent. Pass the local key
+  // (`supabase status`) to print it here.
+  const service = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (service) {
+    const res = await fetch(
+      `${URL_}/rest/v1/sms_outbox?select=body&to_phone=like.*${digits(people.tenant).slice(-10)}&order=created_at.desc&limit=1`,
+      { headers: { apikey: service, authorization: `Bearer ${service}` } });
+    const rows = res.ok ? await res.json() : [];
+    const link = rows[0]?.body?.match(/https?:\/\/\S+/)?.[0];
+    console.log(link ? `  bill link  ${link}` : '  bill link  (not found in the outbox)');
+  } else {
+    console.log('  bill link  set SUPABASE_SERVICE_ROLE_KEY (from `supabase status`) to print it, or:');
+    console.log('    psql postgresql://postgres:postgres@127.0.0.1:54322/postgres \\');
+    console.log("      -c 'select body from public.sms_outbox order by created_at desc limit 1'");
+  }
 } catch (e) {
   console.error(e.message);
   process.exit(1);

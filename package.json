@@ -10,15 +10,12 @@
     "db:test": "supabase test db",
     "db:lint": "supabase db lint --level warning",
     "db:advisors": "node supabase/advisors-check.mjs",
-    "db:dev-users": "node supabase/dev-users.mjs"
+    "db:dev-users": "node supabase/dev-users.mjs",
+    "functions:test": "deno check --config supabase/functions/deno.json supabase/functions/deliver-sms/index.ts && deno test --config supabase/functions/deno.json supabase/functions"
   },
   "devDependencies": {
+    "deno": "npm:deno@2.9.9",
     "supabase": "3.6.0"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "supabase"
-    ]
   },
   "packageManager": "pnpm@12.24.0"
 }

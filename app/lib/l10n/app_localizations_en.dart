@@ -492,6 +492,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get deliveryFailedNote =>
+      'The bills were created, but some messages could not be sent. They will be tried again.';
+
+  @override
   String noPhoneFor(String name, String unit) {
     return '$name (unit $unit) has no phone number.';
   }

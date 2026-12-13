@@ -12,6 +12,14 @@ insert into public.tenancies (org_id, unit_id, tenant_name, rent, started_on, en
   (tests.id('org_a'), tests.id('unit_a1_102'), 'Past A', 1, '2026-01-01', '2026-02-28'),
   (tests.id('org_b'), tests.id('unit_b1_102'), 'Past B', 1, '2026-01-01', '2026-02-28');
 
+-- A bill for each organization's seeded charge, and a payment channel, so
+-- the billing tables have rows to read.
+insert into public.bills (org_id, tenancy_id, period, due_date, charge_entry_id)
+select e.org_id, e.tenancy_id, e.period, e.period + 9, e.id
+from public.journal_entries e where e.kind = 'charge';
+insert into public.payment_channels (org_id, channel, account) values
+  (tests.id('org_a'), 'bkash', '01711111111'), (tests.id('org_b'), 'bkash', '01822222222');
+
 -- What each kind of persona may do on its own organization's rows.
 -- s = select, i = insert, u = update, d = delete. Anything not listed is denied,
 -- and every persona is denied everything on the other organization's rows.
@@ -92,6 +100,38 @@ insert into kind_expects values
   ('anon', 'journal_lines', ''),
   ('anon', 'tenancy_balances', '');
 
+insert into kind_expects values
+  ('owner', 'bills', 's'),
+  ('owner', 'bill_summaries', 's'),
+  ('owner', 'bill_links', ''),
+  ('owner', 'sms_outbox', ''),
+  ('owner', 'payment_channels', 's'),
+  ('manager', 'bills', 's'),
+  ('manager', 'bill_summaries', 's'),
+  ('manager', 'bill_links', ''),
+  ('manager', 'sms_outbox', ''),
+  ('manager', 'payment_channels', 's'),
+  ('staff', 'bills', ''),
+  ('staff', 'bill_summaries', ''),
+  ('staff', 'bill_links', ''),
+  ('staff', 'sms_outbox', ''),
+  ('staff', 'payment_channels', ''),
+  ('tenant', 'bills', 's'),
+  ('tenant', 'bill_summaries', 's'),
+  ('tenant', 'bill_links', ''),
+  ('tenant', 'sms_outbox', ''),
+  ('tenant', 'payment_channels', ''),
+  ('nobody', 'bills', ''),
+  ('nobody', 'bill_summaries', ''),
+  ('nobody', 'bill_links', ''),
+  ('nobody', 'sms_outbox', ''),
+  ('nobody', 'payment_channels', ''),
+  ('anon', 'bills', ''),
+  ('anon', 'bill_summaries', ''),
+  ('anon', 'bill_links', ''),
+  ('anon', 'sms_outbox', ''),
+  ('anon', 'payment_channels', '');
+
 -- Where a persona differs from their kind. staff_a2 is scoped to A2, which has
 -- no tenancy, so the name directory (A1's tenant) is empty for them.
 create temp table persona_overrides (persona text, tbl text, ops text);
@@ -149,6 +189,21 @@ begin
     when 'tenancy_balances.i' then format('insert into public.tenancy_balances (org_id, tenancy_id) values (%L, %L)', org, ten)
     when 'tenancy_balances.u' then format('update public.tenancy_balances set owed = owed where org_id = %L', org)
     when 'tenancy_balances.d' then format('delete from public.tenancy_balances where org_id = %L', org)
+    when 'bills.i' then format($$insert into public.bills (org_id, tenancy_id, period, due_date) values (%L, %L, '2026-02-01', '2026-02-10')$$, org, ten)
+    when 'bills.u' then format('update public.bills set due_date = due_date where org_id = %L', org)
+    when 'bills.d' then format('delete from public.bills where org_id = %L', org)
+    when 'bill_summaries.i' then format('insert into public.bill_summaries (org_id, tenancy_id) values (%L, %L)', org, ten)
+    when 'bill_summaries.u' then format('update public.bill_summaries set owed = owed where org_id = %L', org)
+    when 'bill_summaries.d' then format('delete from public.bill_summaries where org_id = %L', org)
+    when 'bill_links.i' then format($$insert into public.bill_links (org_id, bill_id, token_hash, expires_at) values (%L, %L, '\x01', now())$$, org, tests.id('none'))
+    when 'bill_links.u' then format('update public.bill_links set opened_at = now() where org_id = %L', org)
+    when 'bill_links.d' then format('delete from public.bill_links where org_id = %L', org)
+    when 'sms_outbox.i' then format($$insert into public.sms_outbox (org_id, bill_id, to_phone) values (%L, %L, '1')$$, org, tests.id('none'))
+    when 'sms_outbox.u' then format('update public.sms_outbox set attempts = attempts where org_id = %L', org)
+    when 'sms_outbox.d' then format('delete from public.sms_outbox where org_id = %L', org)
+    when 'payment_channels.i' then format($$insert into public.payment_channels (org_id, channel, account) values (%L, 'rocket', '1')$$, org)
+    when 'payment_channels.u' then format('update public.payment_channels set account = account where org_id = %L', org)
+    when 'payment_channels.d' then format('delete from public.payment_channels where org_id = %L', org)
     when 'audit_logs.i' then $$insert into public.audit_logs (table_name, action) values ('x', 'insert')$$
     when 'audit_logs.u' then format('update public.audit_logs set action = action where org_id = %L', org)
     when 'audit_logs.d' then format('delete from public.audit_logs where org_id = %L', org)

@@ -2,7 +2,7 @@
 -- becomes an advance and is used by the next charge, and only owners and
 -- managers can post. These mirror the money rules in the demo store.
 begin;
-select plan(47);
+select plan(51);
 
 select tests.seed_two_orgs();
 -- A tenancy of its own, so the seeded charge on A1-101 stays out of the sums.
@@ -83,6 +83,17 @@ select throws_ok($$ select public.post_adjustment((select t from ids), '2026-04-
   '22023', null, 'a zero adjustment is refused');
 select throws_ok($$ select public.post_adjustment((select t from ids), '2026-04-01', '  ', 100) $$,
   '22023', null, 'an adjustment needs a reason');
+
+-- A discount cannot take a month below nothing (April is 2,050,000 charged,
+-- -300,000 and +100,000 adjusted: 1,850,000 now)
+select throws_ok($$ select public.post_adjustment((select t from ids), '2026-04-01', 'Too much', -1850001) $$,
+  '22023', null, 'a discount of one poisha more than the month totals is refused');
+select lives_ok($$ select public.post_adjustment((select t from ids), '2026-04-01', 'All of it', -1850000) $$,
+  'a discount equal to what the month totals is allowed');
+select throws_ok($$ select public.post_adjustment((select t from ids), '2026-04-01', 'Once more', -1) $$,
+  '22023', null, 'and not a poisha below it');
+select lives_ok($$ select public.post_adjustment((select t from ids), '2026-04-01', 'Back up', 500) $$,
+  'a positive adjustment is still fine');
 
 -- Who may post
 select tests.authenticate_as('manager_a');

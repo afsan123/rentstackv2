@@ -34,7 +34,9 @@ Also on the branch: `supabase_flutter` initialised at startup (nothing reads fro
 
 **Phase 3 (the ledger) is built** (13 December 2026), on `feat/phase-3-ledger`; see `docs/superpowers/plans/2026-12-13-phase-3-ledger.md`.
 
-**Next:** the hosted project (apply migrations, choose an SMS provider), then Phase 4 (billing and SMS), with owner interviews alongside.
+**Phase 4 (billing and SMS) is built** (14 December 2026), on `feat/phase-3-ledger-hbprka`; see `docs/superpowers/plans/2026-12-14-phase-4-billing-and-sms.md`. The exit gate, "a real tenant opens a bill from an SMS", is not met yet: it needs an SMS provider that delivers in Bangladesh and the hosted project (migrations applied, `app.bill_base_url` set, `deliver-sms` deployed). Everything up to the provider is built and was run locally with the log-only provider; not verified: the link opened in the web app, tenant sign-in in the app, integration and live app tests, and `supabase functions serve` (see the Phase 4 plan).
+
+**Next:** the hosted project (apply migrations, choose an SMS provider), then Phase 5 (payments and receipts), with owner interviews alongside.
 
 ### Where the build differs from the tasks below
 
@@ -60,7 +62,7 @@ The task text is kept as written. These decisions override it:
 - Switching role does not re-lock caretaker mode or ask for the PIN.
 - Bangla dates use Bangla digits even when amounts are set to Latin digits.
 - The receipt screen has no own-tenant check; Phase 1 enforces tenant isolation for tenancies, units and properties, and Phase 5's receipts table must carry the same check.
-- The web pages call Supabase functions (`get_bill_by_token`, `get_receipt_by_token`, `submit_payment_claim`) that are not in `supabase/migrations/`; bring them under migrations in Phases 4 and 5.
+- The web pages call Supabase functions (`get_receipt_by_token`, `submit_payment_claim`) that are not in `supabase/migrations/`; bring them under migrations in Phase 5. `submit_payment_claim` must accept channel `rocket` (the bill page offers it and `payment_channels` allows it).
 
 ---
 

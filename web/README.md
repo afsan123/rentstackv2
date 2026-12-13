@@ -42,8 +42,17 @@ form posts to `/api/claims`). Without them the pages use the demo data in
 `lib/demo-data.ts`, so `/b/demo` and `/r/demo-paid` always work. Only the
 publishable key belongs here.
 
-Those three functions exist on the hosted project but are not in the repository's
-migrations yet; Phases 4 and 5 must bring them under `supabase/migrations/`.
+The bill page (`/b/[token]`) passes the token to `get_bill_by_token`, which
+returns one row (rent, service charge and adjustment lines, total, pay-to
+channels, pending-claim flag) or nothing for an unknown, expired or revoked
+token, and nothing becomes the 404 page. A discount is a negative adjustment and
+reads "Discount ৳ 500". The page stays `force-dynamic` and `cacheComponents`
+stays off in `next.config.ts`, so a bill is never served stale.
+
+`get_bill_by_token` is in `supabase/migrations/` (Phase 4). `get_receipt_by_token`
+and `submit_payment_claim` exist on the hosted project but not in the migrations
+yet; Phase 5 must bring them under `supabase/migrations/`, and
+`submit_payment_claim` must accept channel `rocket`.
 
 ## Demo limits
 
