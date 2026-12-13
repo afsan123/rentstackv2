@@ -2,7 +2,7 @@
 -- The token rules match get_bill_by_token; a TrxID is unique per
 -- organization and channel in the database; a rejected claim frees it.
 begin;
-select plan(31);
+select plan(38);
 
 select tests.seed_two_orgs();
 insert into public.tenancies (id, org_id, unit_id, tenant_name, phone, rent, service_charge, due_day, started_on)
@@ -159,6 +159,33 @@ select throws_ok(format($$ select public.submit_payment_claim(%L, 'bkash', 100, 
   (select token from tok where k = 'exp')), 'P0002', 'not_found', 'an expired token');
 select throws_ok(format($$ select public.submit_payment_claim(%L, 'bkash', 100, 'T5', null) $$,
   (select token from tok where k = 'rev')), 'P0002', 'not_found', 'a revoked token');
+
+-- A signed-in tenant submits from the app, without a link
+select is(has_function_privilege('anon', 'public.submit_my_claim(uuid, text, bigint, text, text)', 'execute'), false,
+  'anon cannot execute submit_my_claim');
+select tests.clear_authentication();
+update public.payment_claims set state = 'rejected', reject_reason = 'x' where state = 'submitted';
+-- tenant_a is the tenant of ten_a1_101; give them a March bill
+select tests.authenticate_as('owner_a');
+select public.post_charges(tests.id('ten_a1_101'), '2026-03-01');
+select tests.clear_authentication();
+insert into public.bills (id, org_id, tenancy_id, period, due_date, charge_entry_id)
+select tests.id('bill_own'), e.org_id, e.tenancy_id, '2026-03-01', '2026-03-10', e.id
+from public.journal_entries e where e.tenancy_id = tests.id('ten_a1_101') and e.kind = 'charge' and e.period = '2026-03-01';
+select tests.authenticate_as('tenant_a');
+select lives_ok(format($$ select public.submit_my_claim(%L, 'bkash', 100, 'MINE-1', null) $$, tests.id('bill_own')),
+  'the tenant of the bill submits a claim');
+select throws_ok(format($$ select public.submit_my_claim(%L, 'bkash', 100, 'MINE-1', null) $$, tests.id('bill_r')),
+  'P0002', 'not_found', 'a tenant cannot claim on a neighbour''s bill');
+select throws_ok(format($$ select public.submit_my_claim(%L, 'bkash', 100, 'MINE-2', null) $$, tests.id('bill_own')),
+  '23505', 'claim_pending', 'the same one-at-a-time rule applies');
+select tests.authenticate_as('owner_a');
+select throws_ok(format($$ select public.submit_my_claim(%L, 'bkash', 100, 'MINE-3', null) $$, tests.id('bill_own')),
+  'P0002', 'not_found', 'an owner is not the tenant, so it is not_found');
+select throws_ok($$ select public.submit_my_claim(null, 'bkash', 100, 'MINE-3', null) $$,
+  'P0002', 'not_found', 'a null bill is not_found');
+select tests.authenticate_as('tenant_a');
+select is((select count(*)::int from public.payment_claims where trx_norm = 'MINE-1'), 1, 'and the claim is stored');
 
 -- Who can read claims
 select tests.authenticate_as('tenant_a');

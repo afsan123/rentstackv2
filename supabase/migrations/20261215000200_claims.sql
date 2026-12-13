@@ -55,10 +55,59 @@ create policy payment_claims_select on public.payment_claims
   using ((select private.has_org_capability(org_id, 'finance.read'))
          or (select private.is_tenant_of_tenancy(tenancy_id)));
 
+-- The checks and the insert behind every tenant claim, whether it comes from
+-- the bill link or from a signed-in tenant. Errors the page can show:
+-- duplicate_trx, nothing_owed, amount_exceeds_owed, claim_pending,
+-- invalid_claim.
+create function private.create_tenant_claim(
+  p_bill public.bills, p_channel text, p_amount bigint, p_trx_id text, p_paid_to text
+) returns uuid
+language plpgsql security definer set search_path = ''
+as $$
+declare
+  v_owed bigint;
+  v_trx text := nullif(btrim(coalesce(p_trx_id, '')), '');
+  v_to text := nullif(btrim(coalesce(p_paid_to, '')), '');
+  v_id uuid := gen_random_uuid();
+begin
+  if p_channel is null or p_channel not in ('bkash', 'nagad', 'rocket', 'bank', 'cash')
+     or p_amount is null or p_amount <= 0
+     or (p_channel in ('bkash', 'nagad', 'rocket') and v_trx is null)
+     or (p_channel = 'cash' and v_to is null) then
+    raise exception 'invalid_claim' using errcode = '22023';
+  end if;
+  if p_channel = 'cash' then v_trx := null; end if;
+
+  -- One claim at a time per bill; lock the bill row so two submits queue up.
+  perform 1 from public.bills where id = p_bill.id for update;
+  select s.owed into v_owed from public.bill_summaries s where s.bill_id = p_bill.id;
+  if coalesce(v_owed, 0) <= 0 then
+    raise exception 'nothing_owed' using errcode = '22023';
+  end if;
+  if p_amount > v_owed then
+    raise exception 'amount_exceeds_owed' using errcode = '22023';
+  end if;
+  if exists (select 1 from public.payment_claims c
+             where c.bill_id = p_bill.id and c.state = 'submitted' and c.source = 'tenant') then
+    raise exception 'claim_pending' using errcode = '23505';
+  end if;
+
+  begin
+    insert into public.payment_claims
+      (id, org_id, bill_id, tenancy_id, channel, amount, trx_id, paid_to, source)
+    values (v_id, p_bill.org_id, p_bill.id, p_bill.tenancy_id, p_channel, p_amount,
+            v_trx, v_to, 'tenant');
+  exception when unique_violation then
+    raise exception 'duplicate_trx' using errcode = '23505';
+  end;
+  return v_id;
+end $$;
+revoke execute on function private.create_tenant_claim(public.bills, text, bigint, text, text)
+  from public, anon, authenticated;
+
 -- The tenant page submits a claim from the bill link, without signing in.
 -- Same token rules as get_bill_by_token; every unusable token raises the same
--- 'not_found'. Errors the page can show: duplicate_trx, nothing_owed,
--- amount_exceeds_owed, claim_pending, invalid_claim.
+-- 'not_found'.
 create function public.submit_payment_claim(
   p_token text, p_channel text, p_amount bigint, p_trx_id text, p_paid_to text
 ) returns uuid
@@ -67,10 +116,6 @@ as $$
 declare
   v_link public.bill_links;
   v_bill public.bills;
-  v_owed bigint;
-  v_trx text := nullif(btrim(coalesce(p_trx_id, '')), '');
-  v_to text := nullif(btrim(coalesce(p_paid_to, '')), '');
-  v_id uuid := gen_random_uuid();
 begin
   if p_token is null or p_token !~ '^[0-9a-f]{64}$' then
     raise exception 'not_found' using errcode = 'P0002';
@@ -86,42 +131,30 @@ begin
   if not found then
     raise exception 'not_found' using errcode = 'P0002';
   end if;
-
-  if p_channel is null or p_channel not in ('bkash', 'nagad', 'rocket', 'bank', 'cash')
-     or p_amount is null or p_amount <= 0
-     or (p_channel in ('bkash', 'nagad', 'rocket') and v_trx is null)
-     or (p_channel = 'cash' and v_to is null) then
-    raise exception 'invalid_claim' using errcode = '22023';
-  end if;
-  if p_channel = 'cash' then v_trx := null; end if;
-
-  -- One claim at a time per bill; lock the bill row so two submits queue up.
-  perform 1 from public.bills where id = v_bill.id for update;
-  select s.owed into v_owed from public.bill_summaries s where s.bill_id = v_bill.id;
-  if coalesce(v_owed, 0) <= 0 then
-    raise exception 'nothing_owed' using errcode = '22023';
-  end if;
-  if p_amount > v_owed then
-    raise exception 'amount_exceeds_owed' using errcode = '22023';
-  end if;
-  if exists (select 1 from public.payment_claims c
-             where c.bill_id = v_bill.id and c.state = 'submitted' and c.source = 'tenant') then
-    raise exception 'claim_pending' using errcode = '23505';
-  end if;
-
-  begin
-    insert into public.payment_claims
-      (id, org_id, bill_id, tenancy_id, channel, amount, trx_id, paid_to, source)
-    values (v_id, v_bill.org_id, v_bill.id, v_bill.tenancy_id, p_channel, p_amount,
-            v_trx, v_to, 'tenant');
-  exception when unique_violation then
-    raise exception 'duplicate_trx' using errcode = '23505';
-  end;
-  return v_id;
+  return private.create_tenant_claim(v_bill, p_channel, p_amount, p_trx_id, p_paid_to);
 end $$;
 revoke execute on function public.submit_payment_claim(text, text, bigint, text, text) from public;
 grant execute on function public.submit_payment_claim(text, text, bigint, text, text)
   to anon, authenticated;
+
+-- The same for a signed-in tenant, from the app. Only the tenant of the bill's
+-- tenancy; anyone else (and an unknown bill) gets the same 'not_found'.
+create function public.submit_my_claim(
+  p_bill uuid, p_channel text, p_amount bigint, p_trx_id text, p_paid_to text
+) returns uuid
+language plpgsql volatile security definer set search_path = ''
+as $$
+declare
+  v_bill public.bills;
+begin
+  select * into v_bill from public.bills where id = p_bill;
+  if not found or not coalesce(private.is_tenant_of_tenancy(v_bill.tenancy_id), false) then
+    raise exception 'not_found' using errcode = 'P0002';
+  end if;
+  return private.create_tenant_claim(v_bill, p_channel, p_amount, p_trx_id, p_paid_to);
+end $$;
+revoke execute on function public.submit_my_claim(uuid, text, bigint, text, text) from public, anon;
+grant execute on function public.submit_my_claim(uuid, text, bigint, text, text) to authenticated;
 
 -- has_pending_claim is now real: a submitted claim waits on this bill.
 create or replace function public.get_bill_by_token(p_token text)
