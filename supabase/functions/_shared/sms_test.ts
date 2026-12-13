@@ -1,5 +1,5 @@
-import { assertEquals } from '@std/assert';
-import { deliverBatch, LogSmsProvider, type SmsProvider } from './sms.ts';
+import { assertEquals, assertInstanceOf, assertThrows } from '@std/assert';
+import { deliverBatch, LogSmsProvider, providerFromEnv, type SmsProvider } from './sms.ts';
 
 class Recording implements SmsProvider {
   sent: string[] = [];
@@ -60,4 +60,11 @@ Deno.test('LogSmsProvider does not throw and logs the number and text', async ()
   assertEquals(logged.length, 1);
   const line = logged[0].join(' ');
   assertEquals(line.includes('+8801711111111') && line.includes('hello'), true);
+});
+
+Deno.test('providerFromEnv: log is explicit, unset and unknown throw', () => {
+  assertInstanceOf(providerFromEnv('log'), LogSmsProvider);
+  assertThrows(() => providerFromEnv(undefined), Error, 'not configured');
+  assertThrows(() => providerFromEnv(''), Error, 'not configured');
+  assertThrows(() => providerFromEnv('twilio'), Error, 'unknown');
 });

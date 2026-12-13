@@ -29,3 +29,10 @@ export async function deliverBatch(
   }
   return results;
 }
+
+// Picks the provider named by SMS_PROVIDER. There is no default: an unset or
+// unknown name throws, so a missing setting can never look like a send.
+export function providerFromEnv(name: string | undefined): SmsProvider {
+  if (name === 'log') return new LogSmsProvider();
+  throw new Error(name ? 'unknown sms provider' : 'sms provider not configured');
+}

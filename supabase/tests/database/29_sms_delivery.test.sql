@@ -2,7 +2,7 @@
 -- takes unsent rows with a body, oldest first, at most five tries each;
 -- finishing clears the body and stamps the bill, or keeps it for a retry.
 begin;
-select plan(27);
+select plan(33);
 
 select tests.seed_two_orgs();
 insert into public.tenancies (id, org_id, unit_id, tenant_name, phone, rent, started_on)
@@ -45,11 +45,20 @@ reset role;
 select is((select attempts from public.sms_outbox where id = (select id from c1)), 1, 'the claim counts an attempt');
 select is((select attempts from public.sms_outbox where to_phone = '+8801711111111'), 0, 'the other row is untouched');
 
+-- A claimed row is leased: a second claim right away does not take it again
 set local role service_role;
 create temp table c2 on commit drop as select * from public.claim_sms_batch(50);
 grant select on c2 to service_role;
-select is((select count(*)::int from c2), 2, 'a second claim takes every unsent row (a failed send is retried)');
+select is((select count(*)::int from c2), 1, 'a second claim takes only the row nobody holds');
+select is((select to_phone from c2), '+8801711111111', 'and it is the other message');
 reset role;
+select isnt((select claimed_at from public.sms_outbox where id = (select id from c1)), null, 'a claim stamps claimed_at');
+update public.sms_outbox set claimed_at = now() - interval '6 minutes' where id = (select id from c1);
+set local role service_role;
+select is((select count(*)::int from public.claim_sms_batch(50) where id = (select id from c1)), 1,
+  'a lease older than five minutes has expired and the row is claimable again');
+reset role;
+select is((select attempts from public.sms_outbox where id = (select id from c1)), 2, 'the second claim counts another attempt');
 
 -- Finishing
 set local role service_role;
@@ -63,16 +72,23 @@ select is((select count(*)::int from public.bills where sent_at is not null), 1,
 set local role service_role;
 select is((select count(*)::int from public.claim_sms_batch(50) where id = (select id from c1)), 0,
   'a sent message is not claimed again');
-select public.finish_sms((select id from c2 where to_phone = '+8801711111111'), 'provider down');
+select public.finish_sms((select id from c2), 'provider down');
 reset role;
+select is((select claimed_at from public.sms_outbox where id = (select id from c2)), null, 'a failure releases the lease');
 select results_eq($$ select last_error, sent_at is null, body is not null from public.sms_outbox
   where to_phone = '+8801711111111' $$, $$ values ('provider down'::text, true, true) $$,
   'a failure keeps the body and stores the error');
 select is((select b.sent_at from public.bills b join public.sms_outbox o on o.bill_id = b.id
   where o.to_phone = '+8801711111111'), null, 'a failure leaves the bill unsent');
 
+-- A late failure report cannot undo a sent row
+set local role service_role;
+select public.finish_sms((select id from c1), 'late error');
+reset role;
+select is((select last_error from public.sms_outbox where id = (select id from c1)), null, 'a failure after success changes nothing');
+
 -- Retry cap: attempts stop at five
-update public.sms_outbox set attempts = 4 where to_phone = '+8801711111111';
+update public.sms_outbox set claimed_at = null, attempts = 4 where to_phone = '+8801711111111';
 set local role service_role;
 select is((select count(*)::int from public.claim_sms_batch(50)), 1, 'a row on its fifth attempt is still claimed');
 select is((select count(*)::int from public.claim_sms_batch(50)), 0, 'after five attempts a row is no longer claimed');

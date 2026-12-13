@@ -6,7 +6,7 @@
 // 50 messages from every organization's queue; every message in the queue was
 // put there by someone allowed to bill, so who triggers the send changes nothing.
 import { createClient } from '@supabase/supabase-js';
-import { deliverBatch, LogSmsProvider, type SmsProvider } from '../_shared/sms.ts';
+import { deliverBatch, providerFromEnv, type SmsProvider } from '../_shared/sms.ts';
 
 const BATCH = 50;
 
@@ -24,12 +24,6 @@ function sameSecret(a: string, b: string): boolean {
   let diff = x.length ^ y.length;
   for (let i = 0; i < Math.max(x.length, y.length); i++) diff |= (x[i] ?? 0) ^ (y[i] ?? 0);
   return diff === 0;
-}
-
-function providerFromEnv(): SmsProvider {
-  const name = Deno.env.get('SMS_PROVIDER') ?? 'log';
-  if (name === 'log') return new LogSmsProvider();
-  throw new Error(`Unknown SMS_PROVIDER "${name}"`);
 }
 
 Deno.serve(async (req) => {
@@ -63,9 +57,9 @@ Deno.serve(async (req) => {
 
   let provider: SmsProvider;
   try {
-    provider = providerFromEnv();
+    provider = providerFromEnv(Deno.env.get('SMS_PROVIDER'));
   } catch (e) {
-    return json({ error: e instanceof Error ? e.message : 'bad provider' }, 500);
+    return json({ error: e instanceof Error ? e.message : 'sms provider not configured' }, 500);
   }
 
   const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
