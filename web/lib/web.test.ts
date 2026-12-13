@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CLAIM_ERROR_STATUS, claimErrorCode, validateClaim } from './claim';
 import { getBill, getReceipt } from './demo-data';
 import { formatTaka, parseTaka } from './money';
+import { receiptPdfUrl } from './receipt-pdf';
 import { strings } from './strings';
 
 describe('money', () => {
@@ -66,5 +67,17 @@ describe('claim errors', () => {
         expect(strings[lang].claimError[code as keyof typeof strings.en.claimError]).toBeTruthy();
       }
     }
+  });
+});
+
+
+describe('receipt pdf link', () => {
+  it('points at the function with the token and language', () => {
+    expect(receiptPdfUrl('https://p.supabase.co/', 'a'.repeat(64), 'bn')).toBe(
+      `https://p.supabase.co/functions/v1/receipt-pdf?token=${'a'.repeat(64)}&lang=bn`,
+    );
+  });
+  it('is absent without a project', () => {
+    expect(receiptPdfUrl(undefined, 'a'.repeat(64), 'en')).toBeNull();
   });
 });

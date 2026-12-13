@@ -2,7 +2,7 @@
 -- their own; the bill link shows that bill's receipts and nothing else, and
 -- every unusable token returns nothing.
 begin;
-select plan(17);
+select plan(26);
 
 select tests.seed_two_orgs();
 insert into public.tenancies (id, org_id, unit_id, tenant_name, rent, started_on)
@@ -82,6 +82,32 @@ select tests.authenticate_as('tenant_a');
 select is((select count(*)::int from public.receipts), 1, 'tenant_a reads exactly one receipt: their own');
 select is((select count(*)::int from public.receipts where id = (select id from ids where k = 'r_r')), 0,
   'not the neighbour''s');
+
+-- get_receipt: one receipt for a signed-in person who may read it
+select tests.clear_authentication();
+update public.receipts set voided_at = null, void_reason = null where id = (select id from ids where k = 'r_own');
+select is(has_function_privilege('anon', 'public.get_receipt(uuid)', 'execute'), false, 'anon cannot execute get_receipt');
+select tests.authenticate_as('owner_a');
+select is((select number || '/' || amount || '/' || voided from public.get_receipt((select id from ids where k = 'r_own'))),
+  'R-000001/700000/false', 'an owner reads a receipt');
+select tests.authenticate_as('tenant_a');
+select is((select number from public.get_receipt((select id from ids where k = 'r_own'))), 'R-000001',
+  'the tenant reads their own');
+select is((select count(*)::int from public.get_receipt((select id from ids where k = 'r_r'))), 0,
+  'but not the neighbour''s');
+select tests.authenticate_as('owner_b');
+select is((select count(*)::int from public.get_receipt((select id from ids where k = 'r_own'))), 0,
+  'another organization''s owner gets nothing');
+select tests.authenticate_as('staff_a1');
+select is((select count(*)::int from public.get_receipt((select id from ids where k = 'r_own'))), 0,
+  'a caretaker gets nothing');
+select is((select count(*)::int from public.get_receipt(tests.id('none'))), 0, 'an unknown id gets nothing');
+select is((select count(*)::int from public.get_receipt(null)), 0, 'a null id gets nothing');
+select tests.clear_authentication();
+update public.receipts set voided_at = now(), void_reason = 'reversed' where id = (select id from ids where k = 'r_own');
+select tests.authenticate_as('owner_a');
+select is((select voided from public.get_receipt((select id from ids where k = 'r_own'))), true,
+  'an owner still sees a void receipt, marked void');
 
 select * from finish();
 rollback;

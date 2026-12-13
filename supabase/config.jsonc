@@ -481,6 +481,17 @@
     // },
   },
 
+  "functions": {
+    // The receipt PDF is fetched from a tenant's bill link without signing in,
+    // and by signed-in people with their own token; the database decides who
+    // may read what, so the gateway does not need to check a JWT. The fonts are
+    // read at start-up and must travel with the function.
+    "receipt-pdf": {
+      "verify_jwt": false,
+      "static_files": ["./functions/_shared/fonts/*.ttf"],
+    },
+  },
+
   "analytics": {
     "enabled": true,
     "port": 54327,
