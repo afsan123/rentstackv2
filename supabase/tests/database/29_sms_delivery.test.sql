@@ -2,7 +2,7 @@
 -- takes unsent rows with a body, oldest first, at most five tries each;
 -- finishing clears the body and stamps the bill, or keeps it for a retry.
 begin;
-select plan(33);
+select plan(36);
 
 select tests.seed_two_orgs();
 insert into public.tenancies (id, org_id, unit_id, tenant_name, phone, rent, started_on)
@@ -74,7 +74,12 @@ select is((select count(*)::int from public.claim_sms_batch(50) where id = (sele
   'a sent message is not claimed again');
 select public.finish_sms((select id from c2), 'provider down');
 reset role;
-select is((select claimed_at from public.sms_outbox where id = (select id from c2)), null, 'a failure releases the lease');
+select isnt((select claimed_at from public.sms_outbox where id = (select id from c2)), null,
+  'a failure keeps the lease: the five minutes are the wait before the next try');
+set local role service_role;
+select is((select count(*)::int from public.claim_sms_batch(50) where id = (select id from c2)), 0,
+  'so a failed message is not claimed again at once');
+reset role;
 select results_eq($$ select last_error, sent_at is null, body is not null from public.sms_outbox
   where to_phone = '+8801711111111' $$, $$ values ('provider down'::text, true, true) $$,
   'a failure keeps the body and stores the error');
@@ -87,13 +92,26 @@ select public.finish_sms((select id from c1), 'late error');
 reset role;
 select is((select last_error from public.sms_outbox where id = (select id from c1)), null, 'a failure after success changes nothing');
 
--- Retry cap: attempts stop at five
-update public.sms_outbox set claimed_at = null, attempts = 4 where to_phone = '+8801711111111';
+-- Retry cap: attempts stop at five, and the last failure drops the link
+update public.sms_outbox set claimed_at = now() - interval '6 minutes', attempts = 4
+where to_phone = '+8801711111111';
 set local role service_role;
 select is((select count(*)::int from public.claim_sms_batch(50)), 1, 'a row on its fifth attempt is still claimed');
-select is((select count(*)::int from public.claim_sms_batch(50)), 0, 'after five attempts a row is no longer claimed');
+reset role;
+update public.sms_outbox set claimed_at = now() - interval '6 minutes' where to_phone = '+8801711111111';
+set local role service_role;
+select is((select count(*)::int from public.claim_sms_batch(50)), 0,
+  'after five attempts a row is no longer claimed, lease or not');
 reset role;
 select is((select attempts from public.sms_outbox where to_phone = '+8801711111111'), 5, 'attempts stop at five');
+select isnt((select body from public.sms_outbox where to_phone = '+8801711111111'), null,
+  'the text is kept while the fifth try is still out');
+set local role service_role;
+select public.finish_sms((select id from c2), 'still down');
+reset role;
+select results_eq($$ select body is null, last_error, sent_at is null from public.sms_outbox
+  where to_phone = '+8801711111111' $$, $$ values (true, 'still down'::text, true) $$,
+  'the last failed try drops the text (and its link) and keeps the error');
 
 select * from finish();
 rollback;
