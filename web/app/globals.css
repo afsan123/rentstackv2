@@ -22,6 +22,7 @@ body .rs-btn-text { border-color: transparent; color: var(--evergreen); }
 .account + .account { border-top: 1px solid var(--line); }
 .chip-start { align-self: flex-start; }
 .line { display: flex; justify-content: space-between; gap: var(--space-3); }
+.line-note { display: block; font-size: 13px; line-height: 20px; }
 .line-total { border-top: 1px solid var(--line); padding-top: var(--space-2); font-weight: 600; }
 .account { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; }
 .account span { display: block; overflow-wrap: anywhere; }

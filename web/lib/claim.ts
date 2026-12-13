@@ -1,6 +1,6 @@
 import { parseTaka, toLatinDigits } from './money';
 
-export type Channel = 'bkash' | 'nagad' | 'bank' | 'cash';
+export type Channel = 'bkash' | 'nagad' | 'rocket' | 'bank' | 'cash';
 export type ClaimField = 'trx' | 'paidTo' | 'amount';
 export type Claim = { channel: Channel; amount: number; trxId?: string; paidTo?: string };
 

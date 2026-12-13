@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { validateClaim, type Channel, type ClaimField } from '@/lib/claim';
 import type { BillData } from '@/lib/data';
 import { formatTaka } from '@/lib/money';
-import { formatDate, type Lang, type strings } from '@/lib/strings';
+import { billItemLabel, formatDate, type Lang, type strings } from '@/lib/strings';
 import { Icon } from './Icon';
 import { Page } from './Page';
 
@@ -53,12 +53,18 @@ function Bill({ bill, lang, t, waiting, onPaid }: { bill: BillData; lang: Lang; 
         {waiting ? t.waiting : t.due}
       </span>
       <section className="rs-card rs-stack">
-        {bill.items.map((item) => (
-          <div key={item.kind} className="line">
-            <span>{t[item.kind]}</span>
-            <span className="rs-amount">{taka(item.amount)}</span>
-          </div>
-        ))}
+        {bill.items.map((item, i) => {
+          const { label, note } = billItemLabel(item, t);
+          return (
+            <div key={`${item.kind}-${i}`} className="line">
+              <span>
+                {label}
+                {note && <span className="rs-muted line-note">{note}</span>}
+              </span>
+              <span className="rs-amount">{taka(item.amount)}</span>
+            </div>
+          );
+        })}
         <div className="line line-total">
           <span>{t.total}</span>
           <span className="rs-amount">{taka(bill.total)}</span>
