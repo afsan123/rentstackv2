@@ -17,10 +17,5 @@
     "deno": "npm:deno@2.9.9",
     "supabase": "3.6.0"
   },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "supabase"
-    ]
-  },
   "packageManager": "pnpm@12.24.0"
 }
