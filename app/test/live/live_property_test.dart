@@ -1,5 +1,8 @@
 // Runs against a local Supabase stack, and is skipped otherwise:
 //   pnpm db:reset && pnpm db:start:api
+//   SMS_PROVIDER=log supabase functions serve deliver-sms   (or --env-file with it)
+// Without SMS_PROVIDER=log the billing step still bills, but sentAt stays
+// null and the sentAt assertion below fails.
 //   LIVE_SUPABASE_URL=http://127.0.0.1:54321 LIVE_SUPABASE_KEY=<publishable key> \
 //     flutter test test/live
 import 'dart:io';

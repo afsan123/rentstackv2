@@ -1,4 +1,3 @@
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rentstack/data/supabase/supabase_billing_repository.dart';
 import 'package:rentstack/domain/models.dart';
@@ -10,9 +9,11 @@ class FakeSource implements BillingSource {
   final billed = <String>{};
   Map<String, dynamic>? billRow;
   bool deliveryFails = false;
-  int delivered = 0;
   int deliverCalls = 0;
   final adjustments = <List<Object>>[];
+
+  /// Messages in the outbox, waiting for delivery.
+  int pending = 0;
 
   /// Like run_billing: bills every tenancy not yet billed.
   @override
@@ -21,13 +22,10 @@ class FakeSource implements BillingSource {
     for (final t in tenants) {
       final id = t['id'] as String;
       final isNew = billed.add(id);
-      rows.add({
-        'tenancy_id': id,
-        'bill_id': 'bill-$id',
-        'queued': isNew && t['phone'] != null,
-      });
+      final queued = isNew && t['phone'] != null;
+      if (queued) pending++;
+      rows.add({'tenancy_id': id, 'bill_id': 'bill-$id', 'queued': queued});
     }
-    delivered = rows.where((r) => r['queued'] == true).length;
     return rows;
   }
 
@@ -35,7 +33,9 @@ class FakeSource implements BillingSource {
   Future<int> deliverSms() async {
     deliverCalls++;
     if (deliveryFails) throw StateError('sms provider not configured');
-    return delivered;
+    final n = pending;
+    pending = 0;
+    return n;
   }
 
   @override
@@ -83,74 +83,80 @@ void main() {
   });
   tearDown(() => repo.dispose());
 
-  test('bill_summaries rows map to bills with items, paid and sentAt', () async {
-    src.summaries = [
-      {
-        'bill_id': 'b1',
-        'tenancy_id': 't1',
-        'period': '2026-12-01',
-        'due_date': '2027-01-05',
-        'sent_at': '2026-12-09T04:30:00+00:00',
-        'total': 1250000,
-        'paid': 500000,
-      },
-    ];
-    src.entries = [
-      {
-        'tenancy_id': 't1',
-        'period': '2026-12-01',
-        'kind': 'charge',
-        'memo': null,
-        'journal_lines': [
-          {'account': 'receivable', 'amount': 1200000},
-          {'account': 'income_rent', 'amount': -1000000},
-          {'account': 'income_service', 'amount': -200000},
-        ],
-      },
-      {
-        'tenancy_id': 't1',
-        'period': '2026-12-01',
-        'kind': 'adjustment',
-        'memo': 'Late fee',
-        'journal_lines': [
-          {'account': 'receivable', 'amount': 50000},
-          {'account': 'income_adjustment', 'amount': -50000},
-        ],
-      },
-    ];
-    final bills = await repo.watchBills().first;
-    final b = bills.single;
-    expect(b.period, period);
-    expect(b.dueDate, DateTime(2027, 1, 5));
-    expect(b.paid, 500000);
-    expect(b.sentAt, DateTime.utc(2026, 12, 9, 4, 30).toLocal());
-    expect(b.items.map((i) => i.kind), [
-      BillItemKind.rent,
-      BillItemKind.serviceCharge,
-      BillItemKind.adjustment,
-    ]);
-    expect(b.items.last.note, 'Late fee');
-    expect(b.total, 1250000);
-    expect(b.owed, 750000);
-  });
+  test(
+    'bill_summaries rows map to bills with items, paid and sentAt',
+    () async {
+      src.summaries = [
+        {
+          'bill_id': 'b1',
+          'tenancy_id': 't1',
+          'period': '2026-12-01',
+          'due_date': '2027-01-05',
+          'sent_at': '2026-12-09T04:30:00+00:00',
+          'total': 1250000,
+          'paid': 500000,
+        },
+      ];
+      src.entries = [
+        {
+          'tenancy_id': 't1',
+          'period': '2026-12-01',
+          'kind': 'charge',
+          'memo': null,
+          'journal_lines': [
+            {'account': 'receivable', 'amount': 1200000},
+            {'account': 'income_rent', 'amount': -1000000},
+            {'account': 'income_service', 'amount': -200000},
+          ],
+        },
+        {
+          'tenancy_id': 't1',
+          'period': '2026-12-01',
+          'kind': 'adjustment',
+          'memo': 'Late fee',
+          'journal_lines': [
+            {'account': 'receivable', 'amount': 50000},
+            {'account': 'income_adjustment', 'amount': -50000},
+          ],
+        },
+      ];
+      final bills = await repo.watchBills().first;
+      final b = bills.single;
+      expect(b.period, period);
+      expect(b.dueDate, DateTime(2027, 1, 5));
+      expect(b.paid, 500000);
+      expect(b.sentAt, DateTime.utc(2026, 12, 9, 4, 30).toLocal());
+      expect(b.items.map((i) => i.kind), [
+        BillItemKind.rent,
+        BillItemKind.serviceCharge,
+        BillItemKind.adjustment,
+      ]);
+      expect(b.items.last.note, 'Late fee');
+      expect(b.total, 1250000);
+      expect(b.owed, 750000);
+    },
+  );
 
-  test('without readable ledger lines a bill has one item of its total', () async {
-    src.summaries = [
-      {
-        'bill_id': 'b1',
-        'tenancy_id': 't1',
-        'period': '2026-12-01',
-        'due_date': '2027-01-05',
-        'sent_at': null,
-        'total': 900000,
-        'paid': 0,
-      },
-    ];
-    final b = (await repo.watchBills().first).single;
-    expect(b.total, 900000);
-    expect(b.items, hasLength(1));
-    expect(b.sentAt, isNull);
-  });
+  test(
+    'without readable ledger lines a bill has one item of its total',
+    () async {
+      src.summaries = [
+        {
+          'bill_id': 'b1',
+          'tenancy_id': 't1',
+          'period': '2026-12-01',
+          'due_date': '2027-01-05',
+          'sent_at': null,
+          'total': 900000,
+          'paid': 0,
+        },
+      ];
+      final b = (await repo.watchBills().first).single;
+      expect(b.total, 900000);
+      expect(b.items, hasLength(1));
+      expect(b.sentAt, isNull);
+    },
+  );
 
   test('watchBills filters by period and tenancy', () async {
     Map<String, dynamic> row(String id, String t, String p) => {
@@ -167,13 +173,14 @@ void main() {
       row('b', 't1', '2026-12-01'),
       row('c', 't2', '2026-12-01'),
     ];
+    expect((await repo.watchBills(period: period).first).map((b) => b.id), [
+      'b',
+      'c',
+    ]);
     expect(
-      (await repo.watchBills(period: period).first).map((b) => b.id),
-      ['b', 'c'],
-    );
-    expect(
-      (await repo.watchBills(period: period, tenancyId: 't2').first)
-          .map((b) => b.id),
+      (await repo.watchBills(period: period, tenancyId: 't2').first).map(
+        (b) => b.id,
+      ),
       ['c'],
     );
   });
@@ -185,12 +192,13 @@ void main() {
     expect(r.missingPhone.map((t) => t.id), ['t2']);
   });
 
-  test('a repeat send reports nothing new', () async {
+  test('a repeat send with nothing pending reports nothing', () async {
     src.tenants = [tenant('t1', phone: '+8801712345678'), tenant('t2')];
     await repo.send(period);
     final again = await repo.send(period);
     expect(again.sent, 0);
     expect(again.missingPhone, isEmpty);
+    expect(again.deliveryFailed, isFalse);
   });
 
   test('a failed delivery does not fail the billing', () async {
@@ -198,8 +206,63 @@ void main() {
     src.deliveryFails = true;
     final r = await repo.send(period);
     expect(r.sent, 0);
+    expect(r.deliveryFailed, isTrue);
     expect(r.missingPhone.map((t) => t.id), ['t2']);
     expect(src.billed, {'t1', 't2'});
+  });
+
+  test('a repeat send after a failure delivers the pending messages', () async {
+    src.tenants = [tenant('t1', phone: '+8801712345678'), tenant('t2')];
+    src.deliveryFails = true;
+    await repo.send(period);
+    src.deliveryFails = false;
+    final again = await repo.send(period);
+    expect(again.sent, 1);
+    expect(again.deliveryFailed, isFalse);
+    expect(again.missingPhone, isEmpty, reason: 'only newly billed are listed');
+    expect(src.pending, 0);
+    expect(src.deliverCalls, 2);
+  });
+
+  test('items are ordered rent, service charge, adjustment', () async {
+    src.summaries = [
+      {
+        'bill_id': 'b1',
+        'tenancy_id': 't1',
+        'period': '2026-12-01',
+        'due_date': '2027-01-05',
+        'sent_at': null,
+        'total': 1250000,
+        'paid': 0,
+      },
+    ];
+    src.entries = [
+      {
+        'tenancy_id': 't1',
+        'period': '2026-12-01',
+        'kind': 'adjustment',
+        'memo': 'Late fee',
+        'journal_lines': [
+          {'account': 'income_adjustment', 'amount': -50000},
+        ],
+      },
+      {
+        'tenancy_id': 't1',
+        'period': '2026-12-01',
+        'kind': 'charge',
+        'memo': null,
+        'journal_lines': [
+          {'account': 'income_service', 'amount': -200000},
+          {'account': 'income_rent', 'amount': -1000000},
+        ],
+      },
+    ];
+    final b = (await repo.watchBills().first).single;
+    expect(b.items.map((i) => i.kind), [
+      BillItemKind.rent,
+      BillItemKind.serviceCharge,
+      BillItemKind.adjustment,
+    ]);
   });
 
   test('preview skips billed, ended, not started and zero tenancies', () async {

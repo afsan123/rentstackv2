@@ -103,3 +103,6 @@ LIVE_SUPABASE_URL=http://127.0.0.1:54321 LIVE_SUPABASE_KEY=<publishable key> \
 ```
 
 It needs a freshly reset database each time (its test numbers become owners).
+The billing step also needs `supabase functions serve deliver-sms` running with
+`SMS_PROVIDER=log` (env var or `--env-file`); without it `sentAt` stays null and
+the test fails.

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 import '../../domain/models.dart';
@@ -47,7 +48,9 @@ class SupabaseBillingSource implements BillingSource {
       List<Map<String, dynamic>>.from(
         await _db
             .from('bill_summaries')
-            .select('bill_id, tenancy_id, period, due_date, sent_at, total, paid')
+            .select(
+              'bill_id, tenancy_id, period, due_date, sent_at, total, paid',
+            )
             .eq('org_id', orgId)
             .order('period', ascending: true)
             .order('bill_id', ascending: true),
@@ -58,7 +61,9 @@ class SupabaseBillingSource implements BillingSource {
       List<Map<String, dynamic>>.from(
         await _db
             .from('journal_entries')
-            .select('tenancy_id, period, kind, memo, journal_lines(account, amount)')
+            .select(
+              'tenancy_id, period, kind, memo, journal_lines(account, amount)',
+            )
             .eq('org_id', orgId)
             .inFilter('kind', ['charge', 'adjustment'])
             .order('posted_at', ascending: true)
@@ -112,6 +117,9 @@ class SupabaseBillingSource implements BillingSource {
       method: sb.HttpMethod.post,
     );
     final data = res.data;
+    if (data is Map && data['error'] != null) {
+      throw StateError('deliver-sms: ${data['error']}');
+    }
     return data is Map ? (data['sent'] as num?)?.toInt() ?? 0 : 0;
   }
 
@@ -226,6 +234,15 @@ class SupabaseBillingRepository implements BillingRepository {
             );
       }
     }
+    // Rent, service charge, adjustments; ledger order within each kind.
+    for (final list in out.values) {
+      final ordered = [
+        for (final k in BillItemKind.values) ...list.where((i) => i.kind == k),
+      ];
+      list
+        ..clear()
+        ..addAll(ordered);
+    }
     return out;
   }
 
@@ -281,9 +298,10 @@ class SupabaseBillingRepository implements BillingRepository {
     return BillingPreview(period, lines);
   }
 
-  /// Creates the month's bills, then asks for the messages to go out. A
-  /// failed delivery never undoes the bills: [BillingResult.sent] is simply
-  /// lower, and the messages stay queued.
+  /// Creates the month's bills, then asks for the messages to go out. The
+  /// outbox is what retries, so delivery is asked for on every send, even
+  /// when nothing new was queued. A failed delivery never undoes the bills:
+  /// it sets [BillingResult.deliveryFailed] and the messages stay queued.
   @override
   Future<BillingResult> send(DateTime period) async {
     final p = _date(period);
@@ -294,16 +312,16 @@ class SupabaseBillingRepository implements BillingRepository {
       for (final r in rows)
         if (!before.contains(r['tenancy_id'])) r,
     ];
-    final queued = fresh.where((r) => r['queued'] == true).length;
     var sent = 0;
-    if (queued > 0) {
-      try {
-        // The function drains the whole queue; count only this run's rows.
-        sent = (await _source.deliverSms()).clamp(0, queued);
-      } catch (_) {
-        sent = 0;
-      }
+    var failed = false;
+    try {
+      sent = await _source.deliverSms();
+    } catch (error) {
+      // Log the cause only, never message bodies or links.
+      debugPrint('deliver-sms failed: ${error.runtimeType}: $error');
+      failed = true;
     }
+    refresh();
     final unqueued = {
       for (final r in fresh)
         if (r['queued'] != true) r['tenancy_id'] as String,
@@ -314,7 +332,7 @@ class SupabaseBillingRepository implements BillingRepository {
         if (unqueued.contains(r['id'])) missing.add(_tenancy(r));
       }
     }
-    return BillingResult(sent, missing);
+    return BillingResult(sent, missing, deliveryFailed: failed);
   }
 
   @override
