@@ -22,6 +22,12 @@ insert into public.payment_channels (org_id, channel, account) values
 -- A submitted claim on each bill, so the claims table has rows to read.
 insert into public.payment_claims (org_id, bill_id, tenancy_id, channel, amount, trx_id)
 select b.org_id, b.id, b.tenancy_id, 'bkash', 100, 'SEED' || b.org_id::text from public.bills b;
+-- A receipt for each (never issued this way outside tests) and a counter row.
+insert into public.receipts (org_id, claim_id, bill_id, tenancy_id, seq, number, amount, channel, paid_on)
+select c.org_id, c.id, c.bill_id, c.tenancy_id, 1, 'R-000001', 100, 'bkash', '2026-02-05'
+from public.payment_claims c;
+insert into public.receipt_counters (org_id, last_number)
+select distinct org_id, 1 from public.payment_claims;
 
 -- What each kind of persona may do on its own organization's rows.
 -- s = select, i = insert, u = update, d = delete. Anything not listed is denied,
@@ -139,7 +145,19 @@ insert into kind_expects values
   ('staff', 'payment_claims', ''),
   ('tenant', 'payment_claims', 's'),
   ('nobody', 'payment_claims', ''),
-  ('anon', 'payment_claims', '');
+  ('anon', 'payment_claims', ''),
+  ('owner', 'receipts', 's'),
+  ('owner', 'receipt_counters', ''),
+  ('manager', 'receipts', 's'),
+  ('manager', 'receipt_counters', ''),
+  ('staff', 'receipts', ''),
+  ('staff', 'receipt_counters', ''),
+  ('tenant', 'receipts', 's'),
+  ('tenant', 'receipt_counters', ''),
+  ('nobody', 'receipts', ''),
+  ('nobody', 'receipt_counters', ''),
+  ('anon', 'receipts', ''),
+  ('anon', 'receipt_counters', '');
 
 -- Where a persona differs from their kind. staff_a2 is scoped to A2, which has
 -- no tenancy, so the name directory (A1's tenant) is empty for them.
@@ -210,6 +228,12 @@ begin
     when 'sms_outbox.i' then format($$insert into public.sms_outbox (org_id, bill_id, to_phone) values (%L, %L, '1')$$, org, tests.id('none'))
     when 'sms_outbox.u' then format('update public.sms_outbox set attempts = attempts where org_id = %L', org)
     when 'sms_outbox.d' then format('delete from public.sms_outbox where org_id = %L', org)
+    when 'receipts.i' then format($$insert into public.receipts (org_id, claim_id, bill_id, tenancy_id, seq, number, amount, channel, paid_on) values (%L, %L, %L, %L, 9, 'X', 1, 'cash', '2026-02-05')$$, org, tests.id('none'), tests.id('none'), ten)
+    when 'receipts.u' then format('update public.receipts set amount = amount where org_id = %L', org)
+    when 'receipts.d' then format('delete from public.receipts where org_id = %L', org)
+    when 'receipt_counters.i' then format('insert into public.receipt_counters (org_id, last_number) values (%L, 5)', org)
+    when 'receipt_counters.u' then format('update public.receipt_counters set last_number = last_number where org_id = %L', org)
+    when 'receipt_counters.d' then format('delete from public.receipt_counters where org_id = %L', org)
     when 'payment_claims.i' then format($$insert into public.payment_claims (org_id, bill_id, tenancy_id, channel, amount, trx_id) values (%L, %L, %L, 'bkash', 1, 'X')$$, org, tests.id('none'), ten)
     when 'payment_claims.u' then format('update public.payment_claims set amount = amount where org_id = %L', org)
     when 'payment_claims.d' then format('delete from public.payment_claims where org_id = %L', org)
